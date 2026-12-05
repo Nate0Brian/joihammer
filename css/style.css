@@ -692,3 +692,10 @@ body.tv-body{padding:0!important}
 @media(max-width:900px){.tv-grid{grid-template-columns:1fr}.tv-clock{font-size:2.2em}.tv-head{flex-wrap:wrap}}
 /* mesajul de stare gol nu mai ocupă loc sus pe pagini */
 p.err:empty{display:none}
+
+/* stratageme: butonul „Folosește” plătește CP-ul din meci */
+.strat-cp-info{margin:6px 0 0;padding:6px 10px;border:1px solid var(--brass);border-radius:8px;background:rgba(169,135,67,.12);font-size:14px}
+.strat-cp-info b{color:#e6d3aa}
+.core-strat-card>summary .strat-use{flex:none;width:auto;margin-left:auto;min-height:34px;padding:4px 10px!important;font-size:13px!important;font-weight:800;white-space:nowrap}
+.core-strat-card>summary .strat-use.used{background:transparent;color:#e6d3aa;border:1px solid var(--brass)}
+.core-strat-card>summary .strat-use:disabled{opacity:.45}

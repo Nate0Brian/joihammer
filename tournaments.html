@@ -19,7 +19,9 @@
 <h2>Meciurile mele din turnee</h2><div id="mine"></div>
 <div id="adm" class="hidden"><h2>Admin: turneu nou</h2>
 <input id="tn" type="text" placeholder="Numele turneului">
+<select id="tg" aria-label="Joc"><option value="40k">Warhammer 40K</option><option value="cp">Combat Patrol</option></select>
 <select id="tf" aria-label="Format"><option value="elim">Eliminare directă</option><option value="rr">Fiecare cu fiecare</option><option value="swiss">Sistem elvețian</option></select>
+<div class="tt-bye"><select id="tby" aria-label="VP pentru liber"><option value="avg">„Liber”: media VP-urilor proprii (recomandat)</option><option value="fix">„Liber”: un număr fix de VP</option></select><input id="tbyn" type="number" min="0" max="100" value="0" aria-label="VP fix pentru liber" hidden></div>
 <div id="tp" class="tp"></div>
 <button id="tb" class="full">Creează turneul</button></div>
 <h2>Turnee</h2><div id="tlist"></div>
@@ -30,6 +32,8 @@
 <script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/common.js"></script>
+<script src="js/combat-patrol-armamentarium.js"></script>
+<script src="js/cp-patrols.js"></script>
 <script src="js/tourney.js"></script>
 <script src="js/tournaments.js"></script>
 </body>

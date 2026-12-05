@@ -513,8 +513,8 @@ function tourLeft(){if(!TOUR||!M||M.status==="done"||!TOUR.timer||!TOUR.rounds||
 function tourTimerHtml(){var l=tourLeft();if(l===null)return "";return '<span class="cpx-rt'+(l<=0?' over':l<15*60000?' warn':'')+'" id="cpxRt" data-end="'+TOUR.timer.end+'">⏱ '+fmtLeftM(l)+'</span>'}
 function fmtLeftM(ms){if(ms<=0)return "timp expirat";var s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),x=s%60;return (h?h+":"+(mm<10?"0":""):"")+mm+":"+(x<10?"0":"")+x}
 /* alertă: vibrație + mesaj în pagină (+ notificare de browser dacă aplicația e în fundal și notificările sunt permise) */
-function alertMe(title,body){
-  try{if(navigator.vibrate)navigator.vibrate([180,90,180])}catch(e){}
+function alertMe(title,body,quiet){
+  if(!quiet)try{if(navigator.vibrate)navigator.vibrate([180,90,180])}catch(e){}
   if(document.hidden&&"Notification" in window&&Notification.permission==="granted")App.notify(title,body);
   var t=$("jhToast");if(!t){t=document.createElement("div");t.id="jhToast";t.className="jh-toast";t.setAttribute("role","status");document.body.appendChild(t)}
   t.innerHTML='<b>'+esc(title)+'</b> '+esc(body);t.classList.add("on");clearTimeout(alertMe.tm);alertMe.tm=setTimeout(function(){t.classList.remove("on")},4500);
@@ -524,6 +524,44 @@ function turnAlert(prev){
   function act(x){if(x.status!=="active"||x.first==null||x.turn>=10)return null;return x.turn%2===0?x.first:(x.first==="a"?"b":"a")}
   if(act(M)===me&&act(prev)!==me&&prev.turn!==M.turn)alertMe("E tura ta","Runda "+rd()+" · "+P(me==="a"?"b":"a").name+" și-a terminat tura.");
   if(M.status==="confirm"&&prev.status!=="confirm"&&M.pBy&&M.pBy!==me)alertMe("Scor propus",P(M.pBy).name+" a propus scorul final. Confirmă sau contestă.");
+}
+/* Stratageme folosite din listă: butonul „Folosește” de pe fiecare stratagemă (Core / Combat Patrol) plătește costul din CP-ul jucătorului.
+   Se înregistrează ca intrare CP „Stratagemă: <nume>” în istoricul lui, deci se poate anula din „Ultima … Anulează” în aceeași tură. */
+function stratUseState(){
+  var s=cpOwnSide();
+  if(!M||!s)return {ok:false,why:"Doar jucătorii din meci pot folosi stratageme."};
+  if(M.status!=="active"||M.first==null||M.turn>=10)return {ok:false,s:s,why:"Stratagemele se plătesc în timpul bătăliei (după ce s-a ales cine începe)."};
+  return {ok:true,s:s};
+}
+function stratUsedThisTurn(s,name){return (PS(s).log||[]).filter(function(e){return e.k==="cp"&&e.t===M.turn&&e.l===("Stratagemă: "+name).slice(0,60)}).length}
+var STRAT_DECORATING=false,STRAT_OBS=null;
+function decorateStrats(){
+  var modal=$("coreStratagemModal");if(!modal||!M||STRAT_DECORATING)return;
+  STRAT_DECORATING=true;
+  try{
+    var st=stratUseState(),bal=st.s?cpOf(PS(st.s),st.s):0,info=$("stratCpInfo");
+    if(!info){var d=$("stratModalDesc");if(d){info=document.createElement("div");info.id="stratCpInfo";info.className="strat-cp-info";d.parentNode.insertBefore(info,d.nextSibling)}}
+    if(info){var ih=st.s?(st.ok?'Ai <b>'+bal+' CP</b> · apasă „Folosește” pe stratagema jucată și CP-ul se scade automat.':esc(st.why)):'';if(info.hidden!==!st.s)info.hidden=!st.s;if(info.innerHTML!==ih)info.innerHTML=ih}
+    [].forEach.call(modal.querySelectorAll("details.core-strat-card"),function(card){
+      var c=card.querySelector(".core-strat-cp"),m=c&&String(c.textContent).match(/\d+/),cost=m?parseInt(m[0],10):null;
+      var nm=card.querySelector("summary strong"),name=nm?nm.textContent.trim():"",b=card.querySelector(".strat-use");
+      if(!st.ok||cost==null||!name){if(b)b.remove();return}
+      if(!b){b=document.createElement("button");b.type="button";b.className="sm strat-use";var sum=card.querySelector("summary");sum.insertBefore(b,sum.querySelector(".core-strat-chevron"))}
+      var used=stratUsedThisTurn(st.s,name);
+      if(b.getAttribute("data-strat")!==name)b.setAttribute("data-strat",name);if(b.getAttribute("data-cost")!==String(cost))b.setAttribute("data-cost",cost);
+      b.disabled=bal<cost;b.title=bal<cost?"CP insuficient: ai "+bal+" CP":"Plătește "+cost+" CP pentru "+name;
+      var bt=(used?"✓ ":"")+"Folosește −"+cost+" CP";if(b.textContent!==bt)b.textContent=bt;
+      b.classList.toggle("used",!!used);
+    });
+  }finally{if(STRAT_OBS)STRAT_OBS.takeRecords();STRAT_DECORATING=false}
+}
+function useStrat(name,cost){
+  var st=stratUseState();if(!st.ok){alert(st.why);return}
+  var s=st.s,bal=cpOf(PS(s),s);
+  if(bal<cost){alertMe("CP insuficient","Ai "+bal+" CP, iar "+name+" costă "+cost+" CP.",true);return}
+  mut(s,function(ps){logAdd(ps,"cp",-cost,"Stratagemă: "+name)});
+  alertMe("Stratagemă folosită",name+" · −"+cost+" CP · îți rămân "+(bal-cost)+" CP. (Se poate anula din „Ultima”.)",true);
+  decorateStrats();
 }
 /* Fair Play: la finalul unui meci de turneu fiecare jucător votează adversarul (fpa = votul lui a, fpb = votul lui b) */
 function fairPlayHtml(){
@@ -865,7 +903,12 @@ App.start(function(){
   $("campaignOrdersModal").addEventListener("click",function(e){if(e.target===this)cpModalClose("campaignOrdersModal")});
   $("openPatrolDatasheets").addEventListener("click",function(){cpOpenPatrolModal("data")});
   $("closeCoreStratagems").addEventListener("click",closeStratagems);
-  stratModal.addEventListener("click",function(e){if(e.target===stratModal)closeStratagems()});
+  stratModal.addEventListener("click",function(e){
+    var u=e.target.closest(".strat-use");
+    if(u){e.preventDefault();e.stopPropagation();if(!u.disabled)useStrat(u.getAttribute("data-strat"),parseInt(u.getAttribute("data-cost"),10));return}
+    if(e.target===stratModal)closeStratagems();
+  });
+  if(window.MutationObserver){STRAT_OBS=new MutationObserver(function(){if(!STRAT_DECORATING)decorateStrats()});STRAT_OBS.observe(stratModal,{childList:true,subtree:true})}
   document.querySelectorAll("[data-cp-tab]").forEach(function(b){b.addEventListener("click",function(){cpSetTab(this.getAttribute("data-cp-tab"))})});
   document.querySelectorAll("[data-close-modal]").forEach(function(b){b.addEventListener("click",function(){cpModalClose(this.getAttribute("data-close-modal"))})});
   ["patrolDatasheetModal"].forEach(function(id){var x=$(id);x.addEventListener("click",function(e){if(e.target===x)cpModalClose(id)})});
@@ -876,7 +919,7 @@ App.start(function(){
   setInterval(function(){var e=$("tmr");if(e){var ts=+e.getAttribute("data-ts");e.textContent=ts?fmtT(Date.now()-ts):""}var rt=$("cpxRt");if(rt){var l=+rt.getAttribute("data-end")-Date.now();rt.textContent="⏱ "+fmtLeftM(l);rt.classList.toggle("warn",l>0&&l<15*60000);rt.classList.toggle("over",l<=0)}},1000);
   fetch("data/combat-patrol.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Nu pot încărca biblioteca Combat Patrol.");return r.json()}).catch(function(e){console.warn(e);CPMATCH={factions:[],patrols11_extra:[],sources:{}}}).then(function(data){if(data)CPMATCH=data;App.db.collection("matches").doc(mid).onSnapshot(function(d){
     if(!d.exists){$("box").innerHTML='<p class="err">Meciul nu există.</p>';return}
-    var prevM=M;M=Object.assign({id:d.id,cpAuto:[]},d.data());if(!Array.isArray(M.cpAuto))M.cpAuto=[];turnAlert(prevM);watchTour();if(M.type==="campaign")loadCampaignRewards();render();syncProfile();
+    var prevM=M;M=Object.assign({id:d.id,cpAuto:[]},d.data());if(!Array.isArray(M.cpAuto))M.cpAuto=[];turnAlert(prevM);watchTour();setTimeout(function(){var sm=$("coreStratagemModal");if(sm&&!sm.hidden)decorateStrats()},0);if(M.type==="campaign")loadCampaignRewards();render();syncProfile();
   },fail)}).catch(fail);
   $("box").addEventListener("click",function(e){var mission=e.target.closest("[data-open-own-mission]");if(mission){cpOpenPatrolModal("mission");return}var el=e.target.closest("button[data-act]");if(el&&!el.disabled&&M)go(el.getAttribute("data-act"),el)});
   $("box").addEventListener("change",function(e){if(M&&e.target.getAttribute("data-act"))onChange(e.target)});

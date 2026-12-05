@@ -1,6 +1,6 @@
 var D=[],TS=[],flt="40k";
 function isCP(m){return !!m&&(m.type==="combat-patrol"||m.type==="combat_patrol"||m.gameMode==="combat-patrol"||m.format==="combat-patrol"||m.combatPatrol===true||!!(m.sa&&m.sa.cpPatrolId)||!!(m.sb&&m.sb.cpPatrolId));}
-function pass(m){if(m.wo)return false;if(flt==="cp")return isCP(m);if(flt==="40k")return !isCP(m)&&m.type!=="tournament";if(flt==="t")return m.type==="tournament";if(flt==="f")return m.type==="friendly"&&!isCP(m);return true}
+function pass(m){if(m.wo)return false;if(flt==="cp")return isCP(m);if(flt==="40k")return !isCP(m)&&m.type!=="tournament";if(flt==="t")return m.type==="tournament"&&!isCP(m);if(flt==="f")return m.type==="friendly"&&!isCP(m);return true}
 function rows(){
   var R={};
   D.filter(pass).forEach(function(m){
@@ -14,10 +14,13 @@ function rows(){
       if(m.atk){var k=m.atk===s?r.atk:r.def;k.g++;if(m.winner===s)k.w++}
     });
   });
-  if(flt!=="f")TS.forEach(function(t){if(t.status==="done"&&t.winner&&R[t.winner])R[t.winner].ti++});
+  /* titlurile se numără pe joc: turneele Combat Patrol (game:"cp") doar la filtrul CP, cele 40K la 40K / Turnee */
+  if(flt!=="f")TS.forEach(function(t){var cpT=t.game==="cp";if(flt==="cp"&&!cpT)return;if((flt==="40k"||flt==="t")&&cpT)return;if(t.status==="done"&&t.winner&&R[t.winner])R[t.winner].ti++});
   return Object.keys(R).map(function(k){return R[k]}).sort(function(x,y){return y.w-x.w||(y.w/y.g)-(x.w/x.g)||y.diff-x.diff});
 }
-function fav(r){var b="",c=0;Object.keys(r.ar).forEach(function(k){if(r.ar[k]>c){c=r.ar[k];b=k}});return b||"—"}
+/* id-ul de patrulă („11-current:draydens-lance”) afișat ca nume lizibil */
+function armyLabel(k){return cpPatrolLabel(k)}
+function fav(r){var b="",c=0;Object.keys(r.ar).forEach(function(k){if(r.ar[k]>c){c=r.ar[k];b=k}});return b?armyLabel(b):"—"}
 function pct(w,g){return g?Math.round(100*w/g)+"%":"—"}
 function h2h(){
   var R={};
@@ -30,7 +33,7 @@ function h2h(){
   return Object.keys(R).map(function(k){return R[k]}).sort(function(x,y){return y.g-x.g});
 }
 function render(){
-  var rs=rows();var cpMode=flt==="cp";var title=$("statsModeTitle");if(title)title.textContent=cpMode?"Clasament Combat Patrol":flt==="40k"?"Clasament Warhammer 40K":flt==="all"?"Clasament – toate formatele":flt==="t"?"Clasament turnee":"Clasament amicale";
+  var rs=rows();var cpMode=flt==="cp";var title=$("statsModeTitle");if(title)title.textContent=cpMode?"Clasament Combat Patrol":flt==="40k"?"Clasament Warhammer 40K":flt==="all"?"Clasament – toate formatele":flt==="t"?"Clasament turnee Warhammer 40K":"Clasament amicale";
   $("lb").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th>#</th><th>Jucător</th><th>J</th><th>V</th><th>E</th><th>Î</th><th>V%</th><th>VP med.</th><th>Titluri</th></tr>'+rs.map(function(r,i){
     return '<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'<br><small class="sub">'+esc(fav(r))+'</small></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vp/r.g).toFixed(1)+'</td><td>'+(r.ti||"")+'</td></tr>';
   }).join("")+'</table></div>':'<p class="empty">Nu există încă meciuri încheiate.</p>';

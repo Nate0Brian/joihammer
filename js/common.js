@@ -14,6 +14,9 @@ App.start=function(cb,onOut){
   function hideLoading(){document.documentElement.classList.remove("jh-auth-pending")}
   if(CFG.apiKey==="PUNE_AICI"){hideLoading();document.body.insertAdjacentHTML("afterbegin",'<p class="err" style="padding:16px">Completează datele Firebase în js/config.js</p>');return}
   firebase.initializeApp(CFG);App.auth=firebase.auth();App.db=firebase.firestore();
+  /* modificările se păstrează pe telefon când nu e semnal și se trimit când revine (nu se pierd la reîncărcarea paginii) */
+  try{App.db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
+  App.offlineBar();
   Data.load().then(function(){App.auth.onAuthStateChanged(async function(u){
     if(!u){if(onOut){onOut();hideLoading()}else{location.replace("index.html")}return}
     App.isAdmin=u.email===ADMIN_EMAIL;
@@ -38,6 +41,17 @@ App.start=function(cb,onOut){
     },function(e){failAt("players — ascultare listă jucători",e)});
     try{cb();}finally{hideLoading()}
   })}).catch(function(e){hideLoading();document.body.insertAdjacentHTML("afterbegin",'<p class="err" style="padding:16px">Nu pot citi fișierele din folderul data/ ('+esc(e.message||e)+')</p>')});
+};
+/* bandă „Offline” vizibilă pe toate paginile cât timp telefonul nu are semnal */
+App.offlineBar=function(){
+  function upd(){
+    var b=$("jhOffline");
+    if(navigator.onLine){if(b)b.remove();document.documentElement.classList.remove("jh-offline");return}
+    if(!b){b=document.createElement("div");b.id="jhOffline";b.className="jh-offline";b.setAttribute("role","status");b.innerHTML='<b>Offline</b> · punctele se salvează pe telefon și se trimit când revine semnalul. „Termină tura” și confirmarea scorului au nevoie de semnal.';document.body.appendChild(b)}
+    document.documentElement.classList.add("jh-offline");
+  }
+  window.addEventListener("online",upd);window.addEventListener("offline",upd);
+  if(document.body)upd();else document.addEventListener("DOMContentLoaded",upd);
 };
 App.nav=function(){
   var cur=location.pathname.split("/").pop()||"index.html";
@@ -105,11 +119,12 @@ App.watchMatches=function(cb){
   q.where("a","==",App.me).onSnapshot(function(s){A=map(s);out()},function(e){failAt("matches — interogare a = utilizator",e)});
   q.where("b","==",App.me).onSnapshot(function(s){B=map(s);out()},function(e){failAt("matches — interogare b = utilizator",e)});
 };
-App.score=function(m){if(m.type==="combat-patrol"){function v(p){return (p.log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(a,e){return a+e.v},0)}return v(Object.assign(newPS(),m.sa))+" – "+v(Object.assign(newPS(),m.sb))}return totalPS(Object.assign(newPS(),m.sa))+" – "+totalPS(Object.assign(newPS(),m.sb))};
+App.score=function(m){return matchVP(m,"a")+" – "+matchVP(m,"b")};
 App.matchRow=function(m){
   var st={invited:"Invitație",declined:"Refuzat",cancelled:"Anulat",active:"În desfășurare",confirm:"Așteaptă confirmarea scorului",done:"Încheiat"}[m.status]||m.status;
-  var res=m.status==="done"&&m.winner?" · "+(m.winner==="draw"?"remiză":"câștigă "+esc(m.winner==="a"?m.a:m.b)+(m.wo?" (neprezentare)":"")):"";
-  return '<a class="card rowlink" href="match.html?id='+m.id+'"><b>'+(m.type==="tournament"?"Turneu":m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus":"Amical")+' · '+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+st+(m.status==="invited"||m.status==="declined"||m.status==="cancelled"?"":" · "+App.score(m))+res+'</span></a>';
+  var res=m.status==="done"&&m.winner?" · "+(m.winner==="draw"?"remiză":"câștigă "+esc(m.winner==="a"?m.a:m.b)+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):"")):"";
+  var tb=tableOf(m);
+  return '<a class="card rowlink" href="match.html?id='+m.id+'"><b>'+(tb&&m.status!=="done"?'<span class="tbl-no">Masa '+tb+'</span> ':'')+(m.type==="tournament"?(isCPMatch(m)?"Turneu Combat Patrol":"Turneu"):m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus":"Amical")+' · '+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+st+(m.status==="invited"||m.status==="declined"||m.status==="cancelled"?"":" · "+App.score(m))+res+'</span></a>';
 };
 
 /* notificare: număr de invitații pe meniu + notificare de browser (cât timp aplicația e deschisă) */
@@ -131,7 +146,7 @@ App.watchInvites=function(){
   var first=true;
   App.db.collection("matches").where("b","==",App.me).where("status","==","invited").onSnapshot(function(s){
     App.badge(s.size);
-    if(!first&&"Notification" in window&&Notification.permission==="granted")s.docChanges().forEach(function(c){if(c.type==="added")App.notify("Invitație la meci",c.doc.data().a+" te invită la un meci amical.")});
+    if(!first&&"Notification" in window&&Notification.permission==="granted")s.docChanges().forEach(function(c){if(c.type==="added")App.notify("Invitație la meci",c.doc.data().a+" te invită la un meci "+(c.doc.data().type==="combat-patrol"?"Combat Patrol":"amical")+".")});
     first=false;
   },function(e){failAt("matches — invitații primite (b + status)",e)});
 };

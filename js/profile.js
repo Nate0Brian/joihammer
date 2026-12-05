@@ -35,8 +35,25 @@ function draw(){
   if(!FDM[cur.fd])cur.fd=FDS[0];
   paint();
 }
+/* istoricul Combat Patrol al jucătorului, pe patrule: cu ce patrulă joacă cel mai bine */
+function drawCPHistory(ms){
+  var P={},tot={g:0,w:0,d:0,l:0};
+  ms.forEach(function(m){
+    if(m.status!=="done"||m.wo||!isCPMatch(m))return;
+    var s=m.a===App.me?"a":m.b===App.me?"b":null;if(!s)return;
+    var o=s==="a"?"b":"a",ps=m["s"+s]||{},id=ps.cpPatrolId||"—",r=P[id]||(P[id]={id:id,g:0,w:0,d:0,l:0,vf:0,va:0,t:0,last:0});
+    r.g++;tot.g++;r.vf+=matchVP(m,s);r.va+=matchVP(m,o);if(m.type==="tournament")r.t++;r.last=Math.max(r.last,m.n||0);
+    if(m.winner===s){r.w++;tot.w++}else if(m.winner==="draw"){r.d++;tot.d++}else{r.l++;tot.l++}
+  });
+  var rows=Object.keys(P).map(function(k){return P[k]}).sort(function(a,b){return (b.w/b.g)-(a.w/a.g)||b.g-a.g});
+  if(!rows.length){$("pcp").innerHTML='<p class="empty">Încă niciun meci Combat Patrol încheiat.</p>';return}
+  function pct(a,b){return b?Math.round(a*100/b)+"%":"—"}
+  $("pcp").innerHTML='<div class="cpx-stats"><span><small>Meciuri</small><b>'+tot.g+'</b></span><span><small>Victorii</small><b>'+tot.w+'</b></span><span><small>Remize</small><b>'+tot.d+'</b></span><span><small>Înfrângeri</small><b>'+tot.l+'</b></span><span><small>V%</small><b>'+pct(tot.w,tot.g)+'</b></span></div>'
+    +'<div class="tblw"><table class="tbl"><tr><th>Patrula</th><th>J</th><th>V-E-Î</th><th>V%</th><th>VP med.</th><th>Turneu</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(cpPatrolLabel(r.id))+'</td><td>'+r.g+'</td><td>'+r.w+'-'+r.d+'-'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vf/r.g).toFixed(1)+' / '+(r.va/r.g).toFixed(1)+'</td><td>'+(r.t||"")+'</td></tr>'}).join("")+'</table></div><div class="legend">VP med. = VP marcate / VP primite pe meci. „Turneu” = câte dintre meciuri au fost în turnee.</div>';
+}
 App.start(function(){
   App.onPlayers=draw;
+  if(!App.isAdmin)App.watchMatches(drawCPHistory);else $("pcp").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';
   $("pf").addEventListener("change",function(e){
     var t=e.target;
     if(t.id==="army"){cur.army=t.value;cur.dets=[];paint();return}

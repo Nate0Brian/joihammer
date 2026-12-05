@@ -34,6 +34,7 @@ function events(m){
 }
 function side(m,s,lead){
   var ps=m["s"+s],pl=m["p"+s],started=m.first!=null,a=actSide(m);
+  if(isCPMatch(m))return '<div class="ws'+(lead?' lead':'')+'"><div class="pn">'+(a===s?'▶ ':'')+esc(pl.name)+'</div><small>'+esc([m.atk?(m.atk===s?"Atacator":"Defender"):"",ps.cpPatrolId?cpPatrolLabel(ps.cpPatrolId):""].filter(Boolean).join(" · "))+'</small><div class="num">'+cpVP(ps)+'</div><div class="st">CP <b>'+cpOf(ps,s,m.cpAuto)+'</b></div></div>';
   return '<div class="ws'+(lead?' lead':'')+'"><div class="pn">'+(a===s?'▶ ':'')+esc(pl.name)+'</div><small>'+esc([m.atk?(m.atk===s?"Atacator":"Defender"):"",pl.army,pl.fd].filter(Boolean).join(" · "))+'</small>'
     +'<div class="num">'+totalPS(ps)+'</div>'
     +'<div class="st">CP <b>'+cpOf(ps,s,m.cpAuto)+'</b> · Primar <b>'+sums(ps,"pri")+'</b> · Secundar <b>'+sums(ps,"sec")+'</b>'+(ps.br?' · Pictată +10':'')+'</div>'
@@ -41,13 +42,19 @@ function side(m,s,lead){
     +'<div class="st">'+secInfo(ps,started)+'</div></div>';
 }
 function isCampaignMatch(m){return m.type==="campaign"||!!m.campaignId;}
-function matchTypeLabel(m){return isCampaignMatch(m)?"Campaign Match":m.type==="tournament"?"Turneu":m.type==="combat-patrol"?"Combat Patrol":"Amical";}
+function matchTypeLabel(m){return isCampaignMatch(m)?"Campaign Match":m.type==="tournament"?(isCPMatch(m)?"Turneu Combat Patrol":"Turneu")+(tableOf(m)?" · Masa "+tableOf(m):""):m.type==="combat-patrol"?"Combat Patrol":"Amical";}
+function cpRoundVPw(ps,r){return (ps.log||[]).reduce(function(a,e){return a+(e.k==="cpvp"&&e.r===r?e.v:0)},0)}
 function card(m){
   norm(m);
-  var ta=totalPS(m.sa),tb=totalPS(m.sb),started=m.first!=null,r=curRound(m);
+  var ta=matchVP(m,"a"),tb=matchVP(m,"b"),started=m.first!=null,r=curRound(m);
   var h='<article class="wm"><div class="wmh"><span><span class="live"></span><span class="chip">'+matchTypeLabel(m)+'</span></span><span>'+status(m)+'</span></div>';
   h+='<div class="wsides">'+side(m,"a",ta>tb)+side(m,"b",tb>ta)+'</div>';
-  if(started){
+  if(started&&isCPMatch(m)){
+    h+='<table class="wt"><tr><th></th>'+[1,2,3,4,5].map(function(i){return '<th'+(i===r&&m.turn<10?' class="cur"':'')+'>R'+i+'</th>'}).join("")+'</tr>';
+    [["a",m.sa],["b",m.sb]].forEach(function(x){h+='<tr><th>'+esc(m["p"+x[0]].name.slice(0,8))+'</th>'+[1,2,3,4,5].map(function(i){return '<td'+(i===r&&m.turn<10?' class="cur"':'')+'>'+cpRoundVPw(x[1],i)+'</td>'}).join("")+'</tr>'});
+    h+='</table>';
+  }
+  if(started&&!isCPMatch(m)){
     h+='<table class="wt"><tr><th></th>'+[1,2,3,4,5].map(function(i){return '<th'+(i===r&&m.turn<10?' class="cur"':'')+'>R'+i+'</th>'}).join("")+'<th>F</th></tr>';
     [["a",m.sa],["b",m.sb]].forEach(function(x){
       h+='<tr><th>'+esc(m["p"+x[0]].name.slice(0,8))+'</th>'+[1,2,3,4,5].map(function(i){return '<td'+(i===r&&m.turn<10?' class="cur"':'')+'>'+cell(x[1],i)+'</td>'}).join("")+'<td>'+finVP(x[1])+'</td></tr>';

@@ -52,6 +52,15 @@ function sums(ps,k){
 function roundVP(ps,k,r){var t=0;(ps.log||[]).forEach(function(e){if(e.k===k&&!e.f&&e.r===r)t+=e.v});return t}
 function cpOf(ps,side,events){var n=(ps.log||[]).reduce(function(a,e){return a+(e.k==="cp"?e.v:0)},0),list=events||(side&&typeof M!=="undefined"&&M&&Array.isArray(M.cpAuto)?M.cpAuto:[]);if(side)n+=list.reduce(function(a,e){return a+(e.s===side?e.v:0)},0);return n}
 function totalPS(ps){return sums(ps,"pri")+sums(ps,"sec")+(ps.br?10:0)}
+/* Combat Patrol: amical (type "combat-patrol") sau meci de turneu Combat Patrol (gameMode "combat-patrol"). */
+/* id-ul de patrulă („11-current:draydens-lance”) afișat ca nume lizibil, fără să încarce biblioteca mare */
+function cpPatrolLabel(k){k=String(k||"");if(!/^1\d-[a-z]+:/.test(k))return k;return k.split(":")[1].split("-").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ")}
+/* numărul mesei la un meci de turneu: id-ul e tid_runda_index, masa = index+1 */
+function tableOf(m){if(!m||m.type!=="tournament")return 0;if(m.table)return m.table;var p=String(m.id||"").split("_");var i=parseInt(p[p.length-1],10);return isNaN(i)?0:i+1}
+function isCPMatch(m){return !!m&&(m.type==="combat-patrol"||m.gameMode==="combat-patrol")}
+function cpVP(ps){return ((ps&&ps.log)||[]).reduce(function(a,e){return a+(e.k==="cpvp"?(Number(e.v)||0):0)},0)}
+/* scorul unei părți ("a"/"b") dintr-un meci, indiferent de format */
+function matchVP(m,s){var ps=Object.assign(newPS(),m["s"+s]);return isCPMatch(m)?cpVP(ps):totalPS(ps)}
 
 /* „T R1–2 · 2VP: text” -> {w, min, max, text, v[]} */
 function parseLine(s){

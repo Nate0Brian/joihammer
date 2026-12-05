@@ -1,5 +1,35 @@
 function showLogin(){$("login").classList.remove("hidden");$("dash").classList.add("hidden")}
-var MS=[];
+var MS=[],CPT_MS=[],CPT_TOURS=[];
+/* „Continuă meciul”: meciul tău în desfășurare, sus pe Home, cu ce ai de făcut acum */
+function drawResume(ms){
+  var live=ms.filter(function(m){return (m.status==="active"||m.status==="confirm")&&(m.a===App.me||m.b===App.me)});
+  if(!live.length){$("resume").innerHTML="";return}
+  function todo(m){
+    var me=m.a===App.me?"a":"b";
+    if(m.status==="confirm")return m.pBy===me?"Aștepți confirmarea scorului":"Ai un scor de confirmat";
+    if(m.first==null)return "Pregătire: armata, misiunile, cine începe";
+    if(m.turn>=10)return "Bătălia s-a încheiat · propune scorul final";
+    var act=m.turn%2===0?m.first:(m.first==="a"?"b":"a");
+    return "Runda "+(Math.floor(m.turn/2)+1)+"/5 · "+(act===me?"<b>e tura ta</b>":"tura adversarului");
+  }
+  var urgent=live.filter(function(m){var me=m.a===App.me?"a":"b";if(m.status==="confirm")return m.pBy!==me;if(m.first==null||m.turn>=10)return true;return (m.turn%2===0?m.first:(m.first==="a"?"b":"a"))===me});
+  var m=(urgent[0]||live[0]),tb=tableOf(m);
+  $("resume").innerHTML='<a class="resume-card" href="match.html?id='+m.id+'"><span class="resume-k">▶ Continuă meciul'+(tb?' · Masa '+tb:'')+'</span><b>'+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+todo(m)+' · '+App.score(m)+'</span></a>'+(live.length>1?'<p class="legend">Mai ai '+(live.length-1)+' meci'+(live.length>2?'uri':'')+' în desfășurare, mai jos.</p>':'');
+}
+/* Secțiunea „Combat Patrol tournament”: înscrieri în care jucătorul trebuie să-și aleagă patrula + meciurile lui de turneu CP */
+function drawCPT(){
+  var reg=CPT_TOURS.filter(function(t){return t.status==="registration"}),h="";
+  reg.forEach(function(t){
+    var pk=(t.cpPicks||{})[App.me];
+    h+='<a class="card rowlink" href="tournaments.html"><b>'+esc(t.name||"Turneu Combat Patrol")+' · înscriere</b><span>'+(pk?'Patrula ta: '+esc(pk.patrolName||"—")+' · așteaptă startul':'Alege-ți patrula înainte de start')+'</span></a>';
+  });
+  var live=CPT_MS.filter(function(m){return m.status==="active"||m.status==="confirm"});
+  var done=CPT_MS.filter(function(m){return m.status==="done"}).slice(0,5);
+  h+=live.map(App.matchRow).join("");
+  if(done.length)h+='<p class="legend">Încheiate</p>'+done.map(App.matchRow).join("");
+  $("cpt").innerHTML=h;
+  $("cptSec").hidden=!h;
+}
 function draw(ms){
   MS=ms;
   var inv=ms.filter(function(m){return m.status==="invited"});
@@ -27,7 +57,11 @@ function draw(ms){
     });
     campaigns=campaigns.filter(function(m){return !!selected[m.id]});
   }
-  var regular=ms.filter(function(m){return m.type!=="campaign"&&!m.campaignId});
+  /* meciurile de turneu Combat Patrol au secțiunea lor; nu apar și în Active battles / Recent records */
+  var cpt=ms.filter(function(m){return m.type==="tournament"&&isCPMatch(m)});
+  var regular=ms.filter(function(m){return m.type!=="campaign"&&!m.campaignId&&!(m.type==="tournament"&&isCPMatch(m))});
+  CPT_MS=cpt;drawCPT();
+  drawResume(ms);
   var act=regular.filter(function(m){return m.status==="active"||m.status==="confirm"});
   var done=regular.filter(function(m){return m.status==="done"}).slice(0,8);
   $("inv").innerHTML=inv.length?inv.map(function(m){
@@ -51,6 +85,9 @@ async function login(){
 App.start(function(){
   $("login").classList.add("hidden");$("dash").classList.remove("hidden");
   App.watchMatches(draw);
+  App.db.collection("tournaments").where("players","array-contains",App.me).onSnapshot(function(s){
+    CPT_TOURS=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(t){return t.game==="cp"});drawCPT();
+  },function(){CPT_TOURS=[];drawCPT()});
   document.addEventListener("click",function(e){
     var el=e.target.closest("button[data-act]");if(!el)return;
     var m=MS.filter(function(x){return x.id===el.getAttribute("data-id")})[0];if(!m)return;

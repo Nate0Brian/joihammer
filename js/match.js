@@ -196,7 +196,13 @@ function actS(){if(M.first==null||M.turn>=10)return null;return M.turn%2===0?M.f
 function own(s){return App.isAdmin||App.me===M[s]}
 function P(s){return M[s==="a"?"pa":"pb"]}
 function PS(s){return M[s==="a"?"sa":"sb"]}
-function upd(o){return App.db.collection("matches").doc(mid).update(o).catch(fail)}
+function upd(o){SYNC.pending++;SYNC.err=null;syncPaint();return App.db.collection("matches").doc(mid).update(o).then(function(){SYNC.pending=Math.max(0,SYNC.pending-1);syncPaint()},function(e){SYNC.pending=Math.max(0,SYNC.pending-1);SYNC.err=String(e&&(e.message||e.code)||e);syncPaint();fail(e)})}
+/* indicator de sincronizare: verde = salvat, galben = se salvează, roșu = offline / eroare */
+var SYNC={pending:0,err:null,open:0};
+function syncState(){var on=navigator.onLine!==false;if(SYNC.err)return {k:"err",t:"Eroare la salvare",d:SYNC.err};if(!on)return {k:"off",t:"Offline"+(SYNC.pending?" · "+SYNC.pending+" în așteptare":""),d:"Modificările se trimit automat când revine internetul."};if(SYNC.pending)return {k:"sv",t:"Se salvează…",d:""};return {k:"ok",t:"Salvat",d:""}}
+function syncPaint(){var el=$("jhSync");if(!el)return;var st=syncState(),txt=window.JH_t?JH_t(st.t):st.t;el.className="jh-sync is-"+st.k+(SYNC.open>Date.now()||st.k!=="ok"?" is-open":"");el.title=txt+(st.d?" — "+st.d:"");var lb=el.querySelector("span");if(lb&&lb.textContent!==txt)lb.textContent=txt}
+window.addEventListener("online",syncPaint);window.addEventListener("offline",syncPaint);
+document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("#jhSync");if(!el)return;var st=syncState();if(st.k==="err"){alert(st.t+": "+st.d);SYNC.err=null}SYNC.open=Date.now()+3000;syncPaint();setTimeout(syncPaint,3100)});
 function cpBalance(ps,s,events){var base=(ps.log||[]).reduce(function(a,e){return a+(e.k==="cp"?e.v:0)},0);return base+(events||M.cpAuto||[]).reduce(function(a,e){return a+(e.s===s?e.v:0)},0)}
 function cpEvent(events,s,v,k,label,ps,targetRound,targetTurn){var current=cpBalance(ps,s,events),amount=v>0?Math.min(v,Math.max(0,25-current)):v;if(!amount)return;events.push({s:s,v:amount,k:k,l:label,r:targetRound,t:targetTurn,at:Date.now()})}
 function awardCommandCP(events,players,roundStart,targetRound,targetTurn){["a","b"].forEach(function(s){cpEvent(events,s,1,"cp_base","CP de bază – Command Phase",players[s],targetRound,targetTurn);if(M&&!isCPMatch(M)&&roundStart&&players[s]&&players[s].warlordExtraCP)cpEvent(events,s,1,"cp_warlord","CP Warlord – Battle Round",players[s],targetRound,targetTurn)})}
@@ -227,24 +233,36 @@ function tag(L){
 function fixedSum(ps,n){return ps.log.reduce(function(a,e){return a+(e.k==="sec"&&e.l===n?e.v:0)},0)}
 function cardHtml(c){return '<b class="t" data-card="'+esc(c.n)+'">'+esc(c.n)+'</b><ul>'+c.r.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'}
 
+function fdNorm(x){return String(x||"").toLowerCase().replace(/[^a-z]/g,"")}
+/* Force Disposition stabilit în campanie (ex. „take_and_hold”) -> numele din listă („Take and Hold”) */
+function campaignFdFor(s){var c=M&&M.campaignContext,p=c&&c.campaignPlayers&&c.campaignPlayers[s],id=p&&p.forceDisposition;if(!id)return null;var pl=P(s),fo=Data.fdsFor(pl.army,pl.dets);return fo.filter(function(f){return fdNorm(f)===fdNorm(id)})[0]||null}
+function fdLabel(id){if(!id)return "—";var all=(typeof FDS!=="undefined"&&FDS)||[];return all.filter(function(f){return fdNorm(f)===fdNorm(id)})[0]||String(id).replace(/_/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}
 function campaignSideLoadout(s){return M?(M[s==="a"?"campaignLoadoutA":"campaignLoadoutB"]||null):null}
 function campaignLoadoutLimit(){return Number(M&&M.campaignUpgradeLimit)||3}
 function campaignRewardCard(r){var card=(r.candidates||[]).filter(function(x){return x.id===r.selectedCardId})[0]||{};var cond=card.who?[card.who]:[];if(card.audit&&card.audit.limitations&&card.audit.limitations!=="Fără efect bonus suplimentar indicat pe carte.")cond.push(card.audit.limitations);return {rewardId:r.id,id:r.selectedCardId,name:card.name||r.selectedCardId,type:r.category,effect:card.effectRo||card.effect||"",bonusEffect:card.bonusEffectRo||"",conditions:card.conditions||cond,auditStatus:card.sourceAuditStatus||card.audit&&card.audit.status||"not_documented"}}
 function loadCampaignRewards(){if(!M||M.type!=="campaign"||!M.campaignId||CM_REWARD_LOADING===M.campaignId)return;CM_REWARD_LOADING=M.campaignId;CM_REWARD_READY=false;App.db.collection("dominatusCampaigns").doc(M.campaignId).collection("rewards").where("playerId","==",App.me).onSnapshot(function(s){CM_REWARDS=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(r){return r.status==="selected"}).map(campaignRewardCard);CM_REWARD_READY=true;if(M&&M.first==null)render()},function(e){console.warn("Campaign rewards unavailable",e);CM_REWARD_READY=true;if(M&&M.first==null)render()})}
-function campaignUpgradeSetupHtml(s){if(!M||M.type!=="campaign"||App.me!==M[s])return "";var saved=campaignSideLoadout(s),limit=campaignLoadoutLimit(),groups={"Battle Honour":[],"Battle Skill":[],"Relic":[],"Path to Conquest":[]};CM_REWARDS.forEach(function(x){if(groups[x.type])groups[x.type].push(x)});var rows="";for(var i=0;i<limit;i++){var cur=saved&&saved[i]||{};var opts=Object.keys(groups).map(function(k){return '<optgroup label="'+esc(k)+'">'+groups[k].map(function(x){return '<option value="'+esc(x.rewardId)+'" '+(x.rewardId===cur.rewardId?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>'}).join('');rows+='<div class="campaign-upgrade-row"><label class="opt">Upgrade '+(i+1)+'<select data-campaign-upgrade-card="'+s+'" data-slot="'+i+'"><option value="">— Fără upgrade —</option>'+opts+'</select></label><label class="opt">Unitate / model<input maxlength="100" data-campaign-upgrade-unit="'+s+'" data-slot="'+i+'" value="'+esc(cur.unit||'')+'" placeholder="Ex. Captain in Terminator Armour"></label></div>'}
+function campaignUpgradeSetupHtml(s){if(!M||M.type!=="campaign"||App.me!==M[s])return "";var saved=campaignSideLoadout(s),limit=campaignLoadoutLimit(),groups={"Battle Honour":[],"Battle Skill":[],"Relic":[],"Path to Conquest":[]};CM_REWARDS.forEach(function(x){if(groups[x.type])groups[x.type].push(x)});var rows="";var dr=CM_DRAFT[s]||{};function at(i){return dr[i]||saved&&saved[i]||{}}for(var i=0;i<limit;i++){var cur=at(i);var opts=Object.keys(groups).map(function(k){return '<optgroup label="'+esc(k)+'">'+groups[k].map(function(x){return '<option value="'+esc(x.rewardId)+'" '+(x.rewardId===cur.rewardId?'selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>'}).join('');var shown=i===0||!!at(i-1).rewardId;rows+='<div class="campaign-upgrade-row'+(cur.rewardId?'':' empty')+'"'+(shown?'':' hidden')+'><select aria-label="Upgrade '+(i+1)+'" data-campaign-upgrade-card="'+s+'" data-slot="'+i+'"><option value="">'+(i===0?'+ Adaugă un upgrade':'+ Încă un upgrade')+'</option>'+opts+'</select><input class="unit" aria-label="Unitate / model" maxlength="100" data-campaign-upgrade-unit="'+s+'" data-slot="'+i+'" value="'+esc(cur.unit||'')+'" placeholder="Pe ce unitate? Ex. Canoness"></div>'}
  var cards=CM_REWARDS.map(function(x){return '<details class="campaign-upgrade-card"><summary><b>'+esc(x.name)+'</b><span>'+esc(x.type)+'</span></summary><p>'+esc(x.effect)+'</p>'+(x.bonusEffect?'<p><b>Bonus:</b> '+esc(x.bonusEffect)+'</p>':'')+'<div class="campaign-upgrade-conditions"><b>Condiții / eligibilitate</b><p>'+esc((x.conditions||[]).join(' · ')||'Nu sunt documentate în sursa disponibilă.')+'</p><small>Audit: '+esc(x.auditStatus||'not_documented')+'</small></div></details>'}).join('');
- return '<section class="campaign-match-upgrades"><div class="campaign-match-upgrades-head"><div><b>DOMINATUS · BEGINNING OF GAME</b><h3>Upgrade-uri de campanie</h3><p>Alege până la '+limit+' upgrade-uri din colecția ta și atribuie fiecare unei unități diferite. Condițiile fiecărei cărți sunt afișate mai jos.</p></div><span>'+(saved?'Salvat':'Nesalvat')+'</span></div>'+(CM_REWARD_READY?(CM_REWARDS.length?'<div class="campaign-match-upgrade-counts"><span>Battle Honours: '+groups['Battle Honour'].length+'</span><span>Battle Skills: '+groups['Battle Skill'].length+'</span><span>Relics: '+groups['Relic'].length+'</span></div><div class="campaign-match-upgrade-grid">'+rows+'</div><button class="sm" data-act="campaign-upgrades-save" data-s="'+s+'">Salvează upgrade-urile</button><details class="campaign-match-upgrade-library"><summary>Vezi efectele și condițiile cărților din colecție</summary>'+cards+'</details>':'<p class="legend">Nu ai upgrade-uri păstrate în colecție. Confirmă setup-ul fără upgrade-uri.</p><button class="sm" data-act="campaign-upgrades-save" data-s="'+s+'">Confirmă fără upgrade-uri</button>'):'<p class="legend">Se încarcă recompensele campaniei…</p>')+'</section>'}
-function saveCampaignUpgrades(s){if(!M||M.type!=="campaign"||App.me!==M[s]||M.first!=null)return;var chosen=[],usedUnits={},usedCards={},limit=campaignLoadoutLimit();document.querySelectorAll('[data-campaign-upgrade-card="'+s+'"]').forEach(function(sel){if(!sel.value)return;var slot=sel.getAttribute('data-slot'),unitEl=document.querySelector('[data-campaign-upgrade-unit="'+s+'"][data-slot="'+slot+'"]'),unit=(unitEl&&unitEl.value||'').trim(),card=CM_REWARDS.filter(function(x){return x.rewardId===sel.value})[0];if(!card)throw new Error('Cartea selectată nu mai este disponibilă.');if(!unit)throw new Error('Completează unitatea pentru fiecare upgrade ales.');var uk=unit.toLowerCase();if(usedUnits[uk])throw new Error('Fiecare upgrade trebuie atribuit unei unități diferite.');if(usedCards[card.rewardId])throw new Error('Nu poți selecta aceeași carte de două ori.');usedUnits[uk]=true;usedCards[card.rewardId]=true;chosen.push(Object.assign({},card,{unit:unit}))});if(chosen.length>limit)throw new Error('Limita este de '+limit+' upgrade-uri.');var field=s==='a'?'campaignLoadoutA':'campaignLoadoutB',patch={};patch[field]=chosen;App.db.collection('matches').doc(mid).update(patch).catch(fail)}
+ return '<section class="campaign-match-upgrades cm-up"><h3>Upgrade-uri de campanie <small>până la '+limit+', fiecare pe altă unitate</small></h3>'+(CM_REWARD_READY?(CM_REWARDS.length?'<div class="campaign-match-upgrade-grid">'+rows+'</div><details class="campaign-match-upgrade-library"><summary>Ce fac cărțile din colecția ta ('+CM_REWARDS.length+')</summary>'+cards+'</details>':'<p class="legend">Nu ai upgrade-uri în colecție. Poți salva alegerea fără ele.</p>'):'<p class="legend">Se încarcă recompensele campaniei…</p>')+'</section>'}
+function saveCampaignUpgrades(s){if(!M||M.type!=="campaign"||App.me!==M[s]||M.first!=null)return;var chosen=campaignCollectLoadout(s),field=s==='a'?'campaignLoadoutA':'campaignLoadoutB',patch={};patch[field]=chosen;App.db.collection('matches').doc(mid).update(patch).catch(fail)}
+function campaignCollectLoadout(s){var chosen=[],usedUnits={},usedCards={},limit=campaignLoadoutLimit();document.querySelectorAll('[data-campaign-upgrade-card="'+s+'"]').forEach(function(sel){if(!sel.value)return;var slot=sel.getAttribute('data-slot'),unitEl=document.querySelector('[data-campaign-upgrade-unit="'+s+'"][data-slot="'+slot+'"]'),unit=(unitEl&&unitEl.value||'').trim(),card=CM_REWARDS.filter(function(x){return x.rewardId===sel.value})[0];if(!card)throw new Error('Cartea selectată nu mai este disponibilă.');if(!unit)throw new Error('Completează unitatea pentru fiecare upgrade ales.');var uk=unit.toLowerCase();if(usedUnits[uk])throw new Error('Fiecare upgrade trebuie atribuit unei unități diferite.');if(usedCards[card.rewardId])throw new Error('Nu poți selecta aceeași carte de două ori.');usedUnits[uk]=true;usedCards[card.rewardId]=true;chosen.push(Object.assign({},card,{unit:unit}))});if(chosen.length>limit)throw new Error('Limita este de '+limit+' upgrade-uri.');return chosen}
+/* rândurile de upgrade: următorul slot apare doar după ce l-ai ales pe cel curent */
+/* alegerile nesalvate rămân la reîmprospătarea ecranului */
+var CM_DRAFT={};
+document.addEventListener("input",function(e){var el=e.target;if(!el.getAttribute)return;var s=el.getAttribute("data-campaign-upgrade-card")||el.getAttribute("data-campaign-upgrade-unit");if(!s)return;var i=el.getAttribute("data-slot"),d=CM_DRAFT[s]=CM_DRAFT[s]||{},saved=campaignSideLoadout(s)||[],cur=d[i]||Object.assign({},saved[i]||{});if(el.hasAttribute("data-campaign-upgrade-card"))cur.rewardId=el.value;else cur.unit=el.value;d[i]=cur});
+document.addEventListener("change",function(e){var sel=e.target.closest&&e.target.closest("[data-campaign-upgrade-card]");if(!sel)return;var row=sel.closest(".campaign-upgrade-row");row.classList.toggle("empty",!sel.value);if(sel.value){var nx=row.nextElementSibling;if(nx)nx.hidden=false;var u=row.querySelector("input");if(u&&!u.value)u.focus()}});
 function campaignUpgradesSummary(s){var list=campaignSideLoadout(s);if(!Array.isArray(list)||!list.length)return '';return '<div class="match-campaign-upgrades"><b>Campaign upgrades</b>'+list.map(function(x){return '<div class="match-campaign-upgrade"><strong>'+esc(x.name)+'</strong><span>'+esc(x.type)+' · '+esc(x.unit)+'</span><small>'+esc(x.effect||'')+'</small></div>'}).join('')+'</div>'}
 /* înainte de start: tot ce alege un jucător e sus, într-un singur card, cu butonul de salvare */
 function setupHtml(s){
   var ps=PS(s),pl=P(s),mine=own(s),live=M.status==="active";
+  var cfd=M.type==="campaign"&&!ps.ready?campaignFdFor(s):null;if(cfd)pl=Object.assign({},pl,{fd:cfd});
   var fo=Data.fdsFor(pl.army,pl.dets),fdOk=fo.indexOf(pl.fd)>=0;
   var okFix=fdOk&&(ps.mode==="T"||(ps.mode==="F"&&ps.fixed.length===2));
   var pn=primOf(s),pr=PRI[pn];
   var h='<section class="side setup"><h2>'+esc(pl.name)+(App.me===M[s]?' <small>(tu)</small>':'')+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+(ps.ready?' <span class="ok">✓ salvat</span>':'')+'</h2><div class="info">'+esc([pl.army,pl.det].filter(Boolean).join(" · ")||"Armata nu e aleasă")+'</div>';
   if(mine&&live&&!ps.ready){
     if(!fo.length)h+='<div class="legend">Alege armata și detașamentul în <a href="profile.html">Profil</a>; se preiau automat aici.</div>';
+    else if(cfd)h+='<div class="info">Force Disposition: <b>'+esc(cfd)+'</b> <small>(din campanie)</small></div>';
     else h+='<label class="opt">Force Disposition <select data-act="fd" data-s="'+s+'">'+(fdOk?'':'<option value="">Alege…</option>')+fo.map(function(f){return '<option'+(f===pl.fd?' selected':'')+'>'+f+'</option>'}).join("")+'</select></label>';
     if(M.type==="campaign")h+=campaignPrimaryHtml(s,true);
     else{
@@ -253,12 +271,7 @@ function setupHtml(s){
     }
     h+='<label class="opt">Secundare <select data-act="mode" data-s="'+s+'"><option value=""'+(ps.mode?'':' selected')+'>Alege…</option><option value="T"'+(ps.mode==="T"?" selected":"")+'>Tactical (tragi cărți)</option><option value="F"'+(ps.mode==="F"?" selected":"")+'>Fixed (2 cărți fixe)</option></select></label>';
     if(ps.mode==="F")h+='<div class="vpb">'+SEC.filter(function(c){return c.fx}).map(function(c){return '<label class="opt"><input type="checkbox" data-act="fix" data-s="'+s+'" data-n="'+esc(c.n)+'"'+(ps.fixed.indexOf(c.n)>=0?' checked':'')+'> '+esc(c.n)+'</label>'}).join("")+'</div>';
-    if(M.type==="campaign"){
-      var loadoutReady=Array.isArray(campaignSideLoadout(s));
-      h+=campaignUpgradeSetupHtml(s);
-      okFix=okFix&&loadoutReady;
-      if(!loadoutReady)h+='<div class="legend">Salvează selecția de upgrade-uri înainte să confirmi Beginning of Game.</div>';
-    }
+    if(M.type==="campaign")h+=campaignUpgradeSetupHtml(s);
     h+='<div class="vpb">'+B("ready",s,"Salvează alegerea",'',!okFix)+'</div>';
     if(!okFix)h+='<div class="legend">'+(!fdOk?'Alege un Force Disposition permis de detașamentele tale.':!ps.mode?'Alege tipul de secundare.':'Alege exact 2 cărți Fixed.')+'</div>';
   }else{
@@ -269,6 +282,16 @@ function setupHtml(s){
   return h+'</section>';
 }
 
+/* Dominatus înainte de start: întâi ce ai de făcut, apoi adversarul și briefing-ul (închise) */
+function campaignSetupHtml(first,second,bn){
+  var player=App.me===M.a||App.me===M.b,mineOk=!!PS(first).ready,oppOk=!!PS(second).ready,roleOk=!!M.atk,done=[mineOk,roleOk,oppOk].filter(Boolean).length;
+  var next=!mineOk?(player?"Alege secundarele și upgrade-urile, apoi Salvează alegerea.":"Se așteaptă alegerile lui "+P(first).name+"."):!roleOk?"Stabiliți rolurile: câștigătorul zarului alege.":!oppOk?"Se așteaptă alegerile lui "+P(second).name+".":"Totul e gata: alegeți cine începe.";
+  var ag=campaignAgendaFor(second);
+  return '<div class="cm-prog"><div class="cm-prog-h"><b>Pregătire meci</b><span>'+done+' / 3</span></div><div class="cm-prog-bar">'+[mineOk,roleOk,oppOk].map(function(x){return '<i'+(x?' class="on"':'')+'></i>'}).join('')+'</div><p>'+esc(next)+'</p></div>'+
+    '<div class="cm-me">'+setupHtml(first)+'</div>'+bn+
+    '<details class="cm-fold" data-k="cmopp"'+(openS.cmopp?' open':'')+'><summary><b>Adversar: '+esc(P(second).name)+'</b><span>'+esc(ag?ag.name:"")+(oppOk?' · ✓ salvat':' · alege încă')+'</span></summary>'+setupHtml(second)+'</details>'+
+    '<details class="cm-fold" data-k="cmbrief"'+(openS.cmbrief?' open':'')+'><summary><b>Briefing campanie</b><span>poveste, War Zone Rules, alianțe</span></summary>'+campaignMatchHtml(M,true)+'</details>';
+}
 var SIDE_PARTS={};
 function sideHtml(s){
   var ps=PS(s),pl=P(s),started=M.first!=null,ended=M.turn>=10,a=actS(),mine=own(s),live=M.status==="active",r=rd(),cp=cpOf(ps,s),capP={t:sums(ps,"pri")>=45,r:roundVP(ps,"pri",r)>=15},capS={t:sums(ps,"sec")>=45,r:roundVP(ps,"sec",r)>=15};
@@ -462,7 +485,7 @@ function campaignPrimaryHtml(side,setup){
  if(agenda.lore)h+='<p class="campaign-primary-lore">'+esc(agenda.lore)+'</p>';
  h+='<ul>';
  scoring.forEach(function(rule,i){var vp=Number(rule.vp)||0,can=!setup&&mine&&live&&started&&current===side&&vp>0;h+='<li><span class="tag">'+esc(rule.when||'Moment de scoring')+'</span> '+esc(rule.condition)+' <b>('+vp+' VP'+esc(AG_VP_TAG(rule))+')</b>'+(can?'<div class="vpb">'+B('campaignPv',side,'+'+vp+' VP',' data-i="'+i+'" data-v="'+vp+'"')+'</div>':'')+'</li>'});
- h+='</ul>'+AG_HOW_HTML(agenda.primaryMission,esc)+'<div class="legend">Punctele se înregistrează în scorul Primar al meciului. Respectă momentul de scoring indicat de Agenda.</div></div>';return h;
+ h+='</ul>'+((agenda.agendaAchieved||[]).length?'<div class="campaign-achieved"><b>Agenda Achieved</b><ul>'+AG_ACH_HTML(agenda.agendaAchieved,esc)+'</ul></div>':'')+AG_HOW_HTML(agenda.primaryMission,esc)+'<div class="legend">Punctele se înregistrează în scorul Primar al meciului. Respectă momentul de scoring indicat de Agenda.</div></div>';return h;
 }
 function campaignMissionHtml(agenda){
  if(!agenda)return '<p class="legend">Chapter Approved / fără Agenda.</p>';
@@ -470,13 +493,13 @@ function campaignMissionHtml(agenda){
  return '<div class="campaign-agenda"><h4>'+esc(agenda.name)+'</h4>'+(agenda.lore?'<p>'+esc(agenda.lore)+'</p>':'')+
  (achieved.length?'<div class="campaign-achieved"><b>Agenda Achieved</b><ul>'+AG_ACH_HTML(achieved,esc)+'</ul></div>':'')+'</div>';
 }
-function campaignMatchHtml(m){
+function campaignMatchHtml(m,brief){
  var campaignStyle='<style>.campaign-match-panel{margin:18px 0;padding:18px;border:1px solid var(--line,#66553a);border-radius:16px;background:rgba(45,35,25,.32)}.campaign-match-title,.campaign-player-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.campaign-match-title h2{margin:5px 0}.campaign-kicker{letter-spacing:.18em;color:var(--brass,#c5a15a);font-size:11px;font-weight:700}.campaign-location-lore,.campaign-player p,.campaign-briefing-card p{color:var(--muted,#aaa)}.campaign-warzone,.campaign-location-bonus,.campaign-briefings,.campaign-players-grid{margin-top:14px}.campaign-briefing-grid,.campaign-players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.campaign-briefing-card,.campaign-player{padding:14px;border:1px solid var(--line,#66553a);border-radius:12px}.campaign-agenda{margin-top:12px;padding-top:10px;border-top:1px solid rgba(190,160,100,.25)}.campaign-agenda h4{margin:4px 0}.campaign-primary,.campaign-achieved,.campaign-upgrades{margin-top:10px}.campaign-primary ul,.campaign-achieved ul,.campaign-warzone ul{padding-left:20px}.campaign-report-action{margin-top:14px}.campaign-report-action small{display:block;color:var(--muted,#aaa)}</style>';
  var c=m.campaignContext;if(!c)return '<section class="campaign-match-panel"><b>Dominatus Campaign Match</b><p class="legend">Detaliile campaniei nu sunt disponibile în acest document. Deschide campania pentru informații.</p><a class="button" href="dominatus.html?id='+encodeURIComponent(m.campaignId||"")+'">Deschide campania</a></section>';
  var loc=c.campaignLocation||{},players=c.campaignPlayers||{},mine=App.me===m.a?"a":App.me===m.b?"b":null,phase=c.campaignPhase||m.campaignPhase||1;
  function playerCard(side){
   var p=players[side]||{},up=p.upgrades||[];
-  return '<article class="campaign-player"><div class="campaign-player-head"><b>'+esc(p.id||m[side])+'</b><span>'+esc(p.alliance||"")+'</span></div><small>Force Disposition: '+esc(p.forceDisposition||"—")+'</small>'+campaignMissionHtml(p.agenda)+
+  return '<article class="campaign-player"><div class="campaign-player-head"><b>'+esc(p.id||m[side])+'</b><span>'+esc(p.alliance||"")+'</span></div><small>Force Disposition: '+esc(fdLabel(p.forceDisposition))+'</small>'+campaignMissionHtml(p.agenda)+
   (up.length?'<div class="campaign-upgrades"><b>Campaign Upgrades</b>'+up.map(function(u){return '<div><strong>'+esc(u.name)+'</strong> · '+esc(u.type)+(u.unit?' · '+esc(u.unit):'')+(u.effect?'<p>'+esc(u.effect)+'</p>':'')+'</div>'}).join('')+'</div>':'<p class="legend">Niciun Upgrade înregistrat pentru acest jucător.</p>')+'</article>';
  }
  var achievedControl=mine?'<label class="campaign-achieved-check"><input type="checkbox" id="campaignAgendaAchieved"> Am îndeplinit condiția Agenda Achieved pentru Agenda mea.</label>':'';
@@ -489,8 +512,7 @@ function campaignMatchHtml(m){
  (loc.lore?'<p class="campaign-location-lore">'+esc(loc.lore)+'</p>':'')+
  (loc.bonus&&loc.bonus.name?'<div class="campaign-location-bonus"><b>'+esc(loc.bonus.name)+'</b> · '+esc(loc.bonus.summary||"")+'</div>':'')+
  (rules?'<div class="campaign-warzone"><b>War Zone Rules</b><ul>'+rules+'</ul></div>':'')+
- '<div class="campaign-briefings"><b>Alliance Briefings</b><div class="campaign-briefing-grid">'+briefs+'</div></div><div class="campaign-players-grid">'+playerCard("a")+playerCard("b")+'</div>'+
- achievedControl+reportButton+'</section>';
+ '<div class="campaign-briefings"><b>Alliance Briefings</b><div class="campaign-briefing-grid">'+briefs+'</div></div>'+(brief?'':'<div class="campaign-players-grid">'+playerCard("a")+playerCard("b")+'</div>'+achievedControl+reportButton)+'</section>';
 }
 
 async function submitCampaignReport(){
@@ -592,7 +614,7 @@ function cpBoardHtml(){
   var m=M,a=actS(),mid=m.status!=="active"?(m.status==="done"?"Încheiat":"Se confirmă scorul"):(m.turn>=10?"Bătălia s-a încheiat":"Runda "+rd()+"/5<br><small>tura lui "+esc(P(a).name)+' · <span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span></small>');
   mid+=tourTimerHtml();
   var first=cpOwnSide()==="b"?"b":"a",second=first==="a"?"b":"a";
-  return '<div class="cpx-board" id="cpxBoard"><div class="cpx-sides">'+cpBoardSide(first)+'<div class="cpx-mid">'+mid+'</div>'+cpBoardSide(second)+'</div>'
+  return '<div class="cpx-board" id="cpxBoard"><button type="button" class="jh-sync" id="jhSync" aria-label="Stare salvare"><i></i><span></span></button><div class="cpx-sides">'+cpBoardSide(first)+'<div class="cpx-mid">'+mid+'</div>'+cpBoardSide(second)+'</div>'
     +'<div class="cpx-tools">'+cpToolsHtml()+'</div></div>';
 }
 function cpToolsHtml(){
@@ -757,7 +779,7 @@ function render(){
   if(isCP)h='<h1 class="'+(cpPlay?'cpx-title':'')+'">'+na+' <span class="vs">vs</span> '+nb+'</h1><div class="info">'+(m.type==="tournament"?"Turneu Combat Patrol"+tourExtra(m):"Combat Patrol · amical")+'</div>';
   else if(cpPlay)h+='<div class="info cpx-sub">'+(m.type==="tournament"?"Meci de turneu"+tourExtra(m):m.type==="campaign"?"Dominatus · Phase "+esc(m.campaignPhase||"—")+(m.campaignLocationName?" · "+esc(m.campaignLocationName):""):"Meci amical")+(m.twist?' · Twist: <b>'+esc(m.twist)+'</b>':'')+'</div>'+(m.twist&&TWISTS[m.twist]?'<details class="cpx-twist" data-k="twist"'+(openS.twist?' open':'')+'><summary>Ce face twist-ul</summary><div class="legend">'+esc(TWISTS[m.twist])+'</div></details>':'');
   else h+='<div class="depbar"><div class="info">'+(m.type==="tournament"?"Meci de turneu"+tourExtra(m):m.type==="campaign"?"Dominatus · Phase "+esc(m.campaignPhase||"—")+(m.campaignLocationName?" · "+esc(m.campaignLocationName):""):"Meci amical")+(m.deploy?' · Deployment: <b>'+esc(m.deploy)+'</b>'+(DEPNOTE[m.deploy]?'<br><small>'+esc(DEPNOTE[m.deploy])+'</small>':''):'')+(m.twist?' · Twist: <b>'+esc(m.twist)+'</b> – '+esc(TWISTS[m.twist]):'')+'</div>'+(m.deploy?Data.depImg(m.deploy):'')+'</div>';
-  if(m.type==="campaign"&&!cpPlay)h+=campaignMatchHtml(m);
+  if(m.type==="campaign"&&!cpPlay&&!(m.status==="active"&&!started))h+=campaignMatchHtml(m);
   if(m.status==="invited"){
     h+='<div class="banner">'+(isCP?"Invitație Combat Patrol în așteptare.":"Invitație în așteptare.")+(App.me===m.b?'<div class="vpb" style="justify-content:center">'+B("acc","","Acceptă","")+B("dec","","Refuză","",false,"ghost")+'</div>':' Așteaptă răspunsul lui '+esc(m.b)+'.'+(App.me===m.a?'<div class="vpb" style="justify-content:center">'+B("dec","","Anulează invitația","",false,"ghost")+'</div>':''))+'</div>';
     $("box").innerHTML=h;return;
@@ -793,7 +815,8 @@ function render(){
   var bn=h;h=head;
   var first=App.me===m.b?"b":"a",second=first==="a"?"b":"a",pre=!started&&m.status==="active";
   var sd='<div class="sides">'+(pre?(isCP?cpSideSetupHtml(first)+cpSideSetupHtml(second):setupHtml(first)+setupHtml(second)):(isCP?cpSideGameHtml(first)+cpSideGameHtml(second):sideHtml(first)+sideHtml(second)))+'</div>';
-  h+=pre?sd+bn:bn+(m.status==="done"?summaryHtml():'')+sd;
+  if(pre&&m.type==="campaign")h+=campaignSetupHtml(first,second,bn);
+  else h+=pre?sd+bn:bn+(m.status==="done"?summaryHtml():'')+sd;
   if(App.isAdmin)h+='<p style="margin-top:24px">'+B("del","","Șterge meciul","",false,"ghost")+'</p>';
   $("box").innerHTML=h;
   $("matchTools").style.display="";
@@ -820,7 +843,7 @@ function cpRender(head){
   [].forEach.call(document.querySelectorAll("[data-cp-reason]"),function(x){var k=x.getAttribute("data-cp-reason");if(keep[k])x.value=keep[k];if(focused===k&&!x.disabled)x.focus()});
   $("matchTools").style.display="none";
   $("openCoreStratagems").textContent=isCPMatch(M)?"⚔ Stratagems":"⚔ Core Stratagems";
-  $("openPatrolDatasheets").hidden=!isCPMatch(M);
+  $("openPatrolDatasheets").hidden=!isCPMatch(M);syncPaint();
   if(!$("campaignOrdersModal").hidden)refreshCampaignOrdersModal();
   [].forEach.call(document.querySelectorAll("details[data-k]"),function(d){d.addEventListener("toggle",function(){openS[d.getAttribute("data-k")]=d.open})});
   fxNotify();
@@ -874,7 +897,7 @@ function go(a,el){
   }
   if(a==="acc"){upd({status:"active",pa:App.snapOr(M.a,M.pa),pb:App.snapOr(M.b,M.pb)});return}
   if(a==="dec"){upd({status:"declined"});return}
-  if(a==="ready"){if(isCPMatch(M)&&(!PS(s).cpEdition||!PS(s).cpPatrolId))return;if(M.type==="campaign"&&!Array.isArray(campaignSideLoadout(s))){alert("Salvează mai întâi upgrade-urile de campanie.");return}mut(s,function(ps){ps.ready=true});return}
+  if(a==="ready"){if(isCPMatch(M)&&(!PS(s).cpEdition||!PS(s).cpPatrolId))return;if(M.type==="campaign"){var lo;try{lo=campaignCollectLoadout(s)}catch(e){alert(e.message||e);return}var co={};co[s==="a"?"campaignLoadoutA":"campaignLoadoutB"]=lo;var cf=campaignFdFor(s);if(cf)co[s==="a"?"pa":"pb"]=Object.assign({},P(s),{fd:cf});upd(co)}mut(s,function(ps){ps.ready=true});return}
   if(a==="unready"){mut(s,function(ps){ps.ready=false});return}
   if(a==="cpSec"){if(!isCPMatch(M)||cpSecScored(PS(s)))return;mut(s,function(ps){ps.cpSec=n});return}
   if(a==="cpvp"){var reason=document.querySelector('[data-cp-reason="'+s+'"]'),label=n||reason&&reason.value.trim()||"Punctaj misiune";if(v<0){var bal=(PS(s).log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(t,e){return t+e.v},0);if(bal<=0)return}mut(s,function(ps){logAdd(ps,"cpvp",v,label)});return}

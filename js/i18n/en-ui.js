@@ -591,4 +591,9 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Ai punctat deja pe secundară, așa că nu o mai poți schimba.":"You have already scored on this secondary, so it can no longer be changed.",
 "Patrula nu are Secondary Objectives în catalog. Dacă la masă folosiți una, punctează manual mai jos.":"This patrol has no Secondary Objectives in the catalogue. If you use one at the table, score it manually below.",
 "Misiunea nu are condiții de punctaj structurate. Folosește punctajul manual de mai jos.":"This mission has no structured scoring conditions. Use manual scoring below.",
-"Promise respins":"Promise rejected"});
+"Promise respins":"Promise rejected",
+"Ai":"You have",
+"· apasă „Folosește” pe stratagema jucată și CP-ul se scade automat.":"· press “Use” on the Stratagem played and the CP is deducted automatically.",
+"(automat)":"(automatic)",
+" (automat)":" (automatic)",
+"J":"P"});

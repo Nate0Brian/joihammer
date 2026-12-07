@@ -552,7 +552,10 @@ function dRenderDetail(c){
  h+=dnChronicleHtml(c);
  el.innerHTML=h;
  var phaseFilter=document.getElementById("domBattlePhaseFilter"),roundFilter=document.getElementById("domBattleRoundFilter");
- function applyBattleFilters(){var phase=phaseFilter?phaseFilter.value:"1",round=roundFilter?roundFilter.value:"all";document.querySelectorAll("[data-dom-battle-phase]").forEach(function(card){var show=card.getAttribute("data-dom-battle-phase")===phase&&(round==="all"||card.getAttribute("data-dom-battle-round")===round);card.hidden=!show;});}
+ function applyBattleFilters(){var phase=phaseFilter?phaseFilter.value:"1",round=roundFilter?roundFilter.value:"all";document.querySelectorAll("[data-dom-battle-phase]").forEach(function(card){var show=card.getAttribute("data-dom-battle-phase")===phase&&(round==="all"||card.getAttribute("data-dom-battle-round")===round);card.hidden=!show;});
+  /* niciun meci pentru filtrul ales → mesaj, nu un panou gol */
+  var list=document.querySelector(".dom-battle-list"),cards=document.querySelectorAll("[data-dom-battle-phase]"),vis=[].filter.call(cards,function(x){return !x.hidden}).length,note=document.getElementById("domBattleEmpty");
+  if(list&&cards.length){if(!note){note=document.createElement("p");note.id="domBattleEmpty";note.className="empty";list.appendChild(note)}note.textContent="Niciun meci în faza "+phase+(round==="all"?"":", runda "+round)+".";note.hidden=vis>0}}
  if(phaseFilter&&roundFilter){phaseFilter.onchange=function(){roundFilter.value="all";applyBattleFilters();};roundFilter.onchange=applyBattleFilters;applyBattleFilters();}
  dMapWire(el,c);
  /* Compact top navigation; existing campaign sections and controls remain intact. */

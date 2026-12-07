@@ -204,7 +204,11 @@ function saveTurnEnd(){var ref=App.db.collection("matches").doc(mid);return App.
 function undoTurn(){var ref=App.db.collection("matches").doc(mid);return App.db.runTransaction(function(tx){return tx.get(ref).then(function(doc){if(!doc.exists)throw new Error("Meciul nu există.");var d=doc.data(),u=d.turnUndo;if(!u)throw new Error("Nu există o tură de anulat.");tx.update(ref,{turn:u.turn,ts:Date.now(),tt:u.tt||{},cpAuto:u.cpAuto||[],turnUndo:firebase.firestore.FieldValue.delete()})})}).catch(fail)}
 function saveS(s){var o={};o[s==="a"?"sa":"sb"]=PS(s);if(M&&M.turnUndo)o.turnUndo=firebase.firestore.FieldValue.delete();upd(o)}
 function logAdd(ps,k,v,l,f){ps.log.push({k:k,v:v,l:String(l).slice(0,60),r:rd(),f:!!f,t:M.turn})}
-function mut(s,fn){var ps=PS(s);fn(ps);saveS(s);render()}
+function mut(s,fn){var ps=PS(s);fn(ps);try{render()}catch(e){showErr(e)}try{saveS(s)}catch(e){showErr(e)}}
+/* eroare vizibilă pe ecran (ca să o putem vedea și pe telefon) */
+function showErr(e){console.error(e);var m=String(e&&(e.message||e)||e).slice(0,220),t=$("jhErr");if(!t){t=document.createElement("div");t.id="jhErr";t.className="jh-err";t.onclick=function(){t.classList.remove("on")};document.body.appendChild(t)}t.textContent="⚠ "+m;t.classList.add("on");clearTimeout(showErr.tm);showErr.tm=setTimeout(function(){t.classList.remove("on")},9000)}
+window.addEventListener("error",function(ev){if(ev&&ev.error)showErr(ev.error)});
+window.addEventListener("unhandledrejection",function(ev){showErr(ev&&ev.reason||"Promise respins")});
 function deckOf(ps){return SEC.map(function(c){return c.n}).filter(function(n){return ps.hand.indexOf(n)<0&&ps.used.indexOf(n)<0})}
 function cardOf(n){return SEC.filter(function(c){return c.n===n})[0]}
 function rm(a,n){var i=a.indexOf(n);if(i>=0)a.splice(i,1)}
@@ -350,7 +354,7 @@ function cpMissionScoreButtons(record,s,enabled){
  });out+='</ul>';}else out+='<p class="legend">Nu există condiții Primary structurate pentru această patrulă. Poți introduce punctajul manual.</p>';
  out+='</div>';
  var secondaries=cpArmProfiles(record,'Secondary Objective');
- if(secondaries.length){out+='<div class="cp-mission-inline cp-secondary"><h4>Secondary Objectives</h4><ul>'+secondaries.map(function(x){var c=x.characteristics||{},desc=c.Description||c.Effect||c.Rule||Object.keys(c).map(function(k){return k+': '+c[k]}).join(' · ');return '<li><b>'+esc(x.name)+'</b><p>'+esc(desc)+'</p>'+(enabled?'<button type="button" data-act="cpvp" data-s="'+s+'" data-v="1" data-n="'+esc(('Secondary: '+x.name).replace(/"/g,'&quot;'))+'">+1 VP</button>':'')+'</li>'}).join('')+'</ul></div>';}
+ if(secondaries.length){out+='<div class="cp-mission-inline cp-secondary"><h4>Secondary Objectives</h4><ul>'+secondaries.map(function(x){var c=x.characteristics||{},desc=c.Description||c.Effect||c.Rule||Object.keys(c).map(function(k){return k+': '+c[k]}).join(' · ');var isAct=cpActiveSec(record,PS(s))===x;return '<li'+(isAct?' class="is-active"':'')+'><b>'+esc(x.name)+'</b>'+(c.Type?' <small>'+esc(c.Type)+'</small>':'')+(isAct?' <span class="cpx-obj-tag">activă</span>':'')+'<p>'+esc(desc)+'</p></li>'}).join('')+'</ul></div>';}
  else out+='<div class="cp-mission-inline cp-secondary"><h4>Secondary Objectives</h4><p class="legend">Nu există Secondary Objectives specifice în catalog pentru această patrulă. Poți înregistra manual punctele dacă regulile folosite la masă permit.</p></div>';
  if(record.status&&(record.status.indexOf('partial')>=0||record.status.indexOf('incomplete')>=0))out+='<p class="cp-status">Unele condiții sau fișe ale acestei patrule sunt încă în curs de verificare.</p>';
  return out;
@@ -569,6 +573,7 @@ function useStrat(name,cost){
   var s=st.s,bal=cpOf(PS(s),s);
   if(bal<cost){alertMe("CP insuficient","Ai "+bal+" CP, iar "+name+" costă "+cost+" CP.",true);return}
   mut(s,function(ps){logAdd(ps,"cp",-cost,"Stratagemă: "+name)});
+  requestAnimationFrame(function(){try{render()}catch(e){showErr(e)}});
   alertMe("Stratagemă folosită",name+" · −"+cost+" CP · îți rămân "+(bal-cost)+" CP. (Se poate anula din „Ultima”.)",true);
   decorateStrats();
 }
@@ -593,7 +598,7 @@ function cpBoardHtml(){
 function cpToolsHtml(){
   var h='<button type="button" class="sm ghost" data-act="tool-strat">⚔ Stratageme</button>';
   if(isCPMatch(M))h+='<button type="button" class="sm ghost" data-act="tool-data">▤ Fișe</button>';
-  else if(M.deploy)h+='<button type="button" class="sm ghost dep-preview-trigger" data-dep-preview="'+esc(DEPIMG[M.deploy]||"")+'" data-dep-title="'+esc(M.deploy)+'">▦ '+esc(M.deploy)+'</button>';
+  if(M.deploy)h+='<button type="button" class="sm ghost dep-preview-trigger" data-dep-preview="'+esc(DEPIMG[M.deploy]||"")+'" data-dep-title="'+esc(M.deploy)+'">▦ '+esc(M.deploy)+'</button>';
   if(M.type==="campaign"){var act=campaignOrdersForMatch().filter(function(o){return campaignOrderStatus(o)==="ACTIVE THIS ROUND"}).length;h+='<button type="button" class="sm ghost'+(act?' cpx-alert':'')+'" data-act="tool-orders">✦ Orders'+(act?' · '+act+' activ':'')+'</button>'}
   return h;
 }
@@ -610,17 +615,35 @@ function cpTabsHtml(){
   return '<div class="cpx-tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" aria-selected="'+(cpTab===t[0])+'" class="sm'+(cpTab===t[0]?' on':' ghost')+'" data-act="cpTab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")
     +(cpCanSwitch()?'<button type="button" class="sm ghost cpx-switch" data-act="cpView" title="Schimbă jucătorul afișat">⇄ '+esc(P(other).name)+'</button>':'')+'</div>';
 }
+function cpVPNums(text){var t=String(text||""),nums=[],rx=/(\d+)\s*VP\b/gi,x;while((x=rx.exec(t))!==null){if(/(max(imum)?|maxim|up to|până la|total)\s*(of\s*)?$/i.test(t.slice(Math.max(0,x.index-14),x.index)))continue;if(nums.indexOf(+x[1])<0)nums.push(+x[1])}return nums.sort(function(a,b){return a-b})}
+function cpSecText(x){var c=x&&x.characteristics||{};return c.Effect||c.Description||c.Rule||""}
+/* secundara activă: cea aleasă de jucător, altfel „Default” (sau singura existentă) */
+function cpActiveSec(rec,ps){var all=cpArmProfiles(rec,"Secondary Objective");if(!all.length)return null;var pick=all.filter(function(x){return x.name===ps.cpSec})[0];return pick||all.filter(function(x){return (x.characteristics||{}).Type==="Default"})[0]||all[0]}
+function cpSecScored(ps){return (ps.log||[]).some(function(e){return e.k==="cpvp"&&/^Secondary:/.test(e.l||"")})}
+function cpAwardBtns(s,nums,label,enabled){return nums.map(function(n){return enabled?'<button type="button" class="sm" data-act="cpvp" data-s="'+s+'" data-v="'+n+'" data-n="'+esc(label.slice(0,60))+'">+'+n+' VP</button>':'<span>+'+n+' VP</span>'}).join("")}
 function cpScoreLines(rec,s,enabled){
-  var out=[],m=rec&&rec.mission,lines=m&&Array.isArray(m.scoring)?m.scoring:[];
-  lines.forEach(function(line){
-    var safe=String(line||""),nums=[],rx=/(\d+)\s*VP\b/gi,x;while((x=rx.exec(safe))!==null)if(nums.indexOf(+x[1])<0)nums.push(+x[1]);
-    if(!nums.length)nums=[1];
-    out.push('<li><span class="cpx-line" title="'+esc(safe)+'">'+esc(safe)+'</span><span class="cpx-awards">'+nums.map(function(n){return enabled?'<button type="button" class="sm" data-act="cpvp" data-s="'+s+'" data-v="'+n+'" data-n="'+esc(safe.slice(0,60))+'">+'+n+'</button>':'<span>+'+n+'</span>'}).join("")+'</span></li>');
-  });
-  cpArmProfiles(rec,"Secondary Objective").forEach(function(x){
-    out.push('<li><span class="cpx-line"><b>Secondary:</b> '+esc(x.name)+'</span><span class="cpx-awards">'+(enabled?'<button type="button" class="sm" data-act="cpvp" data-s="'+s+'" data-v="1" data-n="'+esc(("Secondary: "+x.name).slice(0,60))+'">+1</button>':'<span>+1</span>')+'</span></li>');
-  });
-  return out.length?'<ul class="cpx-score-list">'+out.join("")+'</ul>':'<p class="legend">Patrula nu are condiții de punctaj structurate. Folosește punctajul manual de mai jos.</p>';
+  var ps=PS(s),m=rec&&rec.mission,lines=m&&Array.isArray(m.scoring)?m.scoring:[],h="";
+  /* primară */
+  h+='<div class="cpx-obj cpx-obj-pri"><div class="cpx-obj-head"><span class="cpx-obj-kind">Misiune primară</span><b>'+esc(m&&m.name||"Misiunea patrulei")+'</b></div>';
+  if(lines.length)h+='<ul class="cpx-score-list">'+lines.map(function(line){var t=String(line||""),nums=cpVPNums(t);if(!nums.length)nums=[1];return '<li><span class="cpx-line" title="'+esc(t)+'">'+esc(t)+'</span><span class="cpx-awards">'+cpAwardBtns(s,nums,t,enabled)+'</span></li>'}).join("")+'</ul>';
+  else h+='<p class="legend">Misiunea nu are condiții de punctaj structurate. Folosește punctajul manual de mai jos.</p>';
+  h+='</div>';
+  /* secundară */
+  var all=cpArmProfiles(rec,"Secondary Objective"),act=cpActiveSec(rec,ps);
+  h+='<div class="cpx-obj cpx-obj-sec"><div class="cpx-obj-head"><span class="cpx-obj-kind">Misiune secundară</span>';
+  if(!act){h+='<b>—</b></div><p class="legend">Patrula nu are Secondary Objectives în catalog. Dacă la masă folosiți una, punctează manual mai jos.</p></div>';return h}
+  var typ=(act.characteristics||{}).Type,txt=cpSecText(act),nums=cpVPNums(txt);if(!nums.length)nums=[1];
+  h+='<b>'+esc(act.name)+'</b>'+(typ&&typ!=="Only"?'<span class="cpx-obj-tag">'+esc(typ)+'</span>':'')+'</div>';
+  h+='<p class="cpx-obj-text">'+esc(txt)+'</p><div class="cpx-awards cpx-awards-sec">'+cpAwardBtns(s,nums,"Secondary: "+act.name,enabled)+'</div>';
+  var others=all.filter(function(x){return x!==act});
+  if(others.length){
+    var mine=own(s)&&M.status==="active"&&M.turn<10,locked=cpSecScored(ps);
+    h+='<div class="cpx-obj-swap">'+others.map(function(x){return '<button type="button" class="sm ghost" data-act="cpSec" data-s="'+s+'" data-n="'+esc(x.name)+'"'+(mine&&!locked?'':' disabled')+'>⇄ Schimbă pe '+esc(x.name)+'</button>'}).join("")+'</div>';
+    h+='<details class="cpx-more-info"><summary>Cealaltă secundară</summary>'+others.map(function(x){return '<p><b>'+esc(x.name)+'</b>'+((x.characteristics||{}).Type?' · '+esc(x.characteristics.Type):'')+'<br>'+esc(cpSecText(x))+'</p>'}).join("")+'</details>';
+    if(locked&&mine)h+='<p class="legend">Ai punctat deja pe secundară, așa că nu o mai poți schimba.</p>';
+  }
+  h+='</div>';
+  return h;
 }
 /* se poate anula ultima intrare doar în tura în care a fost făcută și doar dacă nu a mutat cărți (aruncare / re-tragere) */
 function cpUndoable(s){
@@ -853,6 +876,7 @@ function go(a,el){
   if(a==="dec"){upd({status:"declined"});return}
   if(a==="ready"){if(isCPMatch(M)&&(!PS(s).cpEdition||!PS(s).cpPatrolId))return;if(M.type==="campaign"&&!Array.isArray(campaignSideLoadout(s))){alert("Salvează mai întâi upgrade-urile de campanie.");return}mut(s,function(ps){ps.ready=true});return}
   if(a==="unready"){mut(s,function(ps){ps.ready=false});return}
+  if(a==="cpSec"){if(!isCPMatch(M)||cpSecScored(PS(s)))return;mut(s,function(ps){ps.cpSec=n});return}
   if(a==="cpvp"){var reason=document.querySelector('[data-cp-reason="'+s+'"]'),label=n||reason&&reason.value.trim()||"Punctaj misiune";if(v<0){var bal=(PS(s).log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(t,e){return t+e.v},0);if(bal<=0)return}mut(s,function(ps){logAdd(ps,"cpvp",v,label)});return}
   if(a==="atk"){upd({atk:el.getAttribute("data-v")});return}
   if(a==="first"){if(!(M.sa.ready&&M.sb.ready&&M.atk))return;var chosen=el.getAttribute("data-v")==="rand"?pick(["a","b"]):el.getAttribute("data-v");var ref=App.db.collection("matches").doc(mid);App.db.runTransaction(function(tx){return tx.get(ref).then(function(doc){var d=doc.data();if(!doc.exists||d.first!=null||d.status!=="active")return;var events=(d.cpAuto||[]).slice();M=Object.assign({},M,d);awardCommandCP(events,{a:d.pa||{},b:d.pb||{}},true,1,0);tx.update(ref,{first:chosen,ts:Date.now(),cpAuto:events,turnUndo:null})})}).catch(fail);return}
@@ -935,7 +959,11 @@ App.start(function(){
   setInterval(function(){var e=$("tmr");if(e){var ts=+e.getAttribute("data-ts");e.textContent=ts?fmtT(Date.now()-ts):""}var rt=$("cpxRt");if(rt){var l=+rt.getAttribute("data-end")-Date.now();rt.textContent="⏱ "+fmtLeftM(l);rt.classList.toggle("warn",l>0&&l<15*60000);rt.classList.toggle("over",l<=0)}},1000);
   fetch("data/combat-patrol.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Nu pot încărca biblioteca Combat Patrol.");return r.json()}).catch(function(e){console.warn(e);CPMATCH={factions:[],patrols11_extra:[],sources:{}}}).then(function(data){if(data)CPMATCH=data;App.db.collection("matches").doc(mid).onSnapshot(function(d){
     if(!d.exists){$("box").innerHTML='<p class="err">Meciul nu există.</p>';return}
-    var prevM=M;M=Object.assign({id:d.id,cpAuto:[]},d.data());if(!Array.isArray(M.cpAuto))M.cpAuto=[];turnAlert(prevM);watchTour();setTimeout(function(){var sm=$("coreStratagemModal");if(sm&&!sm.hidden)decorateStrats()},0);if(M.type==="campaign")loadCampaignRewards();render();syncProfile();
+    var prevM=M;M=Object.assign({id:d.id,cpAuto:[]},d.data());if(!Array.isArray(M.cpAuto))M.cpAuto=[];
+    try{turnAlert(prevM);watchTour()}catch(e){showErr(e)}
+    setTimeout(function(){try{var sm=$("coreStratagemModal");if(sm&&!sm.hidden)decorateStrats()}catch(e){showErr(e)}},0);
+    try{if(M.type==="campaign")loadCampaignRewards();render()}catch(e){showErr(e)}
+    try{syncProfile()}catch(e){showErr(e)}
   },fail)}).catch(fail);
   $("box").addEventListener("click",function(e){var mission=e.target.closest("[data-open-own-mission]");if(mission){cpOpenPatrolModal("mission");return}var el=e.target.closest("button[data-act]");if(el&&!el.disabled&&M)go(el.getAttribute("data-act"),el)});
   $("box").addEventListener("change",function(e){if(M&&e.target.getAttribute("data-act"))onChange(e.target)});

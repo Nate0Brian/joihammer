@@ -129,6 +129,19 @@ var JHFX=(function(){
     return overlay('<div class="fx-scan"></div><div class="fx-access">ACCES ACORDAT</div><small>BINE AI VENIT, '+esc(String(name||"").toUpperCase())+'</small>',"access",1500);
   }
   document.addEventListener("DOMContentLoaded",initLogin);
+  /* navigare între pagini: conținutul se estompează scurt înainte de a pleca */
+  if(!RM){
+    document.addEventListener("click",function(e){
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target&&a.target!=="_self"||a.hasAttribute("download"))return;
+      var u;try{u=new URL(a.href,location.href)}catch(x){return}
+      if(u.origin!==location.origin||!/\.html$|\/$/.test(u.pathname))return;
+      if(u.pathname===location.pathname&&u.search===location.search)return;
+      e.preventDefault();document.documentElement.classList.add("fx-leave");
+      setTimeout(function(){location.href=u.href},170);
+    });
+    window.addEventListener("pageshow",function(){document.documentElement.classList.remove("fx-leave")});
+  }
 
   return {match:match,overlay:overlay,band:band,toast:toast,pop:pop,bump:bump,sparks:sparks,burst:burst,accessGranted:accessGranted,cardReveal:cardReveal,_reset:function(){last=null}};
 })();

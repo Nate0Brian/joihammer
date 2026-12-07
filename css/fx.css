@@ -153,3 +153,23 @@ body.fx-login .command-heading h1{text-shadow:0 0 24px rgba(226,194,122,.35)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
   #fxEmbers{display:none}
 }
+
+/* ===== Ecran de încărcare între pagini: sigiliu rotativ, bară de progres, intrare lină ===== */
+html.jh-auth-pending body::after{animation:fxLoadIn .4s .14s cubic-bezier(.2,.7,.2,1) both,jh-loader-pulse 2.8s .55s ease-in-out infinite}
+html.jh-auth-pending::before{content:"";position:fixed;z-index:99992;left:50%;top:calc(50% - 10px);width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(226,194,122,0) 0deg,rgba(226,194,122,.15) 120deg,#e9c97f 300deg,rgba(255,236,190,1) 350deg,rgba(226,194,122,0) 360deg);
+  -webkit-mask:radial-gradient(circle,transparent 0 24px,#000 25px 27px,transparent 28px);mask:radial-gradient(circle,transparent 0 24px,#000 25px 27px,transparent 28px);
+  box-shadow:0 0 30px rgba(212,180,109,.12);animation:fxLoadIn .4s .14s both,fxSpin 1.15s linear infinite}
+html.jh-auth-pending::after{content:"";position:fixed;z-index:99992;left:50%;top:calc(50% + 116px);width:min(56vw,250px);height:2px;transform:translateX(-50%);pointer-events:none;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#e9c97f,transparent) 0 0/40% 100% no-repeat,rgba(212,180,109,.16);
+  animation:fxLoadIn .4s .14s both,fxLoadBar 1.25s ease-in-out infinite}
+@keyframes fxLoadIn{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+@keyframes fxSpin{to{rotate:360deg}}
+@keyframes fxLoadBar{0%{background-position:-60% 0,0 0}100%{background-position:160% 0,0 0}}
+/* plecarea de pe pagină: conținutul se estompează în ~170ms */
+html.fx-leave main,html.fx-leave .cpx-bar{opacity:0;transform:translateY(8px);transition:opacity .17s ease-in,transform .17s ease-in}
+@media(prefers-reduced-motion:reduce){html.jh-auth-pending::before,html.jh-auth-pending::after{animation:none}}
+
+/* mesaj de eroare vizibil (match) */
+.jh-err{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:100000;transform:translate(-50%,20px);width:min(92vw,520px);padding:10px 14px;border-radius:10px;background:#3a1210;border:1px solid #c8553f;color:#ffd9d0;font-size:13px;line-height:1.4;box-shadow:0 10px 30px #000a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.jh-err.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}

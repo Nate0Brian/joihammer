@@ -1706,31 +1706,31 @@
         {
           "count": 1,
           "any": [
-            "35+ VP scored from this Agenda Primary Mission",
-            "Control at least half of all battlefield objectives"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Controlezi cel puțin jumătate din obiectivele de pe battlefield"
           ]
         }
       ],
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more friendly units made an Ingress move this turn and were set up within range of an objective other than your home objective",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități proprii au făcut Ingress în această tură și au fost plasate în range-ul unui obiectiv, altul decât home objective",
             "vp": 3
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control your home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi home objective-ul tău",
             "vp": 3
           },
           {
-            "when": "Same timing",
-            "condition": "Control one or more objectives in your territory, excluding home objective",
+            "when": "Același moment",
+            "condition": "Controlezi unul sau mai multe obiective din teritoriul tău, fără home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Control one or more other objectives",
+            "when": "Același moment",
+            "condition": "Controlezi unul sau mai multe alte obiective",
             "vp": 7
           }
         ]
@@ -1759,27 +1759,27 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Control opponent's home objective",
-            "Opponent controls no objectives wholly within their territory"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Controlezi home objective-ul adversarului",
+            "Adversarul nu controlează niciun obiectiv aflat complet în propriul teritoriu"
           ]
         }
       ],
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "Control one or more objectives that opponent controlled at start of your turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Controlezi unul sau mai multe obiective pe care adversarul le controla la începutul turei tale",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "Control opponent's home objective",
+            "when": "Sfârșitul turei tale",
+            "condition": "Controlezi home objective-ul adversarului",
             "vp": 10
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "For each objective controlled within opponent's territory",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat în teritoriul adversarului",
             "vp": 5
           }
         ]
@@ -1808,26 +1808,26 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "No enemy units within your territory"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Nicio unitate inamică în teritoriul tău"
           ]
         }
       ],
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control two or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi două sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "Opponent controls no objectives within your territory",
+            "when": "Sfârșitul turei tale",
+            "condition": "Adversarul nu controlează niciun obiectiv din teritoriul tău",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "No enemy units (excluding AIRCRAFT and Battle-shocked units) within your deployment zone",
+            "when": "Sfârșitul turei tale",
+            "condition": "Nicio unitate inamică (fără AIRCRAFT și Battle-shocked) în deployment zone-ul tău",
             "vp": 3
           }
         ]
@@ -1856,7 +1856,7 @@
         {
           "count": 1,
           "any": [
-            "35+ VP din această Primary Mission",
+            "35+ VP obținute din Primary Mission a acestei Agende",
             "Cel puțin trei terrain areas în afara deployment zone au unități friendly eligibile și nicio unitate inamică"
           ]
         }
@@ -1864,24 +1864,24 @@
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of your turn",
+            "when": "Sfârșitul turei tale",
             "condition": "Pentru fiecare terrain area în afara deployment zone cu una sau mai multe unități friendly (fără AIRCRAFT/Battle-shocked) și fără unități inamice",
             "vp": 1,
             "per": "terrain area"
           },
           {
-            "when": "End of your turn",
+            "when": "Sfârșitul turei tale",
             "condition": "Una sau mai multe unități inamice care au început tura într-o terrain area au fost distruse în această tură",
             "vp": 3
           },
           {
-            "when": "End of your turn",
-            "condition": "Opponent controls no objectives within your territory",
+            "when": "Sfârșitul turei tale",
+            "condition": "Adversarul nu controlează niciun obiectiv din teritoriul tău",
             "vp": 3
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 4
           }
         ]
@@ -1914,27 +1914,27 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Have presence on three or more battlefield edges"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Ai prezență pe trei sau mai multe margini ale battlefield-ului"
           ]
         }
       ],
       "primaryMission": {
-        "definition": "Presence on an edge: one or more friendly units (excluding AIRCRAFT and Battle-shocked units) wholly within 6 inches of a battlefield edge and more than 9 inches from any battlefield corner.",
+        "definition": "Prezență pe o margine: una sau mai multe unități proprii (fără AIRCRAFT și Battle-shocked) complet la maximum 6\" de o margine a battlefield-ului și la peste 9\" de orice colț.",
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "Presence on three or more battlefield edges",
+            "when": "Sfârșitul turei tale",
+            "condition": "Prezență pe trei sau mai multe margini ale battlefield-ului",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "Opponent controls no objectives within your territory",
+            "when": "Sfârșitul turei tale",
+            "condition": "Adversarul nu controlează niciun obiectiv din teritoriul tău",
             "vp": 5
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective",
             "vp": 5
           }
         ]
@@ -1967,8 +1967,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Discover the cache and control the objective it is in"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Descoperi cache-ul și controlezi obiectivul în care se află"
           ]
         }
       ],
@@ -1977,31 +1977,31 @@
           {
             "name": "SEARCH",
             "starts": "Shooting phase",
-            "units": "One unit within a terrain area outside your deployment zone that has not been searched",
-            "limit": "Twice per turn; units starting this action in a phase must be in different terrain areas",
-            "completes": "End of your turn",
-            "effect": "Terrain area is searched. If cache undiscovered, roll D6 adding 1 for every other terrain area searched; on 5+ discover cache, make that terrain area an objective if needed and place an operation marker. Cannot start again after discovery."
+            "units": "O unitate dintr-o terrain area din afara deployment zone-ului tău, necăutată încă",
+            "limit": "De două ori pe tură; unitățile care o încep în aceeași fază trebuie să fie în terrain areas diferite",
+            "completes": "Sfârșitul turei tale",
+            "effect": "Terrain area e căutată. Dacă cache-ul nu e descoperit, dai D6 +1 pentru fiecare altă terrain area căutată; pe 5+ descoperi cache-ul, faci din terrain area un obiectiv dacă e nevoie și pui un operation marker. După descoperire acțiunea nu mai poate fi începută."
           }
         ],
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "Each terrain area searched this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Pentru fiecare terrain area căutată (Search) în această tură",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "Discover the cache this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Descoperi cache-ul în această tură",
             "vp": 10
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Control the objective with your operation marker",
+            "when": "Același moment",
+            "condition": "Controlezi obiectivul cu operation marker-ul tău",
             "vp": 10
           }
         ]
@@ -2034,45 +2034,45 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Opponent controls no objectives within their territory"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Adversarul nu controlează niciun obiectiv din propriul teritoriu"
           ]
         },
         {
           "count": 1,
           "any": [
-            "Opponent's army included one or more TITANIC units and one or more are destroyed",
-            "Three or more of your Idol Targets are destroyed"
+            "Armata adversarului avea una sau mai multe unități TITANIC și cel puțin una a fost distrusă",
+            "Trei sau mai multe dintre Idol Target-urile tale au fost distruse"
           ]
         }
       ],
       "primaryMission": {
-        "setup": "In your Command phase, select one enemy model on battlefield with highest (or equal highest) Wounds; it is your Idol Target.",
+        "setup": "În Command phase-ul tău, alege un model inamic de pe battlefield cu cele mai multe Wounds (sau la egalitate); acesta este Idol Target-ul tău.",
         "scoring": [
           {
-            "when": "End of a turn",
-            "condition": "One or more enemy units that started the turn within range of an objective were destroyed this turn",
+            "when": "Sfârșitul oricărei ture",
+            "condition": "Una sau mai multe unități inamice care au început tura în range-ul unui obiectiv au fost distruse în această tură",
             "vp": 5
           },
           {
-            "when": "End of a turn",
-            "condition": "Your Idol Target was destroyed this turn",
+            "when": "Sfârșitul oricărei ture",
+            "condition": "Idol Target-ul tău a fost distrus în această tură",
             "vp": 5
           },
           {
-            "when": "End of a turn",
-            "condition": "Idol Target was TITANIC and destroyed this turn",
+            "when": "Sfârșitul oricărei ture",
+            "condition": "Idol Target-ul era TITANIC și a fost distrus în această tură",
             "vp": 5,
             "cumulative": true
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Opponent controls no objectives wholly within your territory",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Adversarul nu controlează niciun obiectiv aflat complet în teritoriul tău",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Control more objectives than opponent",
+            "when": "Același moment",
+            "condition": "Controlezi mai multe obiective decât adversarul",
             "vp": 5
           }
         ]
@@ -2101,14 +2101,14 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Raise a banner on three or more objectives"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Ridici banner pe trei sau mai multe obiective"
           ]
         },
         {
           "count": 1,
           "any": [
-            "Raise a banner on every objective"
+            "Ridici banner pe toate obiectivele"
           ]
         }
       ],
@@ -2119,25 +2119,25 @@
             "starts": "Shooting phase",
             "units": "O unitate în range-ul unui obiectiv",
             "limit": "Nelimitat; fiecare unitate care începe acțiunea în aceeași fază trebuie să fie în range-ul unui obiectiv diferit.",
-            "completes": "End of your turn",
+            "completes": "Sfârșitul turei tale",
             "effect": "Alege un obiectiv controlat de unitate care nu are deja operation marker al tău; plasează markerul pentru a reprezenta bannerul."
           }
         ],
         "scoring": [
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Controlezi home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi home objective-ul tău",
             "vp": 1,
             "bannerMultiplier": 2
           },
           {
-            "when": "Same timing",
-            "condition": "Controlezi home objective adversarului",
+            "when": "Același moment",
+            "condition": "Controlezi home objective-ul adversarului",
             "vp": 6,
             "bannerMultiplier": 2
           },
           {
-            "when": "Same timing",
+            "when": "Același moment",
             "condition": "Pentru fiecare alt obiectiv controlat",
             "vp": 4,
             "per": "objective",
@@ -2174,37 +2174,37 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Enemy WARLORD destroyed"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "WARLORD-ul inamic a fost distrus"
           ]
         },
         {
           "count": 1,
           "all": [
-            "All enemy CHARACTER models destroyed or in Strategic Reserves"
+            "Toate modelele CHARACTER inamice sunt distruse sau în Strategic Reserves"
           ]
         }
       ],
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more enemy units destroyed this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități inamice distruse în această tură",
             "vp": 5
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "More enemy units than friendly units destroyed this battle round",
+            "when": "Sfârșitul turei tale",
+            "condition": "În acest battle round au fost distruse mai multe unități inamice decât proprii",
             "vp": 5
           },
           {
-            "when": "End of battle",
-            "condition": "Enemy WARLORD destroyed",
+            "when": "Sfârșitul bătăliei",
+            "condition": "WARLORD-ul inamic a fost distrus",
             "vp": 5
           }
         ]
@@ -2233,31 +2233,31 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Control every objective within your territory"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Controlezi toate obiectivele din teritoriul tău"
           ]
         }
       ],
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more enemy units destroyed this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități inamice distruse în această tură",
             "vp": 3
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives within opponent's territory",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective din teritoriul adversarului",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Control every objective within your territory",
+            "when": "Același moment",
+            "condition": "Controlezi toate obiectivele din teritoriul tău",
             "vp": 3
           },
           {
-            "when": "End of battle",
-            "condition": "Controlezi home objective",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Controlezi home objective-ul tău",
             "vp": 10
           }
         ]
@@ -2290,8 +2290,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Loot three or more objectives, excluding home objective"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Jefuiești (Loot) trei sau mai multe obiective, fără home objective"
           ]
         }
       ],
@@ -2300,27 +2300,27 @@
           {
             "name": "LOOT",
             "starts": "Shooting phase",
-            "units": "One unit within range of an objective you control without your operation marker",
-            "limit": "Up to twice per turn; each unit starting the action in a phase must be within range of a different objective",
-            "completes": "Immediately",
-            "effect": "Objective is looted; place operation marker on objective and on unit that completed action. Remove unit marker if unit is destroyed."
+            "units": "O unitate în range-ul unui obiectiv controlat de tine, fără operation marker-ul tău",
+            "limit": "De până la două ori pe tură; fiecare unitate care o începe în aceeași fază trebuie să fie în range-ul altui obiectiv",
+            "completes": "Imediat",
+            "effect": "Obiectivul e jefuit; pune un operation marker pe obiectiv și pe unitatea care a completat acțiunea. Scoate marker-ul unității dacă ea e distrusă."
           }
         ],
         "scoring": [
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "End of battle",
-            "condition": "Each objective looted by your army",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare obiectiv jefuit (Loot) de armata ta",
             "vp": 7,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Each of your operation markers on a friendly unit",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare operation marker al tău aflat pe o unitate proprie",
             "vp": 3,
             "per": "marker"
           }
@@ -2350,32 +2350,32 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Control two or more objectives within opponent's territory"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Controlezi două sau mai multe obiective din teritoriul adversarului"
           ]
         }
       ],
       "primaryMission": {
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "Control one or more objectives opponent controlled at start of your turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Controlezi unul sau mai multe obiective pe care adversarul le controla la începutul turei tale",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "One or more friendly units (excluding AIRCRAFT and Battle-shocked) wholly within opponent deployment zone",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități proprii (fără AIRCRAFT și Battle-shocked) complet în deployment zone-ul adversarului",
             "vp": 5
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Each objective you control",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat",
             "vp": 2,
             "per": "objective"
           },
           {
-            "when": "Same timing",
-            "condition": "Each objective you control within opponent territory",
+            "when": "Același moment",
+            "condition": "Pentru fiecare obiectiv controlat în teritoriul adversarului",
             "vp": 3,
             "per": "objective",
             "cumulative": true
@@ -2406,8 +2406,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Two or more friendly units punched through"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Două sau mai multe unități proprii au făcut Punch Through"
           ]
         }
       ],
@@ -2416,31 +2416,31 @@
           {
             "name": "PUNCH THROUGH",
             "starts": "Shooting phase",
-            "units": "One unit that did not make an Ingress move this turn and is wholly within 6 inches of opponent battlefield edge",
-            "limit": "Once per turn",
-            "completes": "End of your turn",
-            "effect": "Unit is removed from battlefield; units embarked within a TRANSPORT that punched through also punch through."
+            "units": "O unitate care nu a făcut Ingress în această tură și e complet la maximum 6\" de marginea battlefield-ului adversarului",
+            "limit": "O dată pe tură",
+            "completes": "Sfârșitul turei tale",
+            "effect": "Unitatea e scoasă de pe battlefield; unitățile îmbarcate într-un TRANSPORT care a făcut Punch Through îl fac și ele."
           }
         ],
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more friendly units (excluding AIRCRAFT and Battle-shocked) within 6 inches of opponent battlefield edge",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități proprii (fără AIRCRAFT și Battle-shocked) la maximum 6\" de marginea battlefield-ului adversarului",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "One or more units punched through this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități au făcut Punch Through în această tură",
             "vp": 10
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Control one or more objectives within opponent territory",
+            "when": "Același moment",
+            "condition": "Controlezi unul sau mai multe obiective din teritoriul adversarului",
             "vp": 5
           }
         ]
@@ -2469,34 +2469,34 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Opponent had TRANSPORT units and all are destroyed",
-            "Three or more Prime Targets destroyed"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Adversarul avea unități TRANSPORT și toate au fost distruse",
+            "Trei sau mai multe Prime Target-uri distruse"
           ]
         }
       ],
       "primaryMission": {
-        "setup": "In your Command phase select one enemy unit on battlefield; it must be MONSTER/VEHICLE if possible. It is Prime Target until start of your next Command phase.",
+        "setup": "În Command phase-ul tău alege o unitate inamică de pe battlefield; trebuie să fie MONSTER/VEHICLE dacă se poate. Este Prime Target până la începutul următorului tău Command phase.",
         "scoring": [
           {
-            "when": "End of a turn",
-            "condition": "Prime Target destroyed this turn",
+            "when": "Sfârșitul oricărei ture",
+            "condition": "Prime Target-ul a fost distrus în această tură",
             "vp": 8
           },
           {
-            "when": "End of a turn",
-            "condition": "Prime Target was a TRANSPORT and destroyed this turn",
+            "when": "Sfârșitul oricărei ture",
+            "condition": "Prime Target-ul era TRANSPORT și a fost distrus în această tură",
             "vp": 2,
             "cumulative": true
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Control more objectives than opponent",
+            "when": "Același moment",
+            "condition": "Controlezi mai multe obiective decât adversarul",
             "vp": 5
           }
         ]
@@ -2525,8 +2525,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Opponent home objective sabotaged"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Home objective-ul adversarului a fost sabotat"
           ]
         }
       ],
@@ -2535,28 +2535,28 @@
           {
             "name": "SABOTAGE",
             "starts": "Shooting phase",
-            "units": "One unit within range of an objective, excluding home objective, without your operation marker",
-            "limit": "Once per turn",
-            "completes": "End of your turn",
-            "effect": "If unit remains within range of an objective you control, sabotage it and place operation marker."
+            "units": "O unitate în range-ul unui obiectiv (fără home objective) care nu are operation marker-ul tău",
+            "limit": "O dată pe tură",
+            "completes": "Sfârșitul turei tale",
+            "effect": "Dacă unitatea rămâne în range-ul unui obiectiv controlat de tine, îl sabotezi și pui un operation marker."
           }
         ],
         "scoring": [
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Each objective you control",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat",
             "vp": 4,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Each objective sabotaged",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare obiectiv sabotat",
             "vp": 5,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Each sabotaged objective in opponent territory",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare obiectiv sabotat din teritoriul adversarului",
             "vp": 5,
             "per": "objective",
             "cumulative": true
@@ -2587,38 +2587,38 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Champion unit controls an objective in opponent territory and destroyed one or more enemy units"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Unitatea Champion controlează un obiectiv din teritoriul adversarului și a distrus una sau mai multe unități inamice"
           ]
         },
         {
           "count": 1,
           "all": [
-            "WARLORD unit controls an objective in opponent territory and destroyed one or more enemy units"
+            "Unitatea WARLORD-ului controlează un obiectiv din teritoriul adversarului și a distrus una sau mai multe unități inamice"
           ]
         }
       ],
       "primaryMission": {
-        "setup": "In Command phase select one friendly CHARACTER as Champion; must be WARLORD if not destroyed.",
+        "setup": "În Command phase alege un CHARACTER propriu drept Champion; trebuie să fie WARLORD-ul, dacă nu a fost distrus.",
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "Champion unit destroyed one or more enemy units this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Unitatea Champion a distrus una sau mai multe unități inamice în această tură",
             "vp": 5
           },
           {
-            "when": "End of your turn",
-            "condition": "Champion unit controls one objective, excluding home objective",
+            "when": "Sfârșitul turei tale",
+            "condition": "Unitatea Champion controlează un obiectiv, altul decât home objective",
             "vp": 4
           },
           {
-            "when": "End of your turn",
-            "condition": "Champion unit wholly within opponent territory",
+            "when": "Sfârșitul turei tale",
+            "condition": "Unitatea Champion este complet în teritoriul adversarului",
             "vp": 6
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Each objective you control",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat",
             "vp": 4,
             "per": "objective"
           }
@@ -2648,14 +2648,14 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Two or more objectives razed"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Două sau mai multe obiective rase (Raze)"
           ]
         },
         {
           "count": 1,
           "all": [
-            "Every objective in your territory razed"
+            "Toate obiectivele din teritoriul tău au fost rase (Raze)"
           ]
         }
       ],
@@ -2666,25 +2666,25 @@
             "starts": "Shooting phase",
             "units": "O unitate în range-ul unui obiectiv; home objective este exclus, cu excepția battle round 5.",
             "limit": "O dată pe tură; după trei obiective razed nu mai poate fi începută acțiunea.",
-            "completes": "End of opponent's turn sau end of battle, oricare survine prima.",
+            "completes": "Sfârșitul turei adversarului sau sfârșitul bătăliei, oricare vine primul.",
             "effect": "Alege un obiectiv controlat de unitate; elimină obiectivul și marker-ele asociate. Devine terrain area normală pentru restul bătăliei."
           }
         ],
         "scoring": [
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Controlezi home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi home objective-ul tău",
             "vp": 3
           },
           {
-            "when": "Same timing",
+            "when": "Același moment",
             "condition": "Pentru fiecare obiectiv controlat",
             "vp": 5,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Pentru fiecare obiectiv razed",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare obiectiv ras (Raze)",
             "vp": 10,
             "per": "objective"
           }
@@ -2718,14 +2718,14 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "At end of any battle round kill tally 2+ and at least double opponent tally"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "La finalul oricărui battle round ai kill tally 2+ și cel puțin dublul tally-ului adversarului"
           ]
         },
         {
           "count": 1,
           "all": [
-            "At end of any battle round kill tally 3+ and at least triple opponent tally"
+            "La finalul oricărui battle round ai kill tally 3+ și cel puțin triplul tally-ului adversarului"
           ]
         }
       ],
@@ -2733,23 +2733,23 @@
         "setup": "Fiecare jucător ține un kill tally per battle round. +1 pentru fiecare unitate inamică distrusă; MONSTER/VEHICLE/CHARACTER valorează 2, iar TITANIC valorează 3. Tally se resetează la începutul fiecărui battle round.",
         "scoring": [
           {
-            "when": "End of battle round",
+            "when": "Sfârșitul battle round-ului",
             "condition": "Kill tally propriu este cel puțin 1",
             "vp": 5
           },
           {
-            "when": "End of battle round",
+            "when": "Sfârșitul battle round-ului",
             "condition": "Kill tally propriu este mai mare decât cel al adversarului",
             "vp": 5
           },
           {
-            "when": "End of battle round",
+            "when": "Sfârșitul battle round-ului",
             "condition": "Kill tally propriu este cel puțin 2 și mai mult decât dublul tally-ului adversarului",
             "vp": 5,
             "cumulative": true
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
             "condition": "Controlezi unul sau mai multe obiective, exceptând home objective",
             "vp": 5
           }
@@ -2783,7 +2783,7 @@
         {
           "count": 1,
           "any": [
-            "35+ VP din această Primary Mission",
+            "35+ VP obținute din Primary Mission a acestei Agende",
             "Cel puțin o unitate BATTLELINE a fost exfiltrată",
             "Cel puțin două unități non-BATTLELINE au fost exfiltrate"
           ]
@@ -2796,33 +2796,33 @@
             "starts": "Shooting phase",
             "units": "O unitate non-TRANSPORT care nu a făcut Ingress în această tură și este complet la maximum 6 inch de marginea battlefield-ului adversarului.",
             "limit": "O dată pe tură",
-            "completes": "End of your turn",
+            "completes": "Sfârșitul turei tale",
             "effect": "Unitatea este exfiltrată și eliminată de pe battlefield."
           }
         ],
         "scoring": [
           {
-            "when": "End of your turn",
+            "when": "Sfârșitul turei tale",
             "condition": "Una sau mai multe unități inamice care au început tura în teritoriul adversarului au fost distruse în această tură",
             "vp": 5
           },
           {
-            "when": "End of your turn",
+            "when": "Sfârșitul turei tale",
             "condition": "Controlezi unul sau mai multe obiective din teritoriul adversarului",
             "vp": 5
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
             "condition": "Controlezi unul sau mai multe obiective, exceptând home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
+            "when": "Același moment",
             "condition": "Controlezi mai multe obiective decât adversarul",
             "vp": 5
           },
           {
-            "when": "End of battle",
+            "when": "Sfârșitul bătăliei",
             "condition": "Una sau mai multe unități friendly au fost exfiltrate",
             "vp": 10
           }
@@ -2856,8 +2856,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Three or more enemy units and three or more objectives scanned"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Trei sau mai multe unități inamice și trei sau mai multe obiective scanate"
           ]
         }
       ],
@@ -2866,26 +2866,26 @@
           {
             "name": "SCAN TARGET",
             "starts": "Shooting phase",
-            "units": "One unit",
-            "limit": "Twice per turn",
-            "completes": "End of your turn",
-            "effect": "Select enemy unit or objective within 12 inches and visible, without your operation marker; place marker on scanned target."
+            "units": "O unitate",
+            "limit": "De două ori pe tură",
+            "completes": "Sfârșitul turei tale",
+            "effect": "Alege o unitate inamică sau un obiectiv vizibil la maximum 12\", fără operation marker-ul tău; pune marker-ul pe ținta scanată."
           }
         ],
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more enemy units scanned this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități inamice scanate în această tură",
             "vp": 5
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective",
             "vp": 5
           },
           {
-            "when": "End of battle",
-            "condition": "Each objective scanned, excluding home objective",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare obiectiv scanat, fără home objective",
             "vp": 4,
             "per": "objective"
           }
@@ -2919,8 +2919,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Recover the agent"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Recuperezi agentul"
           ]
         }
       ],
@@ -2928,28 +2928,28 @@
         "actions": [
           {
             "name": "CONTACT AGENT",
-            "starts": "Shooting phase; declare silence or recover",
-            "units": "One unit within range of a central objective",
-            "limit": "Once per turn; cannot start again after completion",
-            "completes": "End of your turn if silencing; end of opponent turn if recovering",
-            "effect": "If unit remains within range of a central objective you control, agent is silenced or recovered."
+            "starts": "Shooting phase; declari dacă reduci la tăcere sau recuperezi",
+            "units": "O unitate în range-ul unui obiectiv central",
+            "limit": "O dată pe tură; nu mai poate fi începută după ce s-a completat",
+            "completes": "Sfârșitul turei tale dacă reduci la tăcere; sfârșitul turei adversarului dacă recuperezi",
+            "effect": "Dacă unitatea rămâne în range-ul unui obiectiv central controlat de tine, agentul e redus la tăcere sau recuperat."
           }
         ],
         "scoring": [
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Each objective controlled",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat",
             "vp": 4,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Agent silenced",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Agentul a fost redus la tăcere",
             "vp": 8
           },
           {
-            "when": "End of battle",
-            "condition": "Agent recovered",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Agentul a fost recuperat",
             "vp": 15
           }
         ]
@@ -2982,33 +2982,33 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Elimination Target destroyed"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Elimination Target-ul a fost distrus"
           ]
         }
       ],
       "primaryMission": {
-        "setup": "In Resolve Pre-battle Abilities, select one enemy CHARACTER model as Elimination Target.",
+        "setup": "În Resolve Pre-battle Abilities, alege un model CHARACTER inamic drept Elimination Target.",
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more enemy units destroyed this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități inamice distruse în această tură",
             "vp": 3
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Each objective controlled",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat",
             "vp": 4,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Elimination Target destroyed",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Elimination Target-ul a fost distrus",
             "vp": 10
           },
           {
-            "when": "End of battle",
-            "condition": "Elimination Target was opponent WARLORD and destroyed",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Elimination Target-ul era WARLORD-ul adversarului și a fost distrus",
             "vp": 5,
             "cumulative": true
           }
@@ -3042,9 +3042,9 @@
         {
           "count": 1,
           "any": [
-            "35+ VP din această Primary Mission",
-            "WARLORD's unit controlează obiectivul artefact",
-            "WARLORD's unit a controlat obiectivul artefact la finalul a trei ture consecutive"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Unitatea WARLORD-ului tău controlează obiectivul artefact",
+            "Unitatea WARLORD-ului tău a controlat obiectivul artefact la finalul a trei ture consecutive"
           ]
         }
       ],
@@ -3052,28 +3052,28 @@
         "setup": "În Resolve Pre-battle Abilities, adversarul selectează un obiectiv care nu se află în deployment zone-ul său; acesta devine artefact. Plasează un operation marker pe el.",
         "scoring": [
           {
-            "when": "End of your turn",
+            "when": "Sfârșitul turei tale",
             "condition": "Controlezi obiectivul artefact",
             "vp": 8
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
+            "when": "Același moment",
             "condition": "Controlezi mai multe obiective decât adversarul",
             "vp": 5
           },
           {
-            "when": "End of battle",
+            "when": "Sfârșitul bătăliei",
             "condition": "Controlezi obiectivul artefact",
             "vp": 5
           },
           {
-            "when": "End of battle",
-            "condition": "WARLORD's unit controlează obiectivul artefact",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Unitatea WARLORD-ului tău controlează obiectivul artefact",
             "vp": 5,
             "cumulative": true
           }
@@ -3107,8 +3107,8 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Your WARLORD completed a ritual during battle"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "WARLORD-ul tău a completat un ritual în timpul bătăliei"
           ]
         }
       ],
@@ -3117,31 +3117,31 @@
           {
             "name": "SOW THE SEEDS",
             "starts": "Shooting phase",
-            "units": "One unit wholly within 6 inches of battlefield centre",
-            "limit": "Once per turn",
-            "completes": "End of opponent turn or end of battle, whichever first",
-            "effect": "If unit remains wholly within 6 inches of centre, it completes a ritual."
+            "units": "O unitate complet la maximum 6\" de centrul battlefield-ului",
+            "limit": "O dată pe tură",
+            "completes": "Sfârșitul turei adversarului sau sfârșitul bătăliei, oricare vine primul",
+            "effect": "Dacă unitatea rămâne complet la maximum 6\" de centru, completează un ritual."
           }
         ],
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more enemy units destroyed this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități inamice distruse în această tură",
             "vp": 5
           },
           {
-            "when": "End of a turn",
-            "condition": "Friendly unit completed a ritual this turn",
+            "when": "Sfârșitul oricărei ture",
+            "condition": "O unitate proprie a completat un ritual în această tură",
             "vp": 10
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           },
           {
-            "when": "Same timing",
-            "condition": "Opponent controls no central objectives",
+            "when": "Același moment",
+            "condition": "Adversarul nu controlează niciun obiectiv central",
             "vp": 5
           }
         ]
@@ -3174,40 +3174,40 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Presence on three or more table quarters"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Ai prezență în trei sau mai multe sferturi ale mesei"
           ]
         },
         {
           "count": 1,
           "any": [
-            "No enemy units on battlefield",
-            "All enemy units (excluding AIRCRAFT and Battle-shocked) within same table quarter"
+            "Nicio unitate inamică pe battlefield",
+            "Toate unitățile inamice (fără AIRCRAFT și Battle-shocked) sunt în același sfert de masă"
           ]
         }
       ],
       "primaryMission": {
-        "definition": "Presence in a table quarter: one or more friendly units (excluding AIRCRAFT and Battle-shocked) wholly within a table quarter and more than 6 inches from battlefield centre.",
+        "definition": "Prezență într-un sfert de masă: una sau mai multe unități proprii (fără AIRCRAFT și Battle-shocked) complet într-un sfert și la peste 6\" de centrul battlefield-ului.",
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "One or more enemy units destroyed this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "Una sau mai multe unități inamice distruse în această tură",
             "vp": 4
           },
           {
-            "when": "End of your turn",
-            "condition": "Presence in three or more table quarters",
+            "when": "Sfârșitul turei tale",
+            "condition": "Prezență în trei sau mai multe sferturi ale mesei",
             "vp": 3
           },
           {
-            "when": "End of your turn",
-            "condition": "Presence in all four table quarters",
+            "when": "Sfârșitul turei tale",
+            "condition": "Prezență în toate cele patru sferturi ale mesei",
             "vp": 2,
             "cumulative": true
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           }
         ]
@@ -3240,34 +3240,34 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Recover three or more operation markers"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Recuperezi trei sau mai multe operation markers"
           ]
         },
         {
           "count": 1,
           "all": [
-            "Enemy WARLORD destroyed and resulting operation marker recovered"
+            "WARLORD-ul inamic a fost distrus și operation marker-ul rezultat a fost recuperat"
           ]
         }
       ],
       "primaryMission": {
-        "definition": "When an enemy CHARACTER is destroyed, place an operation marker touching its base before removing it. When a friendly unit ends a move, recover each of your markers within 1 inch of that unit.",
+        "definition": "Când un CHARACTER inamic e distrus, pune un operation marker lipit de baza lui înainte să-l scoți. Când o unitate proprie își termină mișcarea, recuperează fiecare marker al tău aflat la maximum 1\" de ea.",
         "scoring": [
           {
-            "when": "End of battle round",
-            "condition": "One or more enemy units destroyed this battle round",
+            "when": "Sfârșitul battle round-ului",
+            "condition": "Una sau mai multe unități inamice distruse în acest battle round",
             "vp": 3
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Each objective controlled",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Pentru fiecare obiectiv controlat",
             "vp": 4,
             "per": "objective"
           },
           {
-            "when": "End of battle",
-            "condition": "Each operation marker recovered",
+            "when": "Sfârșitul bătăliei",
+            "condition": "Pentru fiecare operation marker recuperat",
             "vp": 6,
             "per": "marker"
           }
@@ -3301,14 +3301,14 @@
         {
           "count": 1,
           "any": [
-            "35+ VP from this Agenda Primary Mission",
-            "Two or more friendly units extracted spoils"
+            "35+ VP obținute din Primary Mission a acestei Agende",
+            "Două sau mai multe unități proprii au extras prada (spoils)"
           ]
         },
         {
           "count": 1,
           "all": [
-            "Three or more friendly units extracted spoils"
+            "Trei sau mai multe unități proprii au extras prada (spoils)"
           ]
         }
       ],
@@ -3317,26 +3317,26 @@
           {
             "name": "EXTRACTION",
             "starts": "Shooting phase",
-            "units": "One non-TRANSPORT unit",
-            "limit": "Once per turn; each unit cannot extract spoils more than once per battle",
-            "completes": "End of your turn",
-            "effect": "If unit is within 3 inches of battlefield centre, it extracts spoils."
+            "units": "O unitate non-TRANSPORT",
+            "limit": "O dată pe tură; fiecare unitate poate extrage prada cel mult o dată pe bătălie",
+            "completes": "Sfârșitul turei tale",
+            "effect": "Dacă unitatea e la maximum 3\" de centrul battlefield-ului, extrage prada (spoils)."
           }
         ],
         "scoring": [
           {
-            "when": "End of your turn",
-            "condition": "No enemy units (excluding AIRCRAFT and Battle-shocked) within 6 inches of battlefield centre",
+            "when": "Sfârșitul turei tale",
+            "condition": "Nicio unitate inamică (fără AIRCRAFT și Battle-shocked) la maximum 6\" de centrul battlefield-ului",
             "vp": 3
           },
           {
-            "when": "End of your turn",
-            "condition": "A friendly unit extracted spoils this turn",
+            "when": "Sfârșitul turei tale",
+            "condition": "O unitate proprie a extras prada (spoils) în această tură",
             "vp": 3
           },
           {
-            "when": "End of Command phase, from battle round 2 (or end of turn in battle round 5)",
-            "condition": "Control one or more objectives, excluding home objective",
+            "when": "Sfârșitul Command phase, din battle round 2 (sau sfârșitul turei în battle round 5)",
+            "condition": "Controlezi unul sau mai multe obiective, fără home objective",
             "vp": 5
           }
         ]

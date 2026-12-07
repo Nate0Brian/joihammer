@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Turnee – Warhammer</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-<script>document.documentElement.classList.add("jh-auth-pending");</script>
-<link rel="stylesheet" href="css/style.css">
+<script>document.documentElement.classList.add("jh-auth-pending");</script><script src="js/i18n.js"></script>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/fx.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#111114">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -18,12 +18,28 @@
 <p id="st" class="err"></p>
 <h2>Meciurile mele din turnee</h2><div id="mine"></div>
 <div id="adm" class="hidden"><h2>Admin: turneu nou</h2>
-<input id="tn" type="text" placeholder="Numele turneului">
-<select id="tg" aria-label="Joc"><option value="40k">Warhammer 40K</option><option value="cp">Combat Patrol</option></select>
-<select id="tf" aria-label="Format"><option value="elim">Eliminare directă</option><option value="rr">Fiecare cu fiecare</option><option value="swiss">Sistem elvețian</option></select>
-<div class="tt-bye"><select id="tby" aria-label="VP pentru liber"><option value="avg">„Liber”: media VP-urilor proprii (recomandat)</option><option value="fix">„Liber”: un număr fix de VP</option></select><input id="tbyn" type="number" min="0" max="100" value="0" aria-label="VP fix pentru liber" hidden></div>
+<div class="card tf-form">
+<label class="tf-l" for="tn">Nume</label>
+<input id="tn" type="text" maxlength="80" placeholder="ex: Combat Patrol – Decembrie">
+<div class="tf-l">Joc</div>
+<div class="seg"><label><input type="radio" name="tg" value="40k" checked><span>Warhammer 40K</span></label><label><input type="radio" name="tg" value="cp"><span>Combat Patrol</span></label></div>
+<p class="tf-h" id="tgHint"></p>
+<div class="tf-l">Format</div>
+<div class="tf-fmt">
+<label><input type="radio" name="tf" value="elim" checked><span><b>Eliminare directă</b><small>Cine pierde iese din turneu. Rapid; merge cel mai bine la 4, 8 sau 16 jucători.</small></span></label>
+<label><input type="radio" name="tf" value="rr"><span><b>Fiecare cu fiecare</b><small>Toți joacă cu toți. Cel mai corect, dar cu mulți jucători durează multe runde.</small></span></label>
+<label><input type="radio" name="tf" value="swiss"><span><b>Sistem elvețian</b><small>Număr fix de runde; după fiecare rundă joci cu cineva cu punctaj apropiat. Formatul obișnuit la turnee.</small></span></label>
+</div>
+<div class="tf-l">Jucători <span id="tpCount" class="tf-count"></span><span class="tf-acts"><button type="button" class="sm ghost" data-tp="all">Toți</button><button type="button" class="sm ghost" data-tp="none">Niciunul</button></span></div>
 <div id="tp" class="tp"></div>
-<button id="tb" class="full">Creează turneul</button></div>
+<div id="tbyBox">
+<label class="tf-l" for="tby">Cine stă o rundă („Liber”)</label>
+<div class="tt-bye"><select id="tby"><option value="avg">Media VP-urilor lui (recomandat)</option><option value="fix">Un număr fix de VP</option></select><input id="tbyn" type="number" min="0" max="100" value="10" aria-label="VP pentru runda liberă" hidden></div>
+<p class="tf-h">Când numărul de jucători e impar (sau se retrage cineva), în fiecare rundă un jucător nu are adversar. Primește victoria (3 puncte) și VP-uri după regula de aici; media se recalculează după fiecare meci jucat.</p>
+</div>
+<div id="tfSum" class="tf-sum"></div>
+<button id="tb" class="full">Creează turneul</button>
+</div></div>
 <h2>Turnee</h2><div id="tlist"></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -31,7 +47,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="js/config.js"></script>
 <script src="js/data.js"></script>
-<script src="js/common.js"></script>
+<script src="js/common.js"></script><script src="js/fx.js"></script>
 <script src="js/combat-patrol-armamentarium.js"></script>
 <script src="js/cp-patrols.js"></script>
 <script src="js/tourney.js"></script>

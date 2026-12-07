@@ -10,6 +10,7 @@ JH_EN_RX([
   [/^(.+) a tras (\d+) cărți$/, "$1 drew $2 cards"],
   [/^(.+) a tras 1 carte$/, "$1 drew 1 card"],
   [/^BINE AI VENIT, (.+)$/, "WELCOME, $1"],
+  [/^⇄ Schimbă pe (.+)$/, "⇄ Switch to $1"],
   [/^Username sau parolă greșită\. \((.+)\)$/, "Wrong username or password. ($1)"]
 ]);
 JH_EN_RXI([

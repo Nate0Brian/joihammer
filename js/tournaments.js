@@ -1,8 +1,31 @@
 var T=[],MS={},adv={},DRAFT={};
 var FMT={elim:"Eliminare directă",rr:"Fiecare cu fiecare",swiss:"Sistem elvețian"};
+function rv(n){var x=document.querySelector('input[name="'+n+'"]:checked');return x?x.value:""}
+/* rezumatul formularului: câte runde, cine stă, ce se întâmplă după creare */
+function tfUpdate(){
+  if(!$("tfSum"))return;
+  var st=$("st");if(st&&st.classList.contains("ok")&&$("tn").value.trim()){st.classList.remove("ok");st.textContent=""}
+  var n=document.querySelectorAll("#tp input:checked").length,fmt=rv("tf"),game=rv("tg"),name=$("tn").value.trim();
+  $("tpCount").textContent=n+" din "+document.querySelectorAll("#tp input").length+" bifați";
+  $("tgHint").textContent=game==="cp"
+    ?"Se deschide întâi înscrierea: fiecare jucător își alege patrula din pagina Turnee, apoi tu apeși Start și se trag perechile."
+    :"Turneul pornește imediat: perechile din prima rundă se trag la întâmplare.";
+  $("tbyBox").hidden=fmt==="elim";
+  var rounds=n<2?0:fmt==="elim"?Math.ceil(Math.log2(n)):fmt==="rr"?n+(n%2)-1:Math.min(n-1,Math.max(2,Math.ceil(Math.log2(n))));
+  var bye="";
+  if(n>=2){
+    if(fmt==="elim"){var sz=Math.pow(2,Math.ceil(Math.log2(n))),k=sz-n;bye=k?(k===1?"1 jucător trece":k+" jucători trec")+" direct în runda a doua":"toți joacă din prima rundă"}
+    else bye=n%2?"în fiecare rundă un jucător stă („Liber”)":"nimeni nu stă";
+  }
+  var bad=!name?"Scrie un nume pentru turneu.":n<2?"Bifează cel puțin 2 jucători.":"";
+  $("tfSum").className="tf-sum"+(bad?" bad":"");
+  $("tfSum").innerHTML=bad?esc(bad):'<b>'+n+' jucători</b> · '+esc(FMT[fmt])+' · '+rounds+' '+(rounds===1?'rundă':'runde')+' · '+esc(bye);
+  $("tb").textContent=game==="cp"?"Deschide înscrierea":"Creează turneul și trage perechile";
+  $("tb").disabled=!!bad;
+}
 
 async function create(){
-  var name=$("tn").value.trim(),fmt=$("tf").value,game=$("tg").value,sel=[].map.call(document.querySelectorAll("#tp input:checked"),function(x){return x.value});
+  var name=$("tn").value.trim(),fmt=rv("tf"),game=rv("tg"),sel=[].map.call(document.querySelectorAll("#tp input:checked"),function(x){return x.value});
   if(!name){alert("Dă un nume turneului.");return}
   if(sel.length<2){alert("Alege cel puțin 2 jucători.");return}
   var bySel=$("tby")?$("tby").value:"avg",byeVP=bySel==="avg"?"avg":Math.max(0,parseInt($("tbyn").value,10)||0);
@@ -15,7 +38,9 @@ async function create(){
     Object.assign(doc,{status:"active",players:L},Tourney.firstRound(tref.id,L,fmt,b,null));
   }
   b.set(tref,doc);
-  try{await b.commit();$("tn").value=""}catch(e){alert(nice(e))}
+  $("tb").disabled=true;
+  try{await b.commit();$("tn").value="";$("st").classList.add("ok");$("st").textContent="Turneul „"+name+"” a fost creat"+(game==="cp"?" – înscrierea e deschisă.":".");if($("tlist"))$("tlist").scrollIntoView({behavior:"smooth"})}catch(e){alert(nice(e))}
+  tfUpdate();
 }
 
 /* ---------- Combat Patrol: alegerea patrulei la înscriere ---------- */
@@ -250,6 +275,7 @@ function drawForm(){
   if(!App.isAdmin)return;
   var checked={};[].forEach.call(document.querySelectorAll("#tp input"),function(x){checked[x.value]=x.checked});
   $("tp").innerHTML=App.players.map(function(p){return '<label class="opt"><input type="checkbox" value="'+esc(p.name)+'"'+(checked[p.name]===false?'':' checked')+'> '+esc(p.name)+'</label>'}).join("");
+  tfUpdate();
 }
 function render(){
   var mine=Object.keys(MS).map(function(k){return MS[k]}).filter(function(m){return (m.a===App.me||m.b===App.me)&&m.status!=="done"});
@@ -266,6 +292,10 @@ setInterval(function(){[].forEach.call(document.querySelectorAll(".tt-timer[data
 App.start(function(){
   if(App.isAdmin)$("adm").classList.remove("hidden");
   var tby=$("tby");if(tby)tby.onchange=function(){$("tbyn").hidden=tby.value!=="fix"};
+  var adm=$("adm");
+  adm.addEventListener("input",tfUpdate);adm.addEventListener("change",tfUpdate);
+  adm.addEventListener("click",function(e){var t=e.target.closest("[data-tp]");if(!t)return;var on=t.getAttribute("data-tp")==="all";[].forEach.call(document.querySelectorAll("#tp input"),function(x){x.checked=on});tfUpdate()});
+  tfUpdate();
   App.onPlayers=drawForm;
   App.db.collection("tournaments").orderBy("n","desc").onSnapshot(function(s){T=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});render()},fail);
   App.db.collection("matches").where("type","==","tournament").onSnapshot(function(s){MS={};s.docs.forEach(function(d){MS[d.id]=Object.assign({id:d.id},d.data())});render()},fail);

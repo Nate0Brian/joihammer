@@ -53,12 +53,12 @@ function dRenderRandomApproval(c){
  if(!App.isAdmin||c.phaseStatus!=="setup")return "";
  var phase=Number(c.phase||1),locs=dLocationOptions(phase);
  return '<section class="dom-panel dom-random-panel"><div class="dom-section-head"><div><span class="dom-kicker">WARMASTER · RANDOMIZED SETUP</span><h3>Verifică selecțiile înainte de aprobare</h3><p>Selecțiile au fost generate automat. Poți schimba orice rezultat.</p></div><span class="dom-status">Pending approval</span></div>'+
- '<label class="opt">Locație de război<select id="domApproveLocation">'+locs.map(function(x){return '<option value="'+dEsc(x.id)+'" '+(x.id===c.locationId?'selected':'')+'>'+dEsc(x.name)+'</option>'}).join('')+'</select></label>'+
+ dnPrevControlHtml(c)+'<label class="opt">Locație de război<select id="domApproveLocation">'+locs.map(function(x){return '<option value="'+dEsc(x.id)+'" '+(x.id===c.locationId?'selected':'')+'>'+dEsc(x.name)+'</option>'}).join('')+'</select></label>'+
 
  '<h4>Force Dispositions generate pentru jucători</h4><div class="dom-random-grid">'+(c.players||[]).map(function(p){return dForceDispositionSelectHtml(p,(c.forceDispositions||{})[p.id])}).join('')+'</div>'+
  '<h4>Agendas generate pentru jucători</h4><div class="dom-random-grid">'+(c.players||[]).map(function(p){return dAgendaSelectHtml(p,phase,(c.agendaSelections||{})[p.id])}).join('')+'</div>'+
  '<div class="dom-actions"><button id="domRerollSetup" class="ghost">🎲 Regenerează selecțiile</button><button id="domApproveSetup" class="primary">Aprobă și activează faza</button></div>'+
- '<p class="dom-muted">Agendas sunt randomizate din pool-ul Briefing-ului alianței și fazei. Până la completarea matricei Force Disposition, verifică selecția față de briefing-ul oficial înainte de aprobare.</p></section>';
+ '<p class="dom-muted">Agendele sunt trase la întâmplare din Briefing-ul fiecărei alianțe pentru faza curentă. Poți schimba orice alegere înainte de aprobare.</p></section>';
 }
 function dRewardTypeLabel(t){return ({"Battle Honour":"Battle Honour","Battle Skill":"Battle Skill","Relic":"Relic","Path to Conquest":"Path to Conquest"})[t]||t}
 function dRewardCardById(type,id){var arr=type==="Battle Honour"?DOM_DATA.battleHonours:type==="Battle Skill"?DOM_DATA.battleSkills:type==="Relic"?DOM_DATA.relics:DOM_DATA.battleHonours;return dById(arr,id)||((DOM_DATA.battleHonours||[]).filter(function(x){return x.id==="path_to_conquest"})[0])}
@@ -132,7 +132,7 @@ function dRenderRewardDecks(c){
   }else if(selected){var kept=dRewardCardById(r.category,r.selectedCardId);body='<p class="dom-success">Păstrată: <b>'+dEsc(kept?kept.name:r.selectedCardId)+'</b></p>'+(kept?'<p>'+dEsc(kept.effectRo||kept.effect||'')+'</p><div class="dom-card-condition"><b>Condiții de eligibilitate</b><p>'+dEsc(dCardConditions(kept).join(' · ')||'Nu sunt documentate în baza de date.')+'</p></div>':'');}
   else if(pending&&App.isAdmin){body='<p class="dom-muted">Așteaptă alegerea lui '+dEsc(r.playerId)+'. Cărți disponibile: '+dEsc(cards.map(function(x){return x.name}).join(", "))+'</p>';}
   else if(r.status==="exhausted"){body='<p class="dom-muted">Pachetul nu mai are cărți disponibile pentru această tragere.</p>';}
-  return '<article class="dom-reward-card"><div class="dom-battle-top"><span class="dom-kicker">'+dEsc(dRewardTypeLabel(r.category))+' · PHASE '+dEsc(r.phase)+'</span><span class="dom-status '+(selected?'is-active':'')+'">'+(selected?'Kept':pending?'Awaiting choice':dEsc(r.status||"—"))+'</span></div><b>'+dEsc(r.playerId)+'</b>'+(r.reason?'<p class="dom-muted">'+dEsc(r.reason)+'</p>':'')+body+'</article>';
+  return '<article class="dom-reward-card"><div class="dom-battle-top"><span class="dom-kicker">'+dEsc(dRewardTypeLabel(r.category))+' · FAZA '+dEsc(r.phase)+'</span><span class="dom-status '+(selected?'is-active':'')+'">'+(selected?'Păstrată':pending?'Alege o carte':r.status==="exhausted"?'Pachet epuizat':dEsc(r.status||"—"))+'</span></div><b>'+dEsc(r.playerId)+'</b>'+(r.reason?'<p class="dom-muted">'+dEsc(r.reason)+'</p>':'')+body+'</article>';
  }).join("");
  el.querySelectorAll('[data-dom-keep-reward]').forEach(function(b){b.onclick=function(){dKeepReward(c,b.getAttribute('data-dom-keep-reward'))}});
  el.querySelectorAll('select[id^="domRewardCard_"]').forEach(function(sel){sel.onchange=function(){var rid=sel.id.replace("domRewardCard_",""),r=DOM_REWARDS.filter(function(x){return x.id===rid})[0],card=(r&&r.candidates||[]).filter(function(x){return x.id===sel.value})[0],box=document.getElementById("domRewardConditions_"+rid);if(box){var chosen=card||{};box.innerHTML='<div class="dom-reward-detail"><b>Efect</b><p>'+dEsc(chosen.effectRo||chosen.effect||"Efect nedocumentat.")+'</p>'+(chosen.bonusEffectRo?'<p><b>Bonus:</b> '+dEsc(chosen.bonusEffectRo)+'</p>':'')+'<div class="dom-card-condition"><b>Condiții de eligibilitate</b><p>'+dEsc(dCardConditions(chosen).join(' · ')||"Nu sunt documentate în baza de date.")+'</p></div></div>'}}});
@@ -147,11 +147,11 @@ async function dKeepReward(c,rewardId){
   // Synchronize this player's reward completion onto the campaign match for Home gating.
   if(r.battleId){
    var battle=(c.battles||[]).filter(function(x){return x.id===r.battleId})[0];
-   if(battle&&battle.matchId){
-    var all=await App.db.collection(DOM_COLL).doc(c.id).collection("rewards").get();
+   if(battle){
+    var all=await App.db.collection(DOM_COLL).doc(c.id).collection("rewards").where("playerId","==",App.me).get();
     var rows=all.docs.map(function(d){return d.data()}).filter(function(x){return x.playerId===App.me&&x.battleId===r.battleId});
     var done=rows.every(function(x){return x.status==="selected"||x.status==="exhausted"});
-    if(done){var ref=App.db.collection("matches").doc(battle.matchId),snap=await ref.get(),m=snap.data()||{},flags=Object.assign({},m.campaignRewardsDone||{});flags[App.me]=true;await ref.update({campaignRewardsDone:flags});}
+    if(done){var ref=App.db.collection("matches").doc(dBattleMatchId(c,battle)),snap=await ref.get();if(snap.exists){var m=snap.data()||{},flags=Object.assign({},m.campaignRewardsDone||{});flags[App.me]=true;await ref.update({campaignRewardsDone:flags});}}
    }
   }
  }catch(e){fail(e)}
@@ -173,8 +173,8 @@ async function dCreateBattleRewards(c,b,r,earnedAchievement){
   else if(winner==="draw"||!isWinner)category="Battle Skill";else category="Battle Honour";
   if(!category)continue;
   var extra=earnedAchievement&&earnedAchievement[pid]&&category!=="Path to Conquest"?1:0;
-  var reason=category==="Path to Conquest"?"Phase 3 victor reward.":(category==="Battle Honour"?"Battle victor draw.":winner==="draw"?"Draw: both players receive a Battle Skill.":"Opponent of the battle victor receives a Battle Skill.");
-  if(extra)reason+=" Agenda Achieved: one additional card drawn; keep one and return the rest.";
+  var reason=category==="Path to Conquest"?"Recompensa învingătorului din Misiunea finală.":(category==="Battle Honour"?"Învingătorul bătăliei trage un Battle Honour.":winner==="draw"?"Egalitate: ambii jucători primesc un Battle Skill.":"Învinsul primește un Battle Skill: a învățat ceva din înfrângere.");
+  if(extra)reason+=" Agenda Achieved: încă o carte trasă; păstrezi una și le returnezi pe celelalte.";
   await dCreateRewardDraw(c,pid,category,phase,b.id,1+extra,reason);
  }
 }
@@ -189,14 +189,14 @@ async function dCreatePhaseRelicDraws(c){
   var pool=(DOM_DATA.relics||[]).filter(function(x){return x.alliance===p.alliance&&held.indexOf(x.id)<0});
   var cards=dRandomSample(pool,count).map(function(x){return dRewardSnapshot(x,"Relic")});
   reservedByAlliance[p.alliance]=(reservedByAlliance[p.alliance]||[]).concat(cards.map(function(x){return x.id}));
-  await ref.set({playerId:p.id,category:"Relic",phase:phase,battleId:"",candidates:cards,candidateIds:cards.map(function(x){return x.id}),status:cards.length?"pending":"exhausted",reason:"Phase-end draw: "+count+" Relic card(s) for "+count+" Agenda Achieved card(s). Keep one and return the others.",createdAt:firebase.firestore.FieldValue.serverTimestamp(),selectedCardId:"",assignedUnit:""});
+  await ref.set({playerId:p.id,category:"Relic",phase:phase,battleId:"",candidates:cards,candidateIds:cards.map(function(x){return x.id}),status:cards.length?"pending":"exhausted",reason:"Sfârșitul fazei: "+count+" Relic(s) trase pentru "+count+" Agenda Achieved. Păstrezi una și le returnezi pe celelalte.",createdAt:firebase.firestore.FieldValue.serverTimestamp(),selectedCardId:"",assignedUnit:""});
  }
 }
 function dStatus(s){return ({active:"În desfășurare",completed:"Încheiată",setup:"Configurare"})[s]||s||"—"}
 function dCampaignCard(c){
  var loc=dLocation(c),mine=(c.players||[]).some(function(p){return p.id===App.me}),isAdmin=App.isAdmin;
  if(!mine&&!isAdmin)return "";
- return '<article class="dom-campaign-card"><div class="dom-card-top"><span class="dom-kicker">DOMINATUS · 11TH EDITION</span><span class="dom-status '+(c.status==="active"?"is-active":"")+'">'+dStatus(c.status)+'</span></div><h2>'+dEsc(c.name)+'</h2><div class="dom-meta"><span>Phase '+dEsc(c.phase||1)+' / 3</span><span>'+dEsc((c.players||[]).length)+' players</span><span>'+(loc?dEsc(loc.name):"Location pending")+'</span></div><div class="dom-card-actions"><a class="primary" href="dominatus.html?id='+encodeURIComponent(c.id)+'">Deschide campania</a>'+(isAdmin?'<button class="ghost sm" data-dom-delete-campaign="'+dEsc(c.id)+'">Șterge campania</button>':'')+'</div></article>';
+ return '<article class="dom-campaign-card"><div class="dom-card-top"><span class="dom-kicker">DOMINATUS · 11TH EDITION</span><span class="dom-status '+(c.status==="active"?"is-active":"")+'">'+dStatus(c.status)+'</span></div><h2>'+dEsc(c.name)+'</h2><div class="dom-meta"><span>Faza '+dEsc(c.phase||1)+' / 3 · '+dEsc(dnPhaseName(c.phase||1))+'</span><span>'+dEsc((c.players||[]).length)+' jucători</span><span>'+(c.finale&&c.finale.winner?'Victorie: '+dEsc(dAllianceName(c.finale.winner)):loc?dEsc(loc.name):"Locație în așteptare")+'</span></div><div class="dom-card-actions"><a class="primary" href="dominatus.html?id='+encodeURIComponent(c.id)+'">Deschide campania</a>'+(isAdmin?'<button class="ghost sm" data-dom-delete-campaign="'+dEsc(c.id)+'">Șterge campania</button>':'')+'</div></article>';
 }
 function dRenderHome(){
  var el=document.getElementById("domApp");
@@ -258,8 +258,11 @@ function dShufflePlayers(list){
 function dBuildPhaseMatches(c,phase,existing){
  var rounds=Number(phase)===3?1:2,players=(c.players||[]).slice(),used=(existing||[]).filter(function(b){return Number(b.phase)===Number(phase)}),created=[],stamp=Date.now();
  function pairKey(a,b){return [a,b].sort().join("::")}
+ var sat={};
  for(var round=1;round<=rounds;round++){
   var pool=dShufflePlayers(players),paired={};
+  /* număr impar: stă cine a stat cel mai puțin (nu rămâne pe dinafară mereu același) */
+  if(pool.length%2){var least=Math.min.apply(null,pool.map(function(p){return sat[p.id]||0})),cand=pool.filter(function(p){return (sat[p.id]||0)===least}),out=cand[Math.floor(Math.random()*cand.length)];sat[out.id]=(sat[out.id]||0)+1;pool.splice(pool.indexOf(out),1)}
   while(pool.length>1){
    var a=pool.shift(),best=-1,bestScore=-999;
    for(var i=0;i<pool.length;i++){
@@ -295,27 +298,44 @@ function dCampaignMatchContext(c,b,rewardRows){
   });
   return list.map(function(u){return {id:u.id,name:u.name,type:u.type,unit:u.unit||"",effect:u.effectRo||u.effect||""}}).concat(selected);
  }
- return {campaignId:c.id,campaignName:c.name,campaignPhase:Number(b.phase||c.phase||1),campaignRound:Number(b.round||1),campaignBattleId:b.id,campaignLocation:loc?{id:loc.id,name:loc.name,lore:loc.loreTextRo||"",bonus:loc.bonus||{},warZoneRules:loc.warZoneRules||[]}:null,campaignPlayers:{a:{id:pa.id,alliance:pa.alliance,forceDisposition:(c.forceDispositions||{})[pa.id]||pa.fd||"",agenda:agendaInfo(aa),upgrades:upgrades(pa.id)},b:{id:pb.id,alliance:pb.alliance,forceDisposition:(c.forceDispositions||{})[pb.id]||pb.fd||"",agenda:agendaInfo(ab),upgrades:upgrades(pb.id)}},campaignBriefings:(DOM_DATA.briefings||[]).filter(function(x){return Number(x.phase)===Number(b.phase||c.phase)&&[pa.alliance,pb.alliance].indexOf(x.alliance)>=0}).map(function(x){return {id:x.id,alliance:x.alliance,phase:x.phase,lore:x.loreTextRo||x.narrativeSummary||"",strategicObjective:x.strategicObjective||""}})};
+ return {campaignId:c.id,campaignName:c.name,campaignPhase:Number(b.phase||c.phase||1),campaignRound:Number(b.round||1),campaignBattleId:b.id,campaignLocation:loc?{id:loc.id,name:loc.name,lore:loc.loreTextRo||"",bonus:loc.bonus||{},warZoneRules:loc.warZoneRules||[]}:null,campaignPlayers:{a:{id:pa.id,alliance:pa.alliance,forceDisposition:(c.forceDispositions||{})[pa.id]||pa.fd||"",agenda:agendaInfo(aa),upgrades:upgrades(pa.id)},b:{id:pb.id,alliance:pb.alliance,forceDisposition:(c.forceDispositions||{})[pb.id]||pb.fd||"",agenda:agendaInfo(ab),upgrades:upgrades(pb.id)}},campaignBriefings:(DOM_DATA.briefings||[]).filter(function(x){return Number(x.phase)===Number(b.phase||c.phase)&&[pa.alliance,pb.alliance].indexOf(x.alliance)>=0}).map(function(x){return {id:x.id,alliance:x.alliance,phase:x.phase,lore:dnBrief(x.alliance,x.phase).summary,strategicObjective:dnBrief(x.alliance,x.phase).objective}})};
 }
 
+/* Meciul de campanie are un id fix per bătălie (camp_<campanie>_<bătălie>), deci îl poate porni Warmaster-ul
+   SAU oricare dintre cei doi jucători, fără dubluri. Jucătorii nu pot scrie în campanie, așa că legătura
+   battle.matchId o pune Warmaster-ul (la deschidere sau la validarea raportului); până atunci se folosește id-ul fix.
+   Jucătorul își vede doar propriile recompense, deci fiecare își adaugă upgrade-urile lui când deschide meciul. */
+function dBattleMatchId(c,b){return (b&&b.matchId)||dCampaignMatchId(c,b)}
 async function dStartCampaignMatch(c,battleId){
  var battle=(c.battles||[]).filter(function(x){return x.id===battleId})[0];if(!battle||battle.status==="completed")return;
- if(!App.isAdmin){alert("Warmaster-ul trebuie să deschidă setup-ul inițial al meciului.");return}
+ var isAdmin=!!App.isAdmin,side=battle.a===App.me?"a":battle.b===App.me?"b":null;
+ if(!isAdmin&&!side){alert("Doar cei doi jucători ai bătăliei sau Warmaster-ul pot deschide meciul.");return}
+ if(!isAdmin&&c.status!=="active"){alert("Faza nu a fost încă aprobată de Warmaster.");return}
+ if(!isAdmin&&Number(battle.round||1)>1){
+  var prevOpen=(c.battles||[]).filter(function(x){return Number(x.phase||c.phase||1)===Number(battle.phase||c.phase||1)&&Number(x.round||1)===Number(battle.round)-1&&(x.a===battle.a||x.b===battle.a||x.a===battle.b||x.b===battle.b)&&x.status!=="completed"});
+  if(prevOpen.length){alert("Bătălia din runda "+battle.round+" se deschide după ce se încheie meciurile din runda "+(Number(battle.round)-1)+" ale ambilor jucători.");return}
+ }
  try{
-  var rewardSnap=await App.db.collection(DOM_COLL).doc(c.id).collection("rewards").get();
+  var rq=App.db.collection(DOM_COLL).doc(c.id).collection("rewards");
+  var rewardSnap=await (isAdmin?rq.get():rq.where("playerId","==",App.me).get());
   var rewardRows=rewardSnap.docs.map(function(d){return d.data()});
   var context=dCampaignMatchContext(c,battle,rewardRows);
-  if(battle.matchId){
-   var existingRef=App.db.collection("matches").doc(battle.matchId);
-   await existingRef.update({campaignContext:context,campaignPhase:Number(battle.phase||c.phase||1),campaignRound:Number(battle.round||1),campaignName:c.name||"",campaignAgendaA:battle.agendaA||"",campaignAgendaB:battle.agendaB||"",campaignOrders:battle.orders||{},campaignOrdersConfigured:true});
-   location.href="match.html?id="+encodeURIComponent(battle.matchId);return;
+  var mid=dBattleMatchId(c,battle),ref=App.db.collection("matches").doc(mid),snap=await ref.get();
+  if(snap.exists){
+   if(isAdmin){
+    await ref.update({campaignContext:context,campaignPhase:Number(battle.phase||c.phase||1),campaignRound:Number(battle.round||1),campaignName:c.name||"",campaignAgendaA:battle.agendaA||"",campaignAgendaB:battle.agendaB||"",campaignOrders:battle.orders||{},campaignOrdersConfigured:true});
+    if(!battle.matchId)await dUpdateCampaign(c,{battles:(c.battles||[]).map(function(x){return x.id===battleId?Object.assign({},x,{matchId:mid,status:"in_progress"}):x})});
+   }else{
+    var up={};up["campaignContext.campaignPlayers."+side+".upgrades"]=context.campaignPlayers[side].upgrades;
+    await ref.update(up);
+   }
+   location.href="match.html?id="+encodeURIComponent(mid);return;
   }
-  var ref=App.db.collection("matches").doc();
-  var match=App.newMatch({type:"campaign",a:battle.a,b:battle.b,status:"active",pa:App.snap(battle.a),pb:App.snap(battle.b),campaignId:c.id,campaignBattleId:battle.id,campaignContext:context,campaignPhase:Number(battle.phase||c.phase||1),campaignRound:Number(battle.round||1),campaignName:c.name||"",campaignAgendaA:battle.agendaA||"",campaignAgendaB:battle.agendaB||"",campaignLocationId:battle.locationId||c.locationId||"",campaignLocationName:(dLocation(c)||{}).name||"",campaignBattleSize:battle.battleSize||"Strike Force",campaignUpgradeLimit:dBattleUpgradeLimit(c),campaignOrders:battle.orders||{},campaignOrdersConfigured:true});
+  if(!isAdmin&&!confirm("Pornești meciul de campanie "+battle.a+" vs "+battle.b+"?\n\nAdversarul îl va găsi în lista lui de meciuri și pe cardul bătăliei."))return;
+  var match=App.newMatch({type:"campaign",a:battle.a,b:battle.b,status:"active",pa:App.snap(battle.a),pb:App.snap(battle.b),campaignId:c.id,campaignBattleId:battle.id,campaignContext:context,campaignPhase:Number(battle.phase||c.phase||1),campaignRound:Number(battle.round||1),campaignName:c.name||"",campaignAgendaA:battle.agendaA||"",campaignAgendaB:battle.agendaB||"",campaignLocationId:battle.locationId||c.locationId||"",campaignLocationName:(dLocation(c)||{}).name||"",campaignBattleSize:battle.battleSize||"Strike Force",campaignUpgradeLimit:dBattleUpgradeLimit(c),campaignOrders:battle.orders||{},campaignOrdersConfigured:true,openedBy:App.me});
   await ref.set(match);
-  var battles=(c.battles||[]).map(function(x){return x.id===battleId?Object.assign({},x,{matchId:ref.id,status:"in_progress"}):x});
-  await dUpdateCampaign(c,{battles:battles});
-  location.href="match.html?id="+encodeURIComponent(ref.id);
+  if(isAdmin)await dUpdateCampaign(c,{battles:(c.battles||[]).map(function(x){return x.id===battleId?Object.assign({},x,{matchId:mid,status:"in_progress"}):x})});
+  location.href="match.html?id="+encodeURIComponent(mid);
  }catch(e){fail(e)}
 }
 async function dDeleteScheduledBattle(c,battleId){
@@ -364,46 +384,88 @@ function dMapLocationDetail(c,loc){
  var rec=dMapLocationRecord(c,loc.id),isCurrent=loc.id===c.locationId,phase=Number(loc.phase||0);
  var control=rec?rec.controlAlliance:(isCurrent?"":null);
  var status=rec?("Controlat de "+dMapControlLabel(control)):(isCurrent?"Teatru activ · control în dispută":"Nu a fost selectat în această campanie");
- return '<div class="arm-map-detail-head"><div><span class="dom-kicker">PHASE '+dEsc(phase)+' · STRATEGIC LOCATION</span><h3>'+dEsc(loc.name)+'</h3></div><span class="arm-map-control '+(control?'alliance-'+dEsc(control):isCurrent?'is-contested':'is-neutral')+'">'+dEsc(status)+'</span></div>'+
+ return '<div class="arm-map-detail-head"><div><span class="dom-kicker">FAZA '+dEsc(phase)+' · LOCAȚIE STRATEGICĂ</span><h3>'+dEsc(loc.name)+'</h3></div><span class="arm-map-control '+(control?'alliance-'+dEsc(control):isCurrent?'is-contested':'is-neutral')+'">'+dEsc(status)+'</span></div>'+
  '<p>'+dEsc(loc.loreTextRo||"")+'</p>'+
  '<div class="arm-map-bonus"><b>'+dEsc(loc.bonus&&loc.bonus.name||"Location Bonus")+'</b><span>'+dEsc(loc.bonus&&loc.bonus.summary||"")+'</span></div>'+
  '<div class="arm-map-rules"><b>War Zone Rules</b><ul>'+(loc.warZoneRules||[]).map(function(r){return '<li><strong>'+dEsc(r.name)+'</strong> — '+dEsc(r.summary)+'</li>'}).join("")+'</ul></div>'+
  (rec?'<small class="arm-map-history">Faza încheiată · '+dEsc(rec.controlMethod||"Control stabilit la finalul fazei")+'</small>':isCurrent?'<small class="arm-map-history">Locația curentă a campaniei · D6 '+dEsc(c.locationRoll||"—")+'</small>':'');
 }
 function dRenderArmageddonMap(c){
- var locations=DOM_DATA.locations||[],used=(c.phaseHistory||[]).map(function(x){return x.locationId}),current=c.locationId;
- var pins=locations.map(function(loc){
-  var xy=DOM_ARMAGEDDON_LAYOUT[loc.id]||{x:50,y:50},rec=dMapLocationRecord(c,loc.id),isCurrent=loc.id===current,owner=rec&&rec.controlAlliance;
+ var locations=DOM_DATA.locations||[],current=c.locationId,LAY=DOM_ARMAGEDDON_LAYOUT;
+ var hist=(c.phaseHistory||[]).slice().sort(function(a,b){return Number(a.phase)-Number(b.phase)});
+ var route=hist.map(function(x){return x.locationId});if(current&&route.indexOf(current)<0)route.push(current);
+ var pts=route.map(function(id){return LAY[id]}).filter(Boolean);
+ /* rețea de aprovizionare: fiecare locație legată de cele mai apropiate două */
+ var ids=Object.keys(LAY),seen={},web="";
+ ids.forEach(function(a){ids.filter(function(b){return b!==a}).sort(function(b1,b2){return dMapDist(LAY[a],LAY[b1])-dMapDist(LAY[a],LAY[b2])}).slice(0,2).forEach(function(b){var k=[a,b].sort().join("|");if(seen[k])return;seen[k]=1;web+='<line x1="'+LAY[a].x+'" y1="'+LAY[a].y+'" x2="'+LAY[b].x+'" y2="'+LAY[b].y+'" vector-effect="non-scaling-stroke"/>'})});
+ var line=pts.map(function(p){return p.x+","+p.y}).join(" ");
+ var svg='<svg class="arm-map-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g class="arm-web">'+web+'</g>'+
+  (pts.length>1?'<polyline class="arm-route-glow" points="'+line+'" vector-effect="non-scaling-stroke"/><polyline class="arm-route" points="'+line+'" vector-effect="non-scaling-stroke"/>':'')+'</svg>';
+ var auras="",tally={liberators:0,oppressors:0,raiders:0};
+ var pins=locations.map(function(loc,i){
+  var xy=LAY[loc.id]||{x:50,y:50,short:loc.name},rec=dMapLocationRecord(c,loc.id),isCurrent=loc.id===current,owner=rec&&rec.controlAlliance;
+  if(owner){tally[owner]=(tally[owner]||0)+1;auras+='<span class="arm-map-aura alliance-'+dEsc(owner)+'" style="left:'+xy.x+'%;top:'+xy.y+'%"></span>'}
   var cls=owner?"is-controlled alliance-"+owner:isCurrent?"is-current":"is-available";
-  return '<button type="button" class="arm-map-pin '+cls+'" data-arm-location="'+dEsc(loc.id)+'" style="left:'+xy.x+'%;top:'+xy.y+'%" aria-label="'+dEsc(loc.name)+'"><span class="arm-map-pin-dot"></span><span class="arm-map-pin-label">'+dEsc(DOM_ARMAGEDDON_LAYOUT[loc.id].short)+'</span></button>';
+  var step=route.indexOf(loc.id);
+  return '<button type="button" class="arm-map-pin '+cls+'" data-arm-location="'+dEsc(loc.id)+'" style="left:'+xy.x+'%;top:'+xy.y+'%;--d:'+(0.25+i*0.07).toFixed(2)+'s" aria-label="'+dEsc(loc.name)+'">'+(step>=0?'<span class="arm-map-step">'+(step+1)+'</span>':'<span class="arm-map-pin-dot"></span>')+'<span class="arm-map-pin-label">'+dEsc(xy.short||loc.name)+'</span></button>';
  }).join("");
+ var cxy=current&&LAY[current],ping=cxy?'<span class="arm-map-ping" style="left:'+cxy.x+'%;top:'+cxy.y+'%"><i></i><i></i><i></i><b></b></span>':'';
  var selected=dById(locations,current)||locations[0];
- var timeline=[1,2,3].map(function(ph){var rec=dMapPhaseRecord(c,ph),loc=rec?dById(locations,rec.locationId):null;return '<div class="arm-map-phase '+(Number(c.phase)===ph?'is-current':'')+'"><span>PHASE '+ph+'</span><b>'+(loc?dEsc(loc.name):"Awaiting theatre")+'</b><small>'+(rec?"Control: "+dEsc(dMapControlLabel(rec.controlAlliance)):(Number(c.phase)===ph?"Active · contested":"Not reached"))+'</small></div>'}).join("");
+ var tallyHtml=["liberators","oppressors","raiders"].map(function(a){return '<span class="alliance-'+a+'"><i></i>'+dEsc(dAllianceName(a))+' <b>'+(tally[a]||0)+'</b></span>'}).join("");
+ var timeline=[1,2,3].map(function(ph){var rec=dMapPhaseRecord(c,ph),loc=rec?dById(locations,rec.locationId):null;return '<div class="arm-map-phase '+(Number(c.phase)===ph?'is-current':'')+(rec?' is-done alliance-'+dEsc(rec.controlAlliance||''):'')+'"><span>FAZA '+ph+' · '+dEsc(dnPhaseName(ph).toUpperCase())+'</span><b>'+(loc?dEsc(loc.name):Number(c.phase)===ph&&c.locationId?dEsc(dnLocName(c.locationId)):"Teatru necunoscut")+'</b><small>'+(rec?"Control: "+dEsc(dMapControlLabel(rec.controlAlliance)):(Number(c.phase)===ph?"Activă · în dispută":"Neatinsă"))+'</small></div>'}).join("");
  return '<section class="dom-panel arm-map-section"><div class="dom-section-head"><div><span class="dom-kicker">THEATRE COMMAND · ARMAGEDDON PRIME & SECUNDUS</span><h3>Strategic War Map</h3></div><span class="arm-map-scale">SCHEMATIC · NOT TO SCALE</span></div>'+
- '<p class="arm-map-intro">Urmărește teatrele de operațiuni, locația fazei curente și controlul câștigat la încheierea fiecărei faze.</p>'+
- '<div class="arm-map-legend"><span><i class="pin-current"></i> Locație activă</span><span><i class="pin-imperium"></i> Liberators</span><span><i class="pin-orks"></i> Oppressors</span><span><i class="pin-raiders"></i> Raiders</span><span><i class="pin-neutral"></i> Nealocat</span></div>'+
- '<div class="arm-map-canvas"><img class="arm-map-art" src="images/armageddon-dominatus-map.jpg" alt="Hartă geografică Armageddon fără marcaje de campanie" loading="lazy">'+pins+'</div>'+
+ '<p class="arm-map-intro">Urmărește teatrele de operațiuni, locația fazei curente și controlul câștigat la încheierea fiecărei faze. Atinge o locație ca să mărești harta.</p>'+
+ '<div class="arm-map-legend"><span><i class="pin-current"></i> Locație activă</span><span><i class="pin-imperium"></i> Liberators</span><span><i class="pin-orks"></i> Oppressors</span><span><i class="pin-raiders"></i> Raiders</span><span><i class="pin-neutral"></i> Nealocat</span><span><i class="pin-route"></i> Drumul campaniei</span></div>'+
+ '<div class="arm-map-canvas" id="armMapCanvas"><div class="arm-map-world" id="armMapWorld"><img class="arm-map-art" src="images/armageddon-dominatus-map.jpg" alt="Hartă geografică Armageddon fără marcaje de campanie" loading="lazy">'+svg+auras+ping+pins+'</div>'+
+ '<div class="arm-map-sweep" aria-hidden="true"></div><div class="arm-map-grid" aria-hidden="true"></div><div class="arm-map-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
+ '<div class="arm-map-hud tl">FAZA '+dEsc(c.phase||1)+' / 3 · <b>'+dEsc(current?dnLocName(current):"Teatru necunoscut")+'</b></div>'+
+ '<div class="arm-map-hud tr">'+tallyHtml+'</div>'+
+ '<div class="arm-map-hud bl" id="armMapCoords">'+dMapCoords(selected)+'</div>'+
+ '<button type="button" class="arm-map-zoomout" id="armMapZoomOut" hidden>⤢ Toată harta</button></div>'+
  '<div class="arm-map-detail" id="armMapDetail">'+dMapLocationDetail(c,selected)+'</div>'+
  '<div class="arm-map-phase-history">'+timeline+'</div>'+
  '<p class="arm-map-footnote">Pozițiile pinurilor sunt orientative, pentru navigarea în campanie; harta este o schemă strategică originală, nu o reproducere cartografică oficială Games Workshop.</p></section>';
 }
+function dMapDist(a,b){var dx=a.x-b.x,dy=(a.y-b.y)*0.67;return dx*dx+dy*dy}
+function dMapCoords(loc){var p=loc&&DOM_ARMAGEDDON_LAYOUT[loc.id];return p?'◎ GRID '+(p.x*7.3).toFixed(1)+' · '+(p.y*4.9).toFixed(1)+' · <b>'+dEsc((p.short||loc.name).toUpperCase())+'</b>':''}
+/* harta: atingi o locație → zoom pe ea + detalii; „Toată harta” sau atingere pe fundal → înapoi */
+function dMapWire(el,c){
+ var world=el.querySelector('#armMapWorld'),canvas=el.querySelector('#armMapCanvas'),out=el.querySelector('#armMapZoomOut');if(!world||!canvas)return;
+ function unfocus(){el.querySelectorAll('.arm-map-pin.is-focus').forEach(function(x){x.classList.remove('is-focus')})}
+ function zoom(id){var p=id&&DOM_ARMAGEDDON_LAYOUT[id],k=p?(canvas.clientWidth<600?2.1:1.7):1;
+  if(!p){world.style.transform='';world.style.setProperty('--k',1);canvas.classList.remove('is-zoomed');if(out)out.hidden=true;unfocus();return}
+  var h=50/k,cx=Math.max(h,Math.min(100-h,p.x)),cy=Math.max(h,Math.min(100-h,p.y));
+  world.style.setProperty('--k',k);world.style.transform='scale('+k+') translate('+(50-cx)+'%,'+(50-cy)+'%)';canvas.classList.add('is-zoomed');if(out)out.hidden=false}
+ el.querySelectorAll('[data-arm-location]').forEach(function(pin){pin.onclick=function(e){e.stopPropagation();
+  var id=pin.getAttribute('data-arm-location'),mapLoc=dById(DOM_DATA.locations,id),panel=document.getElementById('armMapDetail'),co=document.getElementById('armMapCoords'),wasFocus=pin.classList.contains('is-focus');
+  el.querySelectorAll('[data-arm-location]').forEach(function(x){x.classList.toggle('is-selected',x===pin)});
+  pin.classList.remove('is-pulse');void pin.offsetWidth;pin.classList.add('is-pulse');
+  if(panel){panel.innerHTML=dMapLocationDetail(c,mapLoc);panel.classList.remove('is-swap');void panel.offsetWidth;panel.classList.add('is-swap')}
+  if(co)co.innerHTML=dMapCoords(mapLoc);
+  if(wasFocus){zoom(null);return}
+  zoom(id);unfocus();pin.classList.add('is-focus');
+ }});
+ if(out)out.onclick=function(e){e.stopPropagation();zoom(null)};
+ canvas.addEventListener('click',function(e){if(e.target.closest('[data-arm-location]')||e.target===out)return;zoom(null)});
+ var initialPin=c.locationId?el.querySelector('[data-arm-location="'+c.locationId+'"]'):null;if(initialPin)initialPin.classList.add('is-selected');
+}
 async function dResolvePhaseControl(c,phase){
- var snap=await App.db.collection(DOM_COLL).doc(c.id).collection("rewards").get(),allRows=snap.docs.map(function(x){return x.data()}),pending=allRows.filter(function(x){return x.category==="Battle Honour"&&Number(x.phase)===Number(phase)&&x.status==="pending"}),rows=allRows.filter(function(x){return x.category==="Battle Honour"&&x.status==="selected"});
- if(pending.length){alert("Nu poți încheia faza: există "+pending.length+" Battle Honour draw(s) care nu au fost încă selectate de jucători.");return null}
+ var snap=await App.db.collection(DOM_COLL).doc(c.id).collection("rewards").get(),allRows=snap.docs.map(function(x){return x.data()}),isHon=function(cat){return cat==="Battle Honour"||cat==="Path to Conquest"},pending=allRows.filter(function(x){return isHon(x.category)&&Number(x.phase)===Number(phase)&&x.status==="pending"}),rows=allRows.filter(function(x){return isHon(x.category)&&x.status==="selected"});
+ if(pending.length){alert("Nu poți încheia faza: "+pending.length+" tragere(i) de Battle Honour / Path to Conquest așteaptă încă alegerea jucătorilor (vezi tab-ul Recompense).");return null}
  var tally={},total={};
  (c.players||[]).forEach(function(p){tally[p.alliance]=tally[p.alliance]||0;total[p.alliance]=total[p.alliance]||0});
  var seen={};
  rows.forEach(function(r){var a=dPlayer(c,r.playerId).alliance;if(!a)return;var key=r.playerId+"|"+r.selectedCardId;if(seen[key])return;seen[key]=true;total[a]=(total[a]||0)+1;if(Number(r.phase)===Number(phase))tally[a]=(tally[a]||0)+1});
- Object.keys(c.upgrades||{}).forEach(function(pid){var a=dPlayer(c,pid).alliance;(c.upgrades[pid]||[]).filter(function(u){return u.type==="Battle Honour"}).forEach(function(u){var key=pid+"|"+u.id;if(seen[key])return;seen[key]=true;total[a]=(total[a]||0)+1;if(Number(u.phase||1)===Number(phase))tally[a]=(tally[a]||0)+1})});
+ Object.keys(c.upgrades||{}).forEach(function(pid){var a=dPlayer(c,pid).alliance;(c.upgrades[pid]||[]).filter(function(u){return u.type==="Battle Honour"||u.type==="Path to Conquest"}).forEach(function(u){var key=pid+"|"+u.id;if(seen[key])return;seen[key]=true;total[a]=(total[a]||0)+1;if(Number(u.phase||1)===Number(phase))tally[a]=(tally[a]||0)+1})});
  var max=Math.max.apply(null,Object.keys(tally).map(function(a){return tally[a]}).concat([0])),leaders=Object.keys(tally).filter(function(a){return tally[a]===max});
- var method="Cele mai multe Battle Honours în Phase "+phase;
+ var method=(Number(phase)===3?"Cele mai multe Path to Conquest în Misiunea finală":"Cele mai multe Battle Honours în faza "+phase);
  if(leaders.length>1){
   var maxTotal=Math.max.apply(null,leaders.map(function(a){return total[a]||0}));leaders=leaders.filter(function(a){return (total[a]||0)===maxTotal});
-  if(leaders.length===1)method+=" · departajare după totalul campaniei";
+  if(leaders.length===1)method+=", departajare după totalul campaniei";
   else{
-   var choice=prompt("Egalitate și după totalul Battle Honours. Warmaster, alege alianța care controlează locația:\\n"+leaders.join(", "));
+   var choice=prompt("Egalitate și după totalul Battle Honours. Warmaster, scrie alianța care controlează locația:\n"+leaders.join(", "));
    if(!choice||leaders.indexOf(choice.trim().toLowerCase())<0){alert("Nu ai selectat o alianță validă. Faza nu poate fi închisă.");return null}
-   leaders=[choice.trim().toLowerCase()];method+=" · decizie Warmaster";
+   leaders=[choice.trim().toLowerCase()];method+=", decizie Warmaster";
   }
  }
  return {controlAlliance:leaders[0]||"",controlMethod:method,controlBattleHonours:tally,totalBattleHonours:total};
@@ -429,7 +491,7 @@ async function dLoadPlayerWorkflowStatus(c){
   var reports=reportSnap.docs.map(function(d){return Object.assign({id:d.id},d.data())}),rewards=rewardSnap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
   var battles=(c.battles||[]),matchData={};
   await Promise.all(Array.from(targets).map(async function(el){
-   var id=el.getAttribute("data-dom-workflow-battle"),battle=battles.filter(function(x){return x.id===id})[0],matchId=battle&&battle.matchId;
+   var id=el.getAttribute("data-dom-workflow-battle"),battle=battles.filter(function(x){return x.id===id})[0],matchId=battle&&dBattleMatchId(c,battle);
    if(matchId&&!matchData[matchId]){
     try{var snap=await App.db.collection("matches").doc(matchId).get();matchData[matchId]=snap.exists?(snap.data()||{}):null;}
     catch(e){matchData[matchId]={_readError:true};}
@@ -447,20 +509,22 @@ async function dLoadPlayerWorkflowStatus(c){
  }catch(e){targets.forEach(function(el){el.innerHTML='<p class="dom-muted">Status workflow indisponibil momentan.</p>'});console.warn("Campaign workflow status:",e)}
 }
 function dRenderDetail(c){
+ var main=document.querySelector(".dominatus-main");if(main)main.classList.add("dn-in-campaign");
  var el=document.getElementById("domApp"),isAdmin=App.isAdmin,mine=(c.players||[]).filter(function(p){return p.id===App.me})[0],loc=dLocation(c);
  if(!isAdmin&&!mine){el.innerHTML='<p class="err">Nu faci parte din această campanie.</p>';return}
  if(isAdmin)dCleanupOrphanCampaignMatches(c).catch(function(e){console.warn('Orphan campaign match cleanup:',e)});
- var h='<a class="dom-back" href="dominatus.html">← Campaign Archive</a><section class="dom-hero"><div class="dom-hero-top"><span class="dom-kicker">WAR FOR THE IMPERIUM · DOMINATUS</span><span class="dom-status '+(c.status==="active"?"is-active":"")+'">'+dStatus(c.status)+'</span></div><h2>'+dEsc(c.name)+'</h2><div class="dom-hero-stats"><div><small>CAMPAIGN PHASE</small><b>'+dEsc(c.phase||1)+' / 3</b><span>'+dEsc(dPhaseName(c.phase||1))+'</span></div><div><small>THEATRE OF WAR</small><b>'+(loc?dEsc(loc.name):"Not selected")+'</b><span>'+(c.locationRoll?"D6 roll: "+dEsc(c.locationRoll):"Awaiting location")+'</span></div><div><small>FORCES</small><b>'+dEsc((c.players||[]).length)+' players</b><span>'+dEsc(Object.keys(c.agendaAchieved||{}).reduce(function(a,k){return a+(c.agendaAchieved[k]||0)},0))+' Agenda Achieved</span></div></div></section>';
+ var h='<a class="dom-back" href="dominatus.html">← Toate campaniile</a><section class="dom-hero"><div class="dom-hero-top"><span class="dom-kicker">WAR FOR THE IMPERIUM · DOMINATUS</span><span class="dom-status '+(c.status==="active"?"is-active":"")+'">'+dStatus(c.status)+'</span></div><h2>'+dEsc(c.name)+'</h2><div class="dom-hero-stats"><div><small>FAZA CAMPANIEI</small><b>'+dEsc(c.phase||1)+' / 3</b><span>'+dEsc(dnPhaseName(c.phase||1))+'</span></div><div><small>TEATRUL DE RĂZBOI</small><b>'+(loc?dEsc(loc.name):"Neales")+'</b><span>'+(c.locationRoll?"Zar D6: "+dEsc(c.locationRoll):"Locație în așteptare")+'</span></div><div><small>FORȚE</small><b>'+dEsc((c.players||[]).length)+' jucători</b><span>'+dEsc(Object.keys(c.agendaAchieved||{}).reduce(function(a,k){return a+(c.agendaAchieved[k]||0)},0))+' Agenda Achieved</span></div></div></section>';
+ h+=dnOrdersHtml(c)+dnLatestHtml(c);
  h+=dRenderArmageddonMap(c);
  h+=dRenderRandomApproval(c);
- if(!isAdmin&&c.phaseStatus==="setup")h+='<section class="dom-panel"><b>Phase în curs de configurare</b><p>Warmaster verifică selecțiile aleatorii înainte de activarea fazei.</p></section>';
- if(isAdmin)h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">WARMASTER CONTROL</span><h3>Campaign Administration</h3></div><span class="dom-admin-mark">ADMIN</span></div><div class="dom-admin-actions"><button id="domRollLocation" class="ghost">Roll / reroll location</button><button id="domNextPhase" class="ghost">Advance phase</button><button id="domToggleStatus" class="ghost" '+(c.phaseStatus==="setup"?"disabled":"")+'>'+(c.status==="active"?"Închide campania":"Reactivează campania")+'</button><button id="domDeleteCampaignDetail" class="ghost">Șterge campania</button></div><p class="dom-muted">Warmaster este contul Admin existent al JoiHammer. Administrarea Dominatus nu creează un rol global nou.</p></section>';
+ if(!isAdmin&&c.phaseStatus==="setup")h+='<section class="dom-panel"><b>Faza '+dEsc(c.phase||1)+' („'+dEsc(dnPhaseName(c.phase||1))+'”) se pregătește</b><p>Warmaster-ul stabilește teatrul de război și Agendele înainte de activarea fazei.</p>'+dnPrevControlHtml(c)+'</section>';
+ if(isAdmin)h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">WARMASTER CONTROL</span><h3>Administrarea campaniei</h3></div><span class="dom-admin-mark">ADMIN</span></div><div class="dom-admin-actions"><button id="domRollLocation" class="ghost">🎲 Aruncă din nou pentru locație</button><button id="domNextPhase" class="ghost">⚑ Încheie faza</button><button id="domToggleStatus" class="ghost" '+(c.phaseStatus==="setup"?"disabled":"")+'>'+(c.status==="active"?"Închide campania":"Reactivează campania")+'</button><button id="domDeleteCampaignDetail" class="ghost">Șterge campania</button></div><p class="dom-muted">Warmaster este contul Admin existent al JoiHammer. Administrarea Dominatus nu creează un rol global nou.</p></section>';
  if(loc)h+='<section class="dom-location"><div class="dom-section-head"><div><span class="dom-kicker">CURRENT WAR ZONE</span><h3>'+dEsc(loc.name)+'</h3></div><span class="dom-dice">D6 · '+dEsc(c.locationRoll||"—")+'</span></div><p>'+dEsc(loc.loreTextRo||"")+'</p><div class="dom-bonus"><b>'+dEsc(loc.bonus&&loc.bonus.name||"Location bonus")+'</b><span>'+dEsc(loc.bonus&&loc.bonus.summary||"")+'</span></div><h4>War Zone Rules</h4><div class="dom-rule-grid">'+(loc.warZoneRules||[]).map(function(r){return '<article><b>'+dEsc(r.name)+'</b><p>'+dEsc(r.summary)+'</p></article>'}).join("")+'</div></section>';
  h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">ALLIANCE INTELLIGENCE</span><h3>Briefings & Agendas</h3></div></div>';
  var alliances=[]; (c.players||[]).forEach(function(p){if(alliances.indexOf(p.alliance)<0)alliances.push(p.alliance)});
- alliances.forEach(function(a){var b=dBriefing(a,c.phase||1),ag=dAgendaOptions(a,c.phase||1);if(!b)return;h+='<details class="dom-briefing" '+(mine&&mine.alliance===a?'open':'')+'><summary><b>'+dEsc(dAllianceName(a))+'</b><span>'+ag.length+' Agendas · Phase '+dEsc(c.phase||1)+'</span></summary><p class="dom-lore">'+dEsc(b.loreTextRo||b.narrativeSummary||"")+'</p><p class="dom-muted">'+dEsc(b.strategicObjective||"")+'</p><div class="dom-agenda-grid">'+ag.map(function(x){return '<article><span class="dom-kicker">AGENDA</span><h4>'+dEsc(x.name)+'</h4><p>'+dEsc(x.loreTextRo||"")+'</p><b>Agenda Achieved</b><ul>'+((x.agendaAchieved||[]).map(function(q){return '<li>'+dEsc((q.any||[]).join(" OR "))+'</li>'}).join(""))+'</ul><details><summary>Primary Mission scoring</summary><ul>'+((x.primaryMission&&x.primaryMission.scoring)||[]).map(function(q){return '<li><b>'+dEsc(q.vp)+' VP</b> · '+dEsc(q.when)+' — '+dEsc(q.condition)+'</li>'}).join("")+'</ul></details></article>'}).join("")+'</div><p class="dom-matrix-note">Selecția automată după Force Disposition este dezactivată până la verificarea exactă a celulelor matricei. Warmaster-ul confirmă Agenda manual folosind Briefing-ul oficial.</p></details>'});
+ alliances.forEach(function(a){var b=dBriefing(a,c.phase||1),ag=dAgendaOptions(a,c.phase||1);if(!b)return;h+='<details class="dom-briefing" '+(mine&&mine.alliance===a?'open':'')+'><summary><b>'+dEsc(dAllianceName(a))+'</b><span>'+ag.length+' Agende · Faza '+dEsc(c.phase||1)+'</span></summary><p class="dom-lore">'+dEsc(dnBrief(a,c.phase||1).summary)+'</p><p class="dom-muted"><b>Obiectiv:</b> '+dEsc(dnBrief(a,c.phase||1).objective)+'</p><div class="dom-agenda-grid">'+ag.map(function(x){return '<article><span class="dom-kicker">AGENDA</span><h4>'+dEsc(x.name)+'</h4><p>'+dEsc(x.loreTextRo||"")+'</p><b>Agenda Achieved</b><ul>'+AG_ACH_HTML(x.agendaAchieved,dEsc)+'</ul><details><summary>Punctaj Primary Mission</summary><ul>'+((x.primaryMission&&x.primaryMission.scoring)||[]).map(function(q){return '<li><b>'+dEsc(q.vp)+' VP'+dEsc(AG_VP_TAG(q))+'</b> · '+dEsc(q.when)+' — '+dEsc(q.condition)+'</li>'}).join("")+'</ul></details>'+AG_HOW_HTML(x.primaryMission,dEsc)+'</article>'}).join("")+'</div><p class="dom-matrix-note">Agenda fiecărui jucător e trasă la întâmplare din Briefing-ul alianței la începutul fazei; Warmaster-ul o poate schimba înainte de aprobare.</p></details>'});
  h+='</section>';
- h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">BATTLE OPERATIONS</span><h3>Battles</h3></div>'+(isAdmin&&c.phaseStatus==="active"?'<div class="dom-actions"><button id="domGeneratePhaseMatches" class="ghost">🎲 Generează meciurile fazei</button><button id="domAddBattle" class="primary">＋ Programează meci</button></div>':'')+'</div>';
+ h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">BATTLE OPERATIONS</span><h3>Bătălii</h3></div>'+(isAdmin&&c.phaseStatus==="active"?'<div class="dom-actions"><button id="domGeneratePhaseMatches" class="ghost">🎲 Generează meciurile fazei</button><button id="domAddBattle" class="primary">＋ Programează meci</button></div>':'')+'</div>';
  if(isAdmin)h+='<div id="domBattleForm" class="dom-battle-form" hidden><div class="dom-form-grid"><label class="opt">Player A<select id="domBattleA">'+(c.players||[]).map(function(p){return '<option value="'+dEsc(p.id)+'">'+dEsc(p.id)+' · '+dEsc(dAllianceName(p.alliance))+'</option>'}).join("")+'</select></label><label class="opt">Player B<select id="domBattleB">'+(c.players||[]).map(function(p){return '<option value="'+dEsc(p.id)+'">'+dEsc(p.id)+' · '+dEsc(dAllianceName(p.alliance))+'</option>'}).join("")+'</select></label><label class="opt">Agenda A<select id="domAgendaA"></select></label><label class="opt">Agenda B<select id="domAgendaB"></select></label><label class="opt">Battle Size<select id="domBattleSize"><option>Strike Force</option><option>Incursion</option><option>Onslaught</option></select></label></div><div class="dom-order-form"><h4>WARMMASTER&#39;S ORDERS</h4><p class="dom-muted">Alege independent un Order pentru fiecare jucător. Poți lăsa unul sau ambii fără Order.</p><div class="dom-form-grid">'+dOrderSetupHtml('A')+dOrderSetupHtml('B')+'</div></div><p class="dom-muted">Program implicit: 2 battles/player în Phase 1, 2 în Phase 2 și o bătălie finală în Phase 3. Warmaster poate ajusta numărul și dimensiunea în limitele regulilor. Agendele sunt selectate manual pe baza Briefing-ului și a Force Dispositions. Dacă un jucător refuză Agenda, alege „Chapter Approved / no Agenda”.</p><div class="dom-actions"><button id="domSaveBattle" class="primary">Salvează meciul</button><button id="domCancelBattle" class="ghost">Anulează</button></div></div>';
  var battles=c.battles||[];
  function dRoundUnlockedForPlayer(b){
@@ -470,29 +534,31 @@ function dRenderDetail(c){
    var previous=battles.filter(function(x){
     return Number(x.phase||c.phase||1)===phase&&Number(x.round||1)===round-1&&(x.a===player||x.b===player);
    });
-   return previous.length>0&&previous.every(function(x){return x.status==="completed"||x.status==="done"});
+   // cine a stat („liber”) în runda anterioară nu are bătălii acolo, deci nu îl blochează nimic
+   return previous.every(function(x){return x.status==="completed"||x.status==="done"});
   });
  }
- h+='<div class="dom-battle-filters" style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0"><label class="opt">Phase<select id="domBattlePhaseFilter" required><option value="1" selected>Phase 1</option><option value="2">Phase 2</option><option value="3">Phase 3</option></select></label><label class="opt">Round<select id="domBattleRoundFilter"><option value="all" selected>All rounds</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'">Round '+n+'</option>'}).join("")+'</select></label></div><div class="dom-battle-list">'+(battles.map(function(b){
+ h+='<div class="dom-battle-filters" style="display:flex;gap:12px;flex-wrap:wrap;margin:16px 0"><label class="opt">Faza<select id="domBattlePhaseFilter" required>'+[1,2,3].map(function(n){return '<option value="'+n+'"'+(n===Number(c.phase||1)?' selected':'')+'>Faza '+n+' · '+dnPhaseName(n)+'</option>'}).join("")+'</select></label><label class="opt">Runda<select id="domBattleRoundFilter"><option value="all" selected>Toate rundele</option>'+[1,2,3,4,5].map(function(n){return '<option value="'+n+'">Runda '+n+'</option>'}).join("")+'</select></label></div>'+dByeNotes(c)+'<div class="dom-battle-list">'+(battles.map(function(b){
  var pa=dPlayer(c,b.a),pb=dPlayer(c,b.b),aa=dAgenda(b.agendaA),ab=dAgenda(b.agendaB),unlocked=dRoundUnlockedForPlayer(b),locked=!isAdmin&&!unlocked;
- return '<article data-dom-battle-phase="'+Number(b.phase||c.phase||1)+'" data-dom-battle-round="'+Number(b.round||1)+'" class="dom-battle-card '+(locked?'is-round-locked':'')+'"><div class="dom-battle-top"><span class="dom-kicker">PHASE '+dEsc(b.phase)+(b.round?' · ROUND '+dEsc(b.round):'')+' · '+dEsc(b.battleSize||"Strike Force")+(b.generated?' · AUTO':'')+'</span><span class="dom-status '+(b.status==="completed"?"is-active":"")+'">'+(b.status==="completed"?"Completed":locked?"Locked":"Scheduled")+'</span></div><div class="dom-versus"><b>'+dEsc(b.a)+'</b><span>VS</span><b>'+dEsc(b.b)+'</b></div><div class="dom-battle-agendas"><span>'+dEsc(aa?aa.name:"Chapter Approved / no Agenda")+'</span><span>'+dEsc(ab?ab.name:"Chapter Approved / no Agenda")+'</span></div>'+(locked?'<p class="dom-round-lock-note">Disponibil după finalizarea tuturor meciurilor participanților din runda '+(Number(b.round||1)-1)+'.</p>':b.matchId?(isAdmin?'<button class="primary sm" data-dom-start-match="'+dEsc(b.id)+'">Sincronizează datele campaniei și deschide</button>':'<a class="dom-open-match" href="match.html?id='+encodeURIComponent(b.matchId)+'">Deschide meciul ↗</a>'):isAdmin?'<span class="dom-muted">Meci disponibil pentru inițializare.</span>':'<span class="dom-muted">Așteaptă inițializarea de către Warmaster.</span>')+(b.status==="completed"?'<p class="dom-muted">Winner: '+dEsc(b.winner==="draw"?"Draw":b.winner)+' · '+dEsc(b.scoreA||0)+' – '+dEsc(b.scoreB||0)+'</p>':'')+(b.status==="completed"&&!isAdmin&&mine&&(mine.id===b.a||mine.id===b.b)?'<div class="dom-workflow-status" data-dom-workflow-battle="'+dEsc(b.id)+'"><p class="dom-muted">Se verifică statusul raportului și recompenselor…</p></div>':'')+((!locked&&!b.matchId&&isAdmin&&b.status!=="completed")?'<button class="primary sm" data-dom-start-match="'+dEsc(b.id)+'">Creează și deschide meciul</button>':'')+((!locked&&!b.matchId&&!isAdmin&&mine&&(mine.id===b.a||mine.id===b.b)&&b.status!=="completed")?'<p class="dom-muted">Meciul va fi deschis de Warmaster.</p>':'')+((!locked&&!b.matchId&&!isAdmin&&mine&&(mine.id===b.a||mine.id===b.b)&&b.status!=="completed")?'<button class="ghost sm" data-dom-report="'+dEsc(b.id)+'">Raportează rezultatul</button>':'')+(isAdmin&&b.status!=="completed"?'<button class="ghost sm" data-dom-delete-battle="'+dEsc(b.id)+'">Șterge meciul</button>':'')+'</article>'
+ return '<article data-dom-battle-phase="'+Number(b.phase||c.phase||1)+'" data-dom-battle-round="'+Number(b.round||1)+'" class="dom-battle-card '+(locked?'is-round-locked':'')+'"><div class="dom-battle-top"><span class="dom-kicker">FAZA '+dEsc(b.phase)+(b.round?' · RUNDA '+dEsc(b.round):'')+' · '+dEsc(b.battleSize||"Strike Force")+(b.generated?' · AUTO':'')+'</span><span class="dom-status '+(b.status==="completed"?"is-active":"")+'">'+(b.status==="completed"?"Încheiată":locked?"Blocată":b.matchId?"În desfășurare":"Programată")+'</span></div><p class="dn-battle-intro">'+dEsc(dnBattleIntro(c,b))+'</p><div class="dom-versus"><b>'+dEsc(b.a)+'</b><span>VS</span><b>'+dEsc(b.b)+'</b></div><div class="dom-battle-agendas"><span>'+dEsc(aa?aa.name:"Chapter Approved / no Agenda")+'</span><span>'+dEsc(ab?ab.name:"Chapter Approved / no Agenda")+'</span></div>'+(locked?'<p class="dom-round-lock-note">Disponibil după finalizarea tuturor meciurilor participanților din runda '+(Number(b.round||1)-1)+'.</p>':b.matchId?(isAdmin?'<button class="primary sm" data-dom-start-match="'+dEsc(b.id)+'">Sincronizează datele campaniei și deschide</button>':'<button class="primary sm" data-dom-start-match="'+dEsc(b.id)+'">Deschide meciul ↗</button>'):b.status==="completed"?'':isAdmin?'<span class="dom-muted">Meci disponibil pentru inițializare (îl pot porni și jucătorii).</span>':'')+(b.status==="completed"?'<p class="dn-battle-story">'+dnBattleStory(c,b)+'</p>':'')+(b.status==="completed"&&!isAdmin&&mine&&(mine.id===b.a||mine.id===b.b)?'<div class="dom-workflow-status" data-dom-workflow-battle="'+dEsc(b.id)+'"><p class="dom-muted">Se verifică statusul raportului și recompenselor…</p></div>':'')+((!locked&&!b.matchId&&isAdmin&&b.status!=="completed")?'<button class="primary sm" data-dom-start-match="'+dEsc(b.id)+'">Creează și deschide meciul</button>':'')+((!locked&&!b.matchId&&!isAdmin&&mine&&(mine.id===b.a||mine.id===b.b)&&b.status!=="completed")?'<button class="primary sm" data-dom-start-match="'+dEsc(b.id)+'">⚔ Pornește / deschide meciul</button><p class="dom-muted">Oricare dintre voi doi îl poate porni; celălalt intră în același meci.</p>':'')+((!locked&&!b.matchId&&!isAdmin&&mine&&(mine.id===b.a||mine.id===b.b)&&b.status!=="completed")?'<button class="ghost sm" data-dom-report="'+dEsc(b.id)+'">Raportează rezultatul</button>':'')+(isAdmin&&b.status!=="completed"?'<button class="ghost sm" data-dom-delete-battle="'+dEsc(b.id)+'">Șterge meciul</button>':'')+'</article>'
  }).join("")||'<p class="empty">Nu au fost programate meciuri.</p>')+'</div><div id="domReportForm"></div></section>';
- h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">ORDER OF BATTLE</span><h3>Players & Alliances</h3></div></div><div class="dom-roster">'+(c.players||[]).map(function(p){var achieved=(c.agendaAchieved||{})[p.id]||0,ups=(c.upgrades||{})[p.id]||[],earned=DOM_REWARDS.filter(function(r){return r.playerId===p.id&&r.status==='selected'});return '<article><div><b>'+dEsc(p.id)+'</b><small>'+dEsc(p.army||"Army not configured")+' · '+dEsc((c.forceDispositions||{})[p.id]||p.fd||"Force Disposition not set")+'</small></div><span class="dom-alliance '+dEsc(p.alliance)+'">'+dEsc(dAllianceName(p.alliance))+'</span><span class="dom-count">'+achieved+'/3 Agenda Achieved</span><small>'+(ups.length+earned.length)+' upgrades</small></article>'}).join("")+'</div></section>';
- h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">STRATEGIC OVERVIEW</span><h3>Alliance Standings</h3></div></div><div class="dom-standings">'+alliances.map(function(a){var members=(c.players||[]).filter(function(p){return p.alliance===a}),ach=members.reduce(function(n,p){return n+((c.agendaAchieved||{})[p.id]||0)},0),honours=members.reduce(function(n,p){return n+(((c.upgrades||{})[p.id]||[]).filter(function(u){return u.type==="Battle Honour"&&Number(u.phase||c.phase)===Number(c.phase)}).length)+DOM_REWARDS.filter(function(r){return r.playerId===p.id&&r.category==="Battle Honour"&&r.status==="selected"&&Number(r.phase)===Number(c.phase)}).length},0);return '<article><b>'+dEsc(dAllianceName(a))+'</b><span>'+ach+' Agenda Achieved</span><span>'+honours+' Battle Honours this phase</span></article>'}).join("")+'</div><p class="dom-muted">Ascendancy: alianța cu cele mai multe Agenda Achieved în faza curentă. Controlul locației: alianța cu cele mai multe Battle Honours câștigate în fază; egalitățile se rezolvă după totalul campaniei, apoi de Warmaster.</p></section>';
+ h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">ORDER OF BATTLE</span><h3>Players & Alliances</h3></div></div><div class="dom-roster">'+(c.players||[]).map(function(p){var achieved=(c.agendaAchieved||{})[p.id]||0,ups=(c.upgrades||{})[p.id]||[],earned=DOM_REWARDS.filter(function(r){return r.playerId===p.id&&r.status==='selected'});return '<article><div><b>'+dEsc(p.id)+'</b><small>'+dEsc(p.army||"Armată neconfigurată")+' · '+dEsc((c.forceDispositions||{})[p.id]||p.fd||"Force Disposition nesetat")+'</small></div><span class="dom-alliance '+dEsc(p.alliance)+'">'+dEsc(dAllianceName(p.alliance))+'</span><span class="dom-count">'+achieved+'/3 Agenda Achieved</span><small>'+(ups.length+earned.length)+' upgrade-uri</small></article>'}).join("")+'</div></section>';
+ h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">STRATEGIC OVERVIEW</span><h3>Alliance Standings</h3></div></div><div class="dom-standings">'+alliances.map(function(a){var members=(c.players||[]).filter(function(p){return p.alliance===a}),ach=members.reduce(function(n,p){return n+((c.agendaAchieved||{})[p.id]||0)},0),honours=members.reduce(function(n,p){return n+(((c.upgrades||{})[p.id]||[]).filter(function(u){return u.type==="Battle Honour"&&Number(u.phase||c.phase)===Number(c.phase)}).length)+DOM_REWARDS.filter(function(r){return r.playerId===p.id&&r.category==="Battle Honour"&&r.status==="selected"&&Number(r.phase)===Number(c.phase)}).length},0);return '<article><b>'+dEsc(dAllianceName(a))+'</b><span>'+ach+' Agenda Achieved</span><span>'+honours+' Battle Honours în faza aceasta</span></article>'}).join("")+'</div><p class="dom-muted">Ascendancy: alianța cu cele mai multe Agenda Achieved în faza curentă. Controlul locației: alianța cu cele mai multe Battle Honours câștigate în fază; egalitățile se rezolvă după totalul campaniei, apoi de Warmaster.</p></section>';
  h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">CAMPAIGN PROGRESSION</span><h3>Campaign Deck & Rewards</h3></div></div><div id="domRewardDecks"><p class="empty">Se încarcă pachetele de cărți…</p></div>'; 
- (c.players||[]).forEach(function(p){var ups=(c.upgrades||{})[p.id]||[],visibleRewards=DOM_REWARDS.filter(function(r){return r.playerId===p.id&&r.status==='selected'}),earned=(isAdmin||p.id===App.me?visibleRewards:[]).map(function(r){return {name:r.selectedCardName||r.selectedCardId,type:r.category,unit:r.assignedUnit}}),all=ups.concat(earned),hiddenRewards=!isAdmin&&p.id!==App.me;h+='<div class="dom-upgrade-player"><b>'+dEsc(p.id)+'</b><div>'+(all.map(function(u){return '<span class="dom-upgrade-chip">'+dEsc(u.name)+' <small>· '+dEsc(u.type)+(u.unit?' · '+dEsc(u.unit):'')+'</small></span>'}).join("")||(hiddenRewards?'<span class="dom-muted">Recompensele păstrate de acest jucător nu sunt afișate în profilul tău.</span>':'<span class="dom-muted">No upgrades recorded yet.</span>'))+'</div></div>'});
+ (c.players||[]).forEach(function(p){var ups=(c.upgrades||{})[p.id]||[],visibleRewards=DOM_REWARDS.filter(function(r){return r.playerId===p.id&&r.status==='selected'}),earned=(isAdmin||p.id===App.me?visibleRewards:[]).map(function(r){return {name:r.selectedCardName||r.selectedCardId,type:r.category,unit:r.assignedUnit}}),all=ups.concat(earned),hiddenRewards=!isAdmin&&p.id!==App.me;h+='<div class="dom-upgrade-player"><b>'+dEsc(p.id)+'</b><div>'+(all.map(function(u){return '<span class="dom-upgrade-chip">'+dEsc(u.name)+' <small>· '+dEsc(u.type)+(u.unit?' · '+dEsc(u.unit):'')+'</small></span>'}).join("")||(hiddenRewards?'<span class="dom-muted">Recompensele păstrate de acest jucător nu sunt afișate în profilul tău.</span>':'<span class="dom-muted">Încă nu are upgrade-uri.</span>'))+'</div></div>'});
  if(isAdmin)h+='<div class="dom-admin-actions"><button id="domGrantUpgrade" class="ghost">Admin override · acordă manual</button></div><div id="domUpgradeForm" hidden class="dom-battle-form"><div class="dom-form-grid"><label class="opt">Jucător<select id="domUpgradePlayer">'+(c.players||[]).map(function(p){return '<option value="'+dEsc(p.id)+'">'+dEsc(p.id)+'</option>'}).join("")+'</select></label><label class="opt">Categorie<select id="domUpgradeType"><option value="Battle Honour">Battle Honour</option><option value="Battle Skill">Battle Skill</option><option value="Relic">Relic</option><option value="Path to Conquest">Path to Conquest</option></select></label><label class="opt">Carte<select id="domUpgradeCard"></select></label></div><div id="domUpgradeConditions" class="dom-card-condition"><b>Condiții de eligibilitate</b><p>Selectează o carte.</p></div><label class="opt">Unitate / model (opțional)<input id="domUpgradeUnit" maxlength="100" placeholder="Unitatea care primește upgrade-ul"></label><button id="domSaveUpgrade" class="primary">Acordă upgrade</button></div>';
  h+='</section>';
  if(isAdmin)h+='<section class="dom-panel"><div class="dom-section-head"><div><span class="dom-kicker">SUBMITTED BATTLE REPORTS</span><h3>Reports awaiting validation</h3></div></div><div id="domReports"><p class="empty">Se verifică rapoartele…</p></div></section>';
+ h+=dnChronicleHtml(c);
  el.innerHTML=h;
  var phaseFilter=document.getElementById("domBattlePhaseFilter"),roundFilter=document.getElementById("domBattleRoundFilter");
  function applyBattleFilters(){var phase=phaseFilter?phaseFilter.value:"1",round=roundFilter?roundFilter.value:"all";document.querySelectorAll("[data-dom-battle-phase]").forEach(function(card){var show=card.getAttribute("data-dom-battle-phase")===phase&&(round==="all"||card.getAttribute("data-dom-battle-round")===round);card.hidden=!show;});}
  if(phaseFilter&&roundFilter){phaseFilter.onchange=function(){roundFilter.value="all";applyBattleFilters();};roundFilter.onchange=applyBattleFilters;applyBattleFilters();}
- el.querySelectorAll('[data-arm-location]').forEach(function(pin){pin.onclick=function(){var id=pin.getAttribute('data-arm-location'),mapLoc=dById(DOM_DATA.locations,id),panel=document.getElementById('armMapDetail');el.querySelectorAll('[data-arm-location]').forEach(function(x){x.classList.toggle('is-selected',x===pin)});if(panel)panel.innerHTML=dMapLocationDetail(c,mapLoc)}});
- var initialPin=c.locationId?el.querySelector('[data-arm-location="'+c.locationId+'"]'):null;if(initialPin)initialPin.classList.add('is-selected');
+ dMapWire(el,c);
  /* Compact top navigation; existing campaign sections and controls remain intact. */
  var campaignSections=Array.prototype.slice.call(el.querySelectorAll(':scope > section'));
  campaignSections.forEach(function(sec){
+  if(sec.getAttribute('data-dom-tab-panel'))return;
   var t=(sec.innerText||'').toLowerCase(),tab='overview';
   if(sec.classList.contains('arm-map-section'))tab='map';
   else if(sec.id==='domRewardsSection'||t.indexOf('campaign deck')>=0||t.indexOf('campaign progression')>=0)tab='rewards';
@@ -504,7 +570,7 @@ function dRenderDetail(c){
  var pendingAdmin=DOM_REPORTS.filter(function(r){return r.status==='pending'||r.status==='submitted'}).length;
  var setupAction=App.isAdmin&&c.phaseStatus==='setup'?1:0;
  var nav=document.createElement('nav');nav.className='dom-top-tabs';nav.setAttribute('aria-label','Campaign sections');
- var tabs=[['overview','Overview',setupAction],['battles','Battles',pendingAdmin],['rewards','Rewards',pendingMine],['map','Strategic Map',0],['briefings','Briefings',0]];
+ var tabs=[['overview','Comandament',setupAction],['chronicle','Cronica',0],['battles','Bătălii',pendingAdmin],['rewards','Recompense',pendingMine],['map','Harta',0],['briefings','Briefing',0]];
  nav.innerHTML=tabs.map(function(x){return '<button type="button" class="dom-top-tab" data-dom-tab="'+x[0]+'">'+x[1]+(x[2]?'<span class="dom-tab-count">'+x[2]+'</span>':'')+'</button>'}).join('');
  var hero=el.querySelector('.dom-hero');if(hero)hero.insertAdjacentElement('afterend',nav);else el.insertBefore(nav,el.firstChild);
  function activateCampaignTab(name){
@@ -512,10 +578,17 @@ function dRenderDetail(c){
   nav.querySelectorAll('[data-dom-tab]').forEach(function(b){var active=b.getAttribute('data-dom-tab')===name;b.classList.toggle('is-active',active);b.setAttribute('aria-current',active?'page':'false')});
  }
  nav.querySelectorAll('[data-dom-tab]').forEach(function(b){b.onclick=function(){var name=b.getAttribute('data-dom-tab');activateCampaignTab(name);if(history.replaceState)history.replaceState(null,'','#'+name)}});
- var requested=(location.hash||'').replace('#','');activateCampaignTab(['overview','battles','rewards','map','briefings'].indexOf(requested)>=0?requested:'overview');
+ var requested=(location.hash||'').replace('#','');activateCampaignTab(['overview','chronicle','battles','rewards','map','briefings'].indexOf(requested)>=0?requested:'overview');
+ el.querySelectorAll('[data-dn-tab]').forEach(function(b){b.onclick=function(){var name=b.getAttribute('data-dn-tab');activateCampaignTab(name);if(history.replaceState)history.replaceState(null,'','#'+name);nav.scrollIntoView({behavior:'smooth',block:'start'})}});
  dLoadRewards(c);
  if(isAdmin){var approve=document.getElementById("domApproveSetup");if(approve)approve.onclick=function(){dApproveRandomSetup(c)};var reroll=document.getElementById("domRerollSetup");if(reroll)reroll.onclick=function(){dRerollRandomSetup(c)};document.getElementById("domRollLocation").onclick=function(){dRollLocation(c)};document.getElementById("domNextPhase").onclick=function(){dAdvancePhase(c)};document.getElementById("domToggleStatus").onclick=function(){dUpdateCampaign(c,{status:c.status==="active"?"completed":"active"})};var delCampaign=document.getElementById("domDeleteCampaignDetail");if(delCampaign)delCampaign.onclick=function(){dDeleteCampaign(c.id)};var addBattle=document.getElementById("domAddBattle");if(addBattle)addBattle.onclick=function(){var f=document.getElementById("domBattleForm");f.hidden=!f.hidden;dRefreshAgendaSelects(c)};var genMatches=document.getElementById("domGeneratePhaseMatches");if(genMatches)genMatches.onclick=function(){dGeneratePhaseMatches(c,false)};document.querySelectorAll("[data-dom-delete-battle]").forEach(function(b){b.onclick=function(){dDeleteScheduledBattle(c,b.getAttribute("data-dom-delete-battle"))}});document.querySelectorAll("[data-dom-start-match]").forEach(function(b){b.onclick=function(){dStartCampaignMatch(c,b.getAttribute("data-dom-start-match"))}});document.getElementById("domCancelBattle").onclick=function(){document.getElementById("domBattleForm").hidden=true};document.getElementById("domBattleA").onchange=function(){dRefreshAgendaSelects(c)};document.getElementById("domBattleB").onchange=function(){dRefreshAgendaSelects(c)};["A","B"].forEach(function(side){document.getElementById("domOrderType"+side).onchange=function(){var sel=document.getElementById("domOrderId"+side);sel.innerHTML=dOrderOptionsHtml(this.value,"")}});document.getElementById("domSaveBattle").onclick=function(){dSaveBattle(c).catch(function(e){alert(e.message||e)})};document.getElementById("domGrantUpgrade").onclick=function(){var f=document.getElementById("domUpgradeForm");f.hidden=!f.hidden;dRefreshUpgradeCards(c)};document.getElementById("domUpgradeType").onchange=function(){dRefreshUpgradeCards(c)};document.getElementById("domUpgradeCard").onchange=function(){dRenderUpgradeConditions(c)};document.getElementById("domSaveUpgrade").onclick=function(){dSaveUpgrade(c)};dLoadReports(c)}
- else {document.querySelectorAll("[data-dom-report]").forEach(function(b){b.onclick=function(){dShowReportForm(c,b.getAttribute("data-dom-report"))}});dLoadPlayerWorkflowStatus(c)}
+ else {document.querySelectorAll("[data-dom-report]").forEach(function(b){b.onclick=function(){dShowReportForm(c,b.getAttribute("data-dom-report"))}});dMarkMyReports(c);document.querySelectorAll("[data-dom-start-match]").forEach(function(b){b.onclick=function(){dStartCampaignMatch(c,b.getAttribute("data-dom-start-match"))}});dLoadPlayerWorkflowStatus(c)}
+}
+function dByeNotes(c){
+ if(c.phaseStatus!=="active")return "";
+ var ph=Number(c.phase||1),bs=(c.battles||[]).filter(function(b){return Number(b.phase)===ph}),rounds=[];
+ bs.forEach(function(b){var r=Number(b.round||1);if(rounds.indexOf(r)<0)rounds.push(r)});
+ return rounds.sort().map(function(r){var inR=bs.filter(function(b){return Number(b.round||1)===r}),sit=(c.players||[]).filter(function(p){return !inR.some(function(b){return b.a===p.id||b.b===p.id})});return sit.length?'<p class="dn-bye-note">Runda '+r+': <b>'+sit.map(function(p){return dEsc(p.id)}).join(", ")+'</b> '+(sit.length===1?'stă':'stau')+' (număr impar de jucători)'+(App.isAdmin?' – poți programa manual un meci suplimentar.':'.')+'</p>':''}).join("");
 }
 function dRefreshAgendaSelects(c){
  ["A","B"].forEach(function(side){var who=document.getElementById("domBattle"+side).value,p=dPlayer(c,who),sel=document.getElementById("domAgenda"+side),opts=dAgendaOptions(p.alliance,c.phase||1),suggested=(c.agendaSelections||{})[who];sel.innerHTML='<option value="">Chapter Approved / no Agenda</option>'+opts.map(function(a){return '<option value="'+dEsc(a.id)+'" '+(a.id===suggested?'selected':'')+'>'+dEsc(a.name)+(a.id===suggested?' · Random':'')+'</option>'}).join("")});
@@ -529,7 +602,7 @@ async function dSaveBattle(c){
 }
 async function dRollLocation(c){
  var r=dRandomLocation(c.phase||1);if(!r.location){alert("Nu există locații definite pentru faza curentă.");return}
- if(!confirm("Aruncare D6: "+r.roll+"\\nLocație: "+r.location.name+"\\nConfirmi?"))return;
+ if(!confirm("Aruncare D6: "+r.roll+"\nLocație: "+r.location.name+"\nConfirmi?"))return;
  await dUpdateCampaign(c,{locationId:r.location.id,locationRoll:r.roll});
 }
 async function dRerollRandomSetup(c){
@@ -546,26 +619,46 @@ async function dApproveRandomSetup(c){
 }
 async function dAdvancePhase(c){
  if(c.phaseStatus!=="active"){alert("Aprobă mai întâi configurarea aleatorie a fazei curente.");return}
- if(Number(c.phase)>=3){if(!confirm("Phase 3 este finalul campaniei. Marchezi campania ca încheiată?"))return;await dUpdateCampaign(c,{status:"completed",phaseStatus:"completed"});return}
- var relicSummary=Number(c.phase)<3?(c.players||[]).map(function(p){return p.id+": "+((c.agendaAchieved||{})[p.id]||0)+" Relics de tras"}).join("\\n"):"Phase 3 nu acordă tragere normală de Relics.";
- if(!confirm("Închei Phase "+c.phase+" și treci la Phase "+(Number(c.phase)+1)+"?\\n\\nTragerile de Relics vor fi generate automat pentru fiecare jucător în funcție de Agenda Achieved:\\n"+relicSummary+"\\n\\nAgenda Achieved din faza curentă va fi arhivată și resetată."))return;
- var next=Number(c.phase)+1,r=dRandomLocation(next),hist=(c.phaseHistory||[]).slice(),agendaSelections=dRandomAgendaAssignments(c.players,next),forceDispositions=dRandomForceDispositions(c.players);
+ var phase=Number(c.phase||1),control=await dResolvePhaseControl(c,phase);if(!control)return;
+ var res=dnResolvePhase(c,phase,control),summary=dnResolutionText(c,res);
+ var rec=Object.assign({locationId:c.locationId,locationRoll:c.locationRoll,agendaAchieved:Object.assign({},c.agendaAchieved||{}),upgradesByPlayer:Object.keys(c.upgrades||{}).reduce(function(o,k){o[k]=(c.upgrades[k]||[]).filter(function(u){return Number(u.phase||1)===phase}).length;return o},{}),closedAt:Date.now()},res);
+ var hist=(c.phaseHistory||[]).filter(function(h){return Number(h.phase)!==phase});hist.push(rec);
+ if(phase>=3){
+  if(!confirm("Închei Misiunea finală și campania?\n\n"+summary))return;
+  if(history.replaceState)history.replaceState(null,"","#chronicle");
+  await dUpdateCampaign(c,{status:"completed",phaseStatus:"completed",phaseHistory:hist,finale:dnFinale(c,hist)});return;
+ }
+ var relicSummary=(c.players||[]).map(function(p){return p.id+": "+((c.agendaAchieved||{})[p.id]||0)+" Relics de tras"}).join("\n");
+ if(!confirm("Închei faza "+phase+" („"+dnPhaseName(phase)+"”) și treci la faza "+(phase+1)+"?\n\n"+summary+"\n\nRelics de tras (după Agenda Achieved):\n"+relicSummary+"\n\nAgenda Achieved din faza curentă se arhivează și se resetează."))return;
+ var next=phase+1,r=dRandomLocation(next),agendaSelections=dRandomAgendaAssignments(c.players,next),forceDispositions=dRandomForceDispositions(c.players);
  try{await dCreatePhaseRelicDraws(c);}catch(e){fail(e);return}
- hist.push({phase:c.phase,locationId:c.locationId,locationRoll:c.locationRoll,agendaAchieved:Object.assign({},c.agendaAchieved||{}),upgradesByPlayer:Object.keys(c.upgrades||{}).reduce(function(o,k){o[k]=(c.upgrades[k]||[]).filter(function(u){return Number(u.phase||1)===Number(c.phase)}).length;return o},{}),closedAt:Date.now()});
+ if(history.replaceState)history.replaceState(null,"","#chronicle");
  await dUpdateCampaign(c,{phase:next,phaseStatus:"setup",status:"setup",locationId:r.location?r.location.id:"",locationRoll:r.roll,agendaSelections:agendaSelections,forceDispositions:forceDispositions,phaseHistory:hist,agendaAchieved:{}});
 }
 async function dUpdateCampaign(c,patch){
  try{await App.db.collection(DOM_COLL).doc(c.id).update(Object.assign(patch,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}))}catch(e){fail(e)}
 }
+/* Jucătorul vede pe cardul bătăliei că raportul lui a plecat; raportul nu se poate retrimite (regulile permit doar crearea lui). */
+async function dMarkMyReports(c){
+ var btns=document.querySelectorAll("[data-dom-report]");if(!btns.length)return;
+ try{
+  var snap=await App.db.collection(DOM_COLL).doc(c.id).collection("reports").where("playerId","==",App.me).get(),mine={};
+  snap.docs.forEach(function(d){var r=d.data()||{};mine[r.battleId]=r});
+  btns.forEach(function(b){var r=mine[b.getAttribute("data-dom-report")];if(!r)return;
+   var note=document.createElement("p");note.className="dom-success";
+   note.textContent=r.status==="rejected"?"Raportul tău a fost respins de Warmaster. Vorbește cu el pentru corectare.":"Raport trimis ("+r.score+" – "+r.opponentScore+") · așteaptă validarea Warmaster-ului.";
+   b.replaceWith(note)});
+ }catch(e){console.warn("Rapoartele mele:",e)}
+}
 function dShowReportForm(c,battleId){
  var b=(c.battles||[]).filter(function(x){return x.id===battleId})[0];if(!b)return;
  var own=App.me===b.a?"a":"b",opp=own==="a"?b.b:b.a;
- document.getElementById("domReportForm").innerHTML='<div class="dom-battle-form"><h4>Battle Report · '+dEsc(b.a)+' vs '+dEsc(b.b)+'</h4><div class="dom-form-grid"><label class="opt">Winner<select id="domReportWinner"><option value="'+dEsc(b.a)+'">'+dEsc(b.a)+'</option><option value="'+dEsc(b.b)+'">'+dEsc(b.b)+'</option><option value="draw">Draw</option></select></label><label class="opt">Your VP<input id="domReportVP" type="number" min="0" max="100" value="0"></label><label class="opt">Opponent VP<input id="domReportOppVP" type="number" min="0" max="100" value="0"></label></div><label class="dom-check"><input id="domReportAchieved" type="checkbox"> Am îndeplinit condiția Agenda Achieved pentru Agenda mea.</label><label class="opt">Note (opțional)<textarea id="domReportNotes" rows="2" maxlength="500"></textarea></label><button id="domSubmitReport" class="primary">Trimite raportul</button></div>';
+ document.getElementById("domReportForm").innerHTML='<div class="dom-battle-form"><h4>Raport de luptă · '+dEsc(b.a)+' vs '+dEsc(b.b)+'</h4><div class="dom-form-grid"><label class="opt">Câștigător<select id="domReportWinner"><option value="'+dEsc(b.a)+'">'+dEsc(b.a)+'</option><option value="'+dEsc(b.b)+'">'+dEsc(b.b)+'</option><option value="draw">Egal</option></select></label><label class="opt">VP-urile tale<input id="domReportVP" type="number" min="0" max="100" value="0"></label><label class="opt">VP adversar<input id="domReportOppVP" type="number" min="0" max="100" value="0"></label></div><label class="dom-check"><input id="domReportAchieved" type="checkbox"> Am îndeplinit condiția Agenda Achieved pentru Agenda mea.</label><label class="opt">Note (opțional)<textarea id="domReportNotes" rows="2" maxlength="500"></textarea></label><button id="domSubmitReport" class="primary">Trimite raportul</button></div>';
  document.getElementById("domSubmitReport").onclick=async function(){
   var vp=Number(document.getElementById("domReportVP").value),ovp=Number(document.getElementById("domReportOppVP").value);
   if(vp<0||ovp<0||vp>100||ovp>100){alert("Scorul trebuie să fie între 0 și 100.");return}
   var ref=App.db.collection(DOM_COLL).doc(c.id).collection("reports").doc(battleId+"_"+App.me);
-  try{await ref.set({battleId:battleId,playerId:App.me,playerA:b.a,playerB:b.b,opponent:opp,winner:document.getElementById("domReportWinner").value,score:vp,opponentScore:ovp,agendaAchieved:document.getElementById("domReportAchieved").checked,notes:document.getElementById("domReportNotes").value||"",status:"pending",submittedAt:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById("domReportForm").innerHTML='<p class="dom-success">Raport trimis către Warmaster pentru validare.</p>'}catch(e){fail(e)}
+  try{await ref.set({battleId:battleId,playerId:App.me,playerA:b.a,playerB:b.b,opponent:opp,winner:document.getElementById("domReportWinner").value,score:vp,opponentScore:ovp,agendaAchieved:document.getElementById("domReportAchieved").checked,notes:document.getElementById("domReportNotes").value||"",status:"pending",submittedAt:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById("domReportForm").innerHTML='<p class="dom-success">Raport trimis către Warmaster pentru validare.</p>';dMarkMyReports(c)}catch(e){fail(e)}
  };
 }
 async function dLoadReports(c){
@@ -593,6 +686,7 @@ async function dApproveReport(c,reportId){
  [[b.a,achievedA],[b.b,achievedB]].forEach(function(pair){var pid=pair[0],achieved=pair[1];if(achieved&&(achievements[pid]||0)<3){achievements[pid]=Math.min(3,(achievements[pid]||0)+1);earned[pid]=true;}});
  var updates={battles:battles,agendaAchieved:achievements};
  try{
+  if(!b.matchId){try{var mref=App.db.collection("matches").doc(dCampaignMatchId(c,b)),msnap=await mref.get();if(msnap.exists)b.matchId=mref.id}catch(e){}}
   await dCreateBattleRewards(c,b,r,earned);
   await App.db.collection(DOM_COLL).doc(c.id).update(Object.assign(updates,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
   if(b.matchId){await App.db.collection("matches").doc(b.matchId).update({campaignWarmasterConfirmed:true});}
@@ -643,7 +737,7 @@ function dLoadCampaigns(){
  var id=new URLSearchParams(location.search).get("id");
  function render(campaigns){
   DOM_CAMPAIGNS=campaigns;
-  if(id){var c=DOM_CAMPAIGNS.filter(function(x){return x.id===id})[0];if(c){DOM_CURRENT=c;dRenderDetail(c)}else document.getElementById("domApp").innerHTML='<p class="empty">Campania nu a fost găsită sau nu ai acces. Dacă este o campanie veche, cere Warmaster-ului să deschidă o dată arhiva pentru sincronizarea accesului.</p>'}
+  if(id){var c=DOM_CAMPAIGNS.filter(function(x){return x.id===id})[0];if(c&&DOM_CURRENT&&DOM_CURRENT.id===c.id&&document.querySelector("#domReportForm .dom-battle-form")){DOM_CURRENT=c;return}if(c){DOM_CURRENT=c;dRenderDetail(c)}else document.getElementById("domApp").innerHTML='<p class="empty">Campania nu a fost găsită sau nu ai acces. Dacă este o campanie veche, cere Warmaster-ului să deschidă o dată arhiva pentru sincronizarea accesului.</p>'}
   else dRenderHome();
  }
  if(App.isAdmin){
@@ -653,11 +747,14 @@ function dLoadCampaigns(){
   },function(e){fail(e);document.getElementById("domApp").innerHTML='<p class="err">Nu pot citi campaniile: '+dEsc(e.code||e.message||e)+'</p>'});
   return;
  }
- App.db.collection("dominatusUsers").doc(App.me).collection("campaigns").onSnapshot(async function(accessSnap){
-  try{
-   var docs=await Promise.all(accessSnap.docs.map(function(a){return App.db.collection(DOM_COLL).doc(a.id).get().then(function(d){return d.exists?Object.assign({id:d.id},d.data()):null}).catch(function(e){console.warn("Dominatus campaign read:",e);return null})}));
-   render(docs.filter(Boolean));
-  }catch(e){fail(e);document.getElementById("domApp").innerHTML='<p class="err">Nu pot încărca campaniile asociate contului: '+dEsc(e.code||e.message||e)+'</p>'}
+ /* jucătorii văd schimbările pe loc: fiecare campanie la care au acces e urmărită live */
+ var subs={},data={},loaded={};
+ function rerender(){if(Object.keys(subs).some(function(k){return !loaded[k]}))return;render(Object.keys(data).map(function(k){return data[k]}).filter(Boolean))}
+ App.db.collection("dominatusUsers").doc(App.me).collection("campaigns").onSnapshot(function(accessSnap){
+  var ids=accessSnap.docs.map(function(a){return a.id});
+  Object.keys(subs).forEach(function(k){if(ids.indexOf(k)<0){subs[k]();delete subs[k];delete data[k];delete loaded[k]}});
+  ids.forEach(function(cid){if(subs[cid])return;subs[cid]=App.db.collection(DOM_COLL).doc(cid).onSnapshot(function(d){data[cid]=d.exists?Object.assign({id:d.id},d.data()):null;loaded[cid]=true;rerender()},function(e){console.warn("Dominatus campaign read:",e);data[cid]=null;loaded[cid]=true;rerender()})});
+  if(!ids.length)render([]);
  },function(e){fail(e);document.getElementById("domApp").innerHTML='<p class="err">Nu pot citi lista de campanii a contului: '+dEsc(e.code||e.message||e)+'</p>'});
 }
 App.start(function(){

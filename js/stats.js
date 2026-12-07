@@ -37,6 +37,7 @@ function render(){
   $("lb").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th>#</th><th>Jucător</th><th>J</th><th>V</th><th>E</th><th>Î</th><th>V%</th><th>VP med.</th><th>Titluri</th></tr>'+rs.map(function(r,i){
     return '<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'<br><small class="sub">'+esc(fav(r))+'</small></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vp/r.g).toFixed(1)+'</td><td>'+(r.ti||"")+'</td></tr>';
   }).join("")+'</table></div>':'<p class="empty">Nu există încă meciuri încheiate.</p>';
+  if($("rolesH"))$("rolesH").hidden=!rs.length;
   $("roles").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th></th><th>Jucător</th><th>Atacator</th><th>Defender</th></tr>'+rs.map(function(r){
     return '<tr><td></td><td>'+esc(r.n)+'</td><td>'+r.atk.w+'/'+r.atk.g+' ('+pct(r.atk.w,r.atk.g)+')</td><td>'+r.def.w+'/'+r.def.g+' ('+pct(r.def.w,r.def.g)+')</td></tr>';
   }).join("")+'</table></div><div class="legend">Victorii / meciuri pe rolul avut. Rolul se înregistrează doar la meciurile în care a fost ales.</div>':'';

@@ -221,7 +221,7 @@ function tag(L){
   return (L.w==="F"?"Final bătălie":L.w==="C"?"Command":"Final tură")+(L.w==="F"?"":" · "+r);
 }
 function fixedSum(ps,n){return ps.log.reduce(function(a,e){return a+(e.k==="sec"&&e.l===n?e.v:0)},0)}
-function cardHtml(c){return '<b class="t">'+esc(c.n)+'</b><ul>'+c.r.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'}
+function cardHtml(c){return '<b class="t" data-card="'+esc(c.n)+'">'+esc(c.n)+'</b><ul>'+c.r.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'}
 
 function campaignSideLoadout(s){return M?(M[s==="a"?"campaignLoadoutA":"campaignLoadoutB"]||null):null}
 function campaignLoadoutLimit(){return Number(M&&M.campaignUpgradeLimit)||3}
@@ -441,6 +441,15 @@ function campaignOrderStatus(o){var r=rd();if(!M||M.first==null)return 'UPCOMING
 function campaignOrdersModalHtml(){var list=campaignOrdersForMatch();if(!list.length)return '<div class="orders-modal-empty">No Warmaster Orders assigned to this match.</div>';return list.map(function(o){var status=campaignOrderStatus(o),active=status==='ACTIVE THIS ROUND';return '<article class="orders-modal-card '+esc(o.item.type)+' '+(active?'active':'')+'"><small>'+esc(o.player)+(o.alliance?' · '+esc(o.alliance):'')+'</small><div class="campaign-order-choice-top"><h3>'+esc(o.item.name)+'</h3><em class="campaign-order-type '+esc(o.item.type)+'">'+campaignOrderTypeLabel(o.item.type)+'</em></div><p>'+esc(o.item.effect)+'</p><div class="orders-modal-meta"><span>Battle Round '+o.round+'</span><span>'+esc(campaignOrderTimingLabel(o.timing))+'</span><span>'+status+'</span></div>'+(active?'<div class="campaign-order-state">✦ CHECK THIS ORDER NOW · APPLY DURING '+esc(campaignOrderTimingLabel(o.timing).toUpperCase())+'</div>':'')+'</article>'}).join('')}
 function refreshCampaignOrdersModal(){var body=$('campaignOrdersModalBody');if(body)body.innerHTML=campaignOrdersModalHtml()}
 
+/* Agenda în română: condițiile Agenda Achieved („any” = oricare, „all” = toate), pregătirea, definițiile și acțiunile Primary Mission. */
+function AG_ACH_HTML(list,E){return (list||[]).map(function(q){var any=q.any||[],all=q.all||[];return '<li>'+(any.length?any.map(E).join(' <i>sau</i> '):'')+(all.length?(any.length?' · ':'')+all.map(E).join(' <i>și</i> '):'')+'</li>'}).join('')}
+function AG_HOW_HTML(pm,E){pm=pm||{};var h='';
+ if(pm.setup)h+='<p><b>Pregătire:</b> '+E(pm.setup)+'</p>';
+ if(pm.definition)h+='<p><b>Definiție:</b> '+E(pm.definition)+'</p>';
+ if(pm.scoringNote)h+='<p><b>Notă:</b> '+E(pm.scoringNote)+'</p>';
+ (pm.actions||[]).forEach(function(a){h+='<div class="ag-action"><b>Acțiune · '+E(a.name||'')+'</b><ul>'+(a.starts?'<li><span>Începe:</span> '+E(a.starts)+'</li>':'')+(a.units?'<li><span>Cine:</span> '+E(a.units)+'</li>':'')+(a.limit?'<li><span>Limită:</span> '+E(a.limit)+'</li>':'')+(a.completes?'<li><span>Se completează:</span> '+E(a.completes)+'</li>':'')+(a.effect?'<li><span>Efect:</span> '+E(a.effect)+'</li>':'')+'</ul></div>'});
+ return h?'<details class="ag-how"><summary>Cum se joacă Agenda</summary>'+h+'</details>':'';}
+function AG_VP_TAG(q){return (q.per?' / '+({objective:'obiectiv',marker:'marker','terrain area':'terrain area'}[q.per]||q.per):'')+(q.cumulative?' · cumulativ':'')+(q.bannerMultiplier?' · ×'+q.bannerMultiplier+' cu banner':'')}
 function campaignAgendaFor(side){var c=M&&M.campaignContext,p=c&&c.campaignPlayers&&c.campaignPlayers[side];return p&&p.agenda||null}
 function campaignPrimaryHtml(side,setup){
  var agenda=campaignAgendaFor(side),scoring=agenda&&agenda.primaryMission&&agenda.primaryMission.scoring||[],mine=own(side),started=M.first!=null,live=M.status==="active",current=actS();
@@ -448,14 +457,14 @@ function campaignPrimaryHtml(side,setup){
  var h='<div class="mis campaign-primary-score"><b>'+esc(agenda.name)+' · Primary Mission</b>';
  if(agenda.lore)h+='<p class="campaign-primary-lore">'+esc(agenda.lore)+'</p>';
  h+='<ul>';
- scoring.forEach(function(rule,i){var vp=Number(rule.vp)||0,can=!setup&&mine&&live&&started&&current===side&&vp>0;h+='<li><span class="tag">'+esc(rule.when||'Scoring condition')+'</span> '+esc(rule.condition)+' <b>('+vp+' VP)</b>'+(can?'<div class="vpb">'+B('campaignPv',side,'+'+vp+' VP',' data-i="'+i+'" data-v="'+vp+'"')+'</div>':'')+'</li>'});
- h+='</ul><div class="legend">Punctele se înregistrează în scorul Primar al meciului. Respectă momentul de scoring indicat de Agenda.</div></div>';return h;
+ scoring.forEach(function(rule,i){var vp=Number(rule.vp)||0,can=!setup&&mine&&live&&started&&current===side&&vp>0;h+='<li><span class="tag">'+esc(rule.when||'Moment de scoring')+'</span> '+esc(rule.condition)+' <b>('+vp+' VP'+esc(AG_VP_TAG(rule))+')</b>'+(can?'<div class="vpb">'+B('campaignPv',side,'+'+vp+' VP',' data-i="'+i+'" data-v="'+vp+'"')+'</div>':'')+'</li>'});
+ h+='</ul>'+AG_HOW_HTML(agenda.primaryMission,esc)+'<div class="legend">Punctele se înregistrează în scorul Primar al meciului. Respectă momentul de scoring indicat de Agenda.</div></div>';return h;
 }
 function campaignMissionHtml(agenda){
  if(!agenda)return '<p class="legend">Chapter Approved / fără Agenda.</p>';
  var achieved=agenda.agendaAchieved||[];
  return '<div class="campaign-agenda"><h4>'+esc(agenda.name)+'</h4>'+(agenda.lore?'<p>'+esc(agenda.lore)+'</p>':'')+
- (achieved.length?'<div class="campaign-achieved"><b>Agenda Achieved</b><ul>'+achieved.map(function(x){return '<li>'+esc((x.any||[]).join(" OR "))+'</li>'}).join('')+'</ul></div>':'')+'</div>';
+ (achieved.length?'<div class="campaign-achieved"><b>Agenda Achieved</b><ul>'+AG_ACH_HTML(achieved,esc)+'</ul></div>':'')+'</div>';
 }
 function campaignMatchHtml(m){
  var campaignStyle='<style>.campaign-match-panel{margin:18px 0;padding:18px;border:1px solid var(--line,#66553a);border-radius:16px;background:rgba(45,35,25,.32)}.campaign-match-title,.campaign-player-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.campaign-match-title h2{margin:5px 0}.campaign-kicker{letter-spacing:.18em;color:var(--brass,#c5a15a);font-size:11px;font-weight:700}.campaign-location-lore,.campaign-player p,.campaign-briefing-card p{color:var(--muted,#aaa)}.campaign-warzone,.campaign-location-bonus,.campaign-briefings,.campaign-players-grid{margin-top:14px}.campaign-briefing-grid,.campaign-players-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.campaign-briefing-card,.campaign-player{padding:14px;border:1px solid var(--line,#66553a);border-radius:12px}.campaign-agenda{margin-top:12px;padding-top:10px;border-top:1px solid rgba(190,160,100,.25)}.campaign-agenda h4{margin:4px 0}.campaign-primary,.campaign-achieved,.campaign-upgrades{margin-top:10px}.campaign-primary ul,.campaign-achieved ul,.campaign-warzone ul{padding-left:20px}.campaign-report-action{margin-top:14px}.campaign-report-action small{display:block;color:var(--muted,#aaa)}</style>';
@@ -772,8 +781,14 @@ function render(){
   if(!$("campaignOrdersModal").hidden)refreshCampaignOrdersModal();
   $("matchToolsHint").textContent=isCP?(ownPatrol?"Core + "+ownPatrol.name:"Alege-ți Combat Patrol-ul pentru a încărca regulile."):"Referință rapidă · fără să părăsești meciul";
   [].forEach.call(document.querySelectorAll("details[data-k]"),function(d){d.addEventListener("toggle",function(){openS[d.getAttribute("data-k")]=d.open})});
+  fxNotify();
 }
 
+/* animații (js/fx.js): rezumatul stării după fiecare randare; FX compară cu cel anterior */
+function fxNotify(){if(!window.JHFX||!M||!M.pa||!M.pb)return;try{JHFX.match(fxState())}catch(e){console.warn(e)}}
+function fxState(){var m=M,st=m.first!=null;function side(s){var ps=PS(s),lg=ps.log||[];return {vp:matchScore(ps),cp:cpOf(ps,s),hand:(ps.hand||[]).slice(),logN:lg.length,last:lg[lg.length-1]||null}}
+  return {id:m.id,first:m.first,turn:m.turn||0,status:m.status,winner:m.winner,round:st?rd():0,act:st&&m.turn<10?actS():null,me:App.me,ids:{a:m.a,b:m.b},names:{a:m.pa.name,b:m.pb.name},a:side("a"),b:side("b"),
+    cardInfo:function(n){var c=cardOf(n);return c&&c.r&&c.r.length?c.r[0]:""}}}
 /* randare compactă pentru Combat Patrol după start; păstrează textul scris în câmpul de motiv */
 function cpRender(head){
   var keep={};[].forEach.call(document.querySelectorAll("[data-cp-reason]"),function(x){keep[x.getAttribute("data-cp-reason")]=x.value});
@@ -785,6 +800,7 @@ function cpRender(head){
   $("openPatrolDatasheets").hidden=!isCPMatch(M);
   if(!$("campaignOrdersModal").hidden)refreshCampaignOrdersModal();
   [].forEach.call(document.querySelectorAll("details[data-k]"),function(d){d.addEventListener("toggle",function(){openS[d.getAttribute("data-k")]=d.open})});
+  fxNotify();
 }
 /* înainte de start, profilul de armată/detașamente se preia în meci (fără să pierzi alegerile deja făcute) */
 function syncProfile(){

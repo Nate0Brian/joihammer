@@ -1,7 +1,7 @@
 var MS=[];
 function drawForm(){
   var cur=$("opp").value;
-  $("opp").innerHTML=App.players.filter(function(p){return p.name!==App.me}).map(function(p){return '<option>'+esc(p.name)+'</option>'}).join("");
+  $("opp").innerHTML='<option value="">Alege adversarul…</option>'+App.players.filter(function(p){return p.name!==App.me}).map(function(p){return '<option>'+esc(p.name)+'</option>'}).join("");
   if(cur)$("opp").value=cur;
 }
 function drawList(ms){
@@ -15,7 +15,7 @@ function drawList(ms){
 }
 function send(){
   var opp=$("opp").value;if(!opp){$("st").textContent="Alege un adversar.";return}
-  var cp=$("fg")&&$("fg").value==="cp";
+  var fg=document.querySelector('input[name="fg"]:checked'),cp=!!fg&&fg.value==="cp";
   /* Combat Patrol: același document ca invitația din pagina Combat Patrol */
   var m=cp?App.newMatch({type:"combat-patrol",a:App.me,b:opp,status:"invited",pa:App.snap(App.me),pb:App.snap(opp),sa:newPS(),sb:newPS()})
          :App.newMatch({type:"friendly",a:App.me,b:opp,status:"invited",pa:App.snap(App.me),pb:App.snap(opp)});
@@ -25,7 +25,7 @@ function send(){
 App.start(function(){
   App.onPlayers=drawForm;App.watchMatches(drawList);
   $("send").onclick=send;
-  if($("fg"))$("fg").onchange=function(){$("twl").hidden=this.value==="cp"};
+  [].forEach.call(document.querySelectorAll('input[name="fg"]'),function(r){r.onchange=function(){$("twl").hidden=this.value==="cp";$("send").textContent=this.value==="cp"?"Trimite invitația Combat Patrol":"Trimite invitația"}});
   $("list").addEventListener("click",function(e){
     var el=e.target.closest("button[data-act]");if(!el)return;
     var m=MS.filter(function(x){return x.id===el.getAttribute("data-id")})[0];if(!m)return;

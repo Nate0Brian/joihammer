@@ -1,8 +1,10 @@
 function showLogin(){$("login").classList.remove("hidden");$("dash").classList.add("hidden")}
 var MS=[],CPT_MS=[],CPT_TOURS=[];
 /* „Continuă meciul”: meciul tău în desfășurare, sus pe Home, cu ce ai de făcut acum */
+/* meci de campanie raportat din pagina campaniei și validat de Warmaster: rezultatul e deja în campanie, nu mai e „în desfășurare” */
+function campaignSettled(m){return (m.type==="campaign"||!!m.campaignId)&&m.campaignWarmasterConfirmed===true&&m.status!=="done"}
 function drawResume(ms){
-  var live=ms.filter(function(m){return (m.status==="active"||m.status==="confirm")&&(m.a===App.me||m.b===App.me)});
+  var live=ms.filter(function(m){return (m.status==="active"||m.status==="confirm")&&(m.a===App.me||m.b===App.me)&&!campaignSettled(m)});
   if(!live.length){$("resume").innerHTML="";return}
   function todo(m){
     var me=m.a===App.me?"a":"b";
@@ -39,7 +41,7 @@ function draw(ms){
   var campaigns=campaignMatches.filter(function(m){
     if(App.isAdmin)return m.status!=="campaign_locked";
     if(m.a!==App.me&&m.b!==App.me)return false;
-    return m.status!=="done"&&m.status!=="campaign_locked";
+    return m.status!=="done"&&m.status!=="campaign_locked"&&!campaignSettled(m);
   });
   // Per player, show the highest phase/round with unfinished campaign matches.
   // Completed earlier rounds must not remain on Home merely because their
@@ -83,6 +85,7 @@ async function login(){
   }catch(e){$("lerr").textContent=nice(e)}
 }
 App.start(function(){
+  if(window.JHFX&&!$("login").classList.contains("hidden"))JHFX.accessGranted(App.me);
   $("login").classList.add("hidden");$("dash").classList.remove("hidden");
   App.watchMatches(draw);
   App.db.collection("tournaments").where("players","array-contains",App.me).onSnapshot(function(s){

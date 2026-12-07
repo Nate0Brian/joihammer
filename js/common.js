@@ -82,10 +82,12 @@ App.nav=function(){
     '<div class="nav-brand"><span class="brand-seal">✠</span><span class="brand-copy"><b>JOIHAMMER</b><small>IMPERIAL COMMAND SYSTEM</small></span></div>'+
     '<div class="nav-desktop-links">'+primary.map(function(x){return link(x,'nav-primary')}).join('')+
       '<div class="nav-group-label">COMMAND ARCHIVE</div>'+secondary.map(function(x){return link(x,'nav-secondary')}).join('')+
+      (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
       '<button class="nav-logout" id="out" type="button"><span class="nav-glyph">⇥</span><span>Sign out · '+esc(App.me)+'</span></button></div>'+
     '<div class="nav-mobile-links">'+primary.map(function(x){return link(x,'nav-mobile-primary')}).join('')+
       '<button type="button" id="moreNav" class="nav-more" aria-expanded="false" aria-controls="moreNavPanel"><span class="nav-glyph">☷</span><span class="nav-label">More</span></button></div>'+
     '<div class="nav-more-panel" id="moreNavPanel" hidden>'+secondary.map(function(x){return link(x,'nav-more-link')}).join('')+
+      (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
       '<button class="nav-logout" id="outMobile" type="button">⇥ Sign out · '+esc(App.me)+'</button></div>';
   function signOut(e){if(e)e.preventDefault();App.auth.signOut().then(function(){location.href="index.html"})}
   $("out").onclick=signOut;

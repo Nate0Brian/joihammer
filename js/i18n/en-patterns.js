@@ -1,0 +1,40 @@
+/* EN — texte compuse. JH_EN_RX: șir întreg; JH_EN_RXI: în interiorul textului, după dicționar */
+JH_EN_RX([
+  [/^Runda (\d+) din (\d+)$/i, "Round $1 of $2"],
+  [/^Runda (\d+)$/i, "Round $1"],
+  [/^Tura (\d+)$/i, "Turn $1"],
+  [/^Faza (\d+)$/i, "Phase $1"],
+  [/^Masa (\d+)$/i, "Table $1"],
+  [/^(.+) câștigă bătălia\.$/, "$1 wins the battle."],
+  [/^▶ Tura lui (.+)$/, "▶ $1's turn"],
+  [/^(.+) a tras (\d+) cărți$/, "$1 drew $2 cards"],
+  [/^(.+) a tras 1 carte$/, "$1 drew 1 card"],
+  [/^BINE AI VENIT, (.+)$/, "WELCOME, $1"],
+  [/^Username sau parolă greșită\. \((.+)\)$/, "Wrong username or password. ($1)"]
+]);
+JH_EN_RXI([
+  [/(\d+) din (\d+)/g, "$1 of $2"],
+  [/\bMasa (\d+)/g, "Table $1"],
+  [/\bRunda (\d+)/g, "Round $1"],
+  [/\bTura (\d+)/g, "Turn $1"],
+  [/\bFaza (\d+)/g, "Phase $1"],
+  [/^Mărește /, "Enlarge "],
+  [/\bZar D6\b/g, "D6 roll"],
+  [/(?<![\p{L}])SAU(?![\p{L}])/gu, "OR"],
+  [/(?<![\p{L}])sau(?![\p{L}])/gu, "or"],
+  [/(?<![\p{L}])și(?![\p{L}])/gu, "and"],
+  [/\bupgrade-uri\b/g, "upgrades"],
+  [/Cărți disponibile:/g, "Available cards:"],
+  [/\(fără home\)/g, "(excluding home)"],
+  [/(?<![\p{L}])fără(?![\p{L}])/gu, "without"],
+  [/ \/ obiectiv(?![\p{L}])/gu, " / objective"],
+  [/ · cumulativ(?![\p{L}])/gu, " · cumulative"],
+  [/ cu banner(?![\p{L}])/gu, " with banner"],
+  [/ stratageme(?![\p{L}])/gu, " stratagems"],
+  [/Folosește −(\d+) CP/g, "Use −$1 CP"],
+  [/mai multe objectives decât adversarul/g, "more objectives than the opponent"],
+  [/home-ul adversarului/g, "the opponent's home"],
+  [/ e consecrated\b/g, " is consecrated"],
+  [/(?<![\p{L}])controlezi(?![\p{L}])/gu, "you control"],
+  [/(?<![\p{L}])Controlezi(?![\p{L}])/gu, "You control"]
+]);

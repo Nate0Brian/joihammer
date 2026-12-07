@@ -7,7 +7,7 @@ function dpOf(army,dets){
 function paint(){
   var dets=Data.detsOf(cur.army),fdo=Data.fdsFor(cur.army,cur.dets);
   if(fdo.length&&fdo.indexOf(cur.fd)<0)cur.fd=fdo[0];
-  var h='<div class="grid"><select id="army" class="full" aria-label="Armata"><option value="">— alege armata —</option>'+Data.armies().map(function(a){return '<option'+(a===cur.army?' selected':'')+'>'+esc(a)+'</option>'}).join("")+'</select></div>';
+  var h='<label class="tf-l" for="army">Armata</label><div class="grid"><select id="army" class="full"><option value="">— alege armata —</option>'+Data.armies().map(function(a){return '<option'+(a===cur.army?' selected':'')+'>'+esc(a)+'</option>'}).join("")+'</select></div>';
   if(cur.army){
     h+='<h3>Detașamente</h3><div class="dets">'+dets.map(function(d){
       return '<label class="opt dl"><input type="checkbox" data-d="'+esc(d.n)+'"'+(cur.dets.indexOf(d.n)>=0?' checked':'')+'> <span>'+esc(d.n)+'<small>'+(d.fd?esc(d.fd):'Force Disposition neconfirmat')+' · '+d.dp+' DP'+(d.src!==cur.army?' · '+esc(d.src):'')+'</small></span></label>';
@@ -17,7 +17,7 @@ function paint(){
     if(!fdo.length)h+='<div class="legend">Bifează cel puțin un detașament. Force Disposition-ul se alege doar dintre cele ale detașamentelor tale.</div>';
     else h+='<label class="opt">Force Disposition al armatei <select id="fd">'+fdo.map(function(f){return '<option'+(f===cur.fd?' selected':'')+'>'+esc(f)+'</option>'}).join("")+'</select></label>'+'<div class="legend">'+(fdo.length===1?'Din detașamentul ales.':'Alege unul dintre Force Disposition-urile detașamentelor tale.')+'</div>';
   }
-  h+='<h3>Warlord</h3><label class="opt">Numele Warlord-ului <input id="warlordName" type="text" maxlength="80" value="'+esc(cur.warlordName||'')+'" placeholder="Numele modelului"></label><label class="opt"><input id="warlordExtraCP" type="checkbox"'+(cur.warlordExtraCP?' checked':'')+'> Warlord-ul meu acordă +1 CP la începutul Battle Round-ului</label>';
+  h+='<h3>Warlord</h3><label class="tf-l" for="warlordName">Numele Warlord-ului</label><input id="warlordName" type="text" maxlength="80" value="'+esc(cur.warlordName||'')+'" placeholder="ex: Captain Titus"><label class="opt"><input id="warlordExtraCP" type="checkbox"'+(cur.warlordExtraCP?' checked':'')+'> Warlord-ul meu acordă +1 CP la începutul Battle Round-ului</label>';
   h+='<p><button id="save">Salvează</button></p>';
   $("pf").innerHTML=h;
   if(!fdo.length){$("pm").innerHTML='<p class="empty">Alege un detașament ca să vezi misiunile tale.</p>';return}
@@ -63,6 +63,7 @@ App.start(function(){
     var d=t.getAttribute&&t.getAttribute("data-d");
     if(d){var i=cur.dets.indexOf(d);if(t.checked&&i<0)cur.dets.push(d);else if(!t.checked&&i>=0)cur.dets.splice(i,1);paint()}
   });
+  $("pf").addEventListener("input",function(e){if(e.target.id==="warlordName")cur.warlordName=e.target.value});
   $("pf").addEventListener("click",function(e){
     if(e.target.id!=="save")return;
     var allowed=Data.fdsFor(cur.army,cur.dets);

@@ -20,6 +20,7 @@ JH_EN_RXI([
   [/\bTura (\d+)/g, "Turn $1"],
   [/\bFaza (\d+)/g, "Phase $1"],
   [/^Mărește /, "Enlarge "],
+  [/, mai jos.$/, ", below."],
   [/\bZar D6\b/g, "D6 roll"],
   [/(?<![\p{L}])SAU(?![\p{L}])/gu, "OR"],
   [/(?<![\p{L}])sau(?![\p{L}])/gu, "or"],

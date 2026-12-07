@@ -769,3 +769,90 @@ label.opt[hidden]{display:none}
 .wmh a{padding:8px 16px;border:1px solid var(--brass);border-radius:8px;text-decoration:none;text-align:center}
 @media(max-width:600px){.wmh a{flex:1 0 100%}}
 #cnt:not(:empty)::after{content:" · "}
+
+/* ===== Ecran TV v2: mese LIVE, scor care clipește, lider, bandă de știri ===== */
+.tv-pairs.tv-enter .tv-pair{animation:tvIn .6s calc(var(--i,0) * .12s) cubic-bezier(.2,.7,.2,1) both}
+@keyframes tvIn{from{opacity:0;transform:translateX(-24px)}}
+.tv-pair.is-live{border-color:var(--brass);background:linear-gradient(90deg,rgba(198,161,90,.10),rgba(32,29,26,.8) 45%)}
+.tv-live{display:block;font-style:normal;font-size:.62em;letter-spacing:.12em;color:#e0583f;margin-top:3px;animation:tvBlink 1.3s ease-in-out infinite}
+@keyframes tvBlink{50%{opacity:.25}}
+.tv-flash{animation:tvFlash 2.4s ease-out both}
+@keyframes tvFlash{0%{color:#fff;transform:scale(1)}12%{color:#9fe08a;transform:scale(1.35);text-shadow:0 0 18px rgba(159,224,138,.8)}100%{color:inherit;transform:scale(1)}}
+.tv-st tr.lead td{color:#f0c46a}
+.tv-st tr.lead td:first-child{font-size:1.2em}
+.tv-row-flash td{animation:tvRow 2.4s ease-out both}
+@keyframes tvRow{12%{background:rgba(159,224,138,.18)}}
+.tv-clock.warn{animation:tvWarn 1.6s ease-in-out infinite}
+.tv-clock.over{animation:tvWarn .8s ease-in-out infinite}
+@keyframes tvWarn{50%{box-shadow:0 0 22px rgba(240,140,90,.55)}}
+.tv-ticker{position:fixed;left:0;right:0;bottom:0;z-index:20;overflow:hidden;white-space:nowrap;padding:10px 0;background:#0e0c0a;border-top:1px solid var(--brass);font-size:1.15em;color:#e6d3aa}
+.tv-ticker-in{display:inline-block;padding-left:100%}
+.tv-ticker-in.go{animation:tvTick 20s linear infinite}
+@keyframes tvTick{to{transform:translateX(-100%)}}
+body.tv-body main.tv{padding-bottom:64px}
+@media(prefers-reduced-motion:reduce){.tv-ticker-in.go,.tv-live,.tv-clock.warn,.tv-clock.over{animation:none}.tv-ticker-in{padding-left:12px}}
+
+/* indicator de sincronizare în cardul de scor */
+.cpx-board{position:sticky}
+.jh-sync{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:0;height:20px;padding:0 6px;margin:0;border-radius:999px;border:1px solid rgba(198,161,90,.45);background:#181512;color:#d8c7a3;font:600 10px/1 inherit;letter-spacing:.06em;cursor:pointer;transition:background .25s,border-color .25s}
+.jh-sync i{width:8px;height:8px;border-radius:50%;flex:none;background:#6fc46a;box-shadow:0 0 7px #6fc46a}
+.jh-sync span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s}
+.jh-sync.is-open{background:#0e0c0a;border-color:rgba(198,161,90,.35)}
+.jh-sync.is-open span{max-width:220px}
+.jh-sync.is-sv i{background:#e9c97f;box-shadow:0 0 7px #e9c97f;animation:jhSyncB .8s ease-in-out infinite}
+.jh-sync.is-off i,.jh-sync.is-err i{background:#e0583f;box-shadow:0 0 7px #e0583f}
+.jh-sync.is-off,.jh-sync.is-err{color:#ffb3a5}
+@keyframes jhSyncB{50%{opacity:.3}}
+
+/* ===== Centru de notificări ===== */
+.jh-bell{position:relative;margin-left:auto;flex:none;width:36px;height:36px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid #80683e;background:#1a1714;color:#d0ad67;font-size:16px;line-height:1;cursor:pointer}
+.jh-bell span{filter:grayscale(1) sepia(1) saturate(2.2) brightness(.95)}
+.jh-bell.has{border-color:var(--brass);box-shadow:0 0 10px rgba(198,161,90,.35)}
+.jh-bell b{position:absolute;top:-5px;right:-7px;min-width:18px;padding:1px 5px;border-radius:999px;background:#b3362a;color:#fff;font:700 11px/16px inherit;text-align:center}
+.jh-npanel{position:fixed;z-index:1000;top:70px;right:12px;width:min(360px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;border:1px solid #51432f;border-radius:14px;background:#1c1915;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+@media(min-width:761px){.jh-npanel{left:256px;right:auto;top:18px}}
+.jh-np-h{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:#1c1915;border-bottom:1px solid #3a3229}
+.jh-np-h b{font-family:Georgia,serif;color:#d0ad67;letter-spacing:.04em}
+.jh-np-h button{width:auto;min-height:0;padding:4px 8px;margin:0;border:0;background:none;color:#9b8f7a;font-size:12px}
+.jh-np-i{display:flex;gap:11px;padding:11px 14px;border-bottom:1px solid #2a241e;color:inherit;text-decoration:none;opacity:.62}
+.jh-np-i.new{opacity:1;background:rgba(198,161,90,.08)}
+.jh-np-i.new::after{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:var(--brass)}
+.jh-np-i i{flex:none;width:22px;text-align:center;font-style:normal;color:#d0ad67;font-size:17px}
+.jh-np-i span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.jh-np-i small,.jh-np-i em{color:#9b8f7a;font-size:12px;font-style:normal}
+.jh-np-empty{padding:16px 14px;margin:0;color:#9b8f7a;font-size:13px}
+.jh-np-f{display:block;width:100%;margin:0;padding:11px 14px;border:0;border-radius:0;background:none;color:#d0ad67;font-size:13px;text-align:center}
+p.jh-np-f{color:#9b8f7a}
+.jh-ntoast{position:fixed;z-index:1001;left:50%;top:74px;display:flex;gap:11px;align-items:center;max-width:min(92vw,420px);padding:11px 15px;border:1px solid var(--brass);border-left-width:4px;background:#0e0c0a;color:#e8ddc8;text-decoration:none;box-shadow:0 12px 30px rgba(0,0,0,.55);transform:translate(-50%,-24px);opacity:0;pointer-events:none;transition:transform .3s,opacity .3s}
+.jh-ntoast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.jh-ntoast i{font-style:normal;color:#d0ad67;font-size:19px}
+.jh-ntoast span{display:flex;flex-direction:column}
+.jh-ntoast small{color:#9b8f7a}
+
+/* ===== Dominatus: pregătirea meciului ===== */
+.cm-prog{margin:14px 0 12px;padding:12px 14px;border:1px solid var(--brass);border-radius:12px;background:rgba(198,161,90,.06)}
+.cm-prog-h{display:flex;justify-content:space-between;align-items:baseline;font-family:Georgia,serif;color:#d0ad67}
+.cm-prog-bar{display:flex;gap:5px;margin:9px 0 7px}
+.cm-prog-bar i{flex:1;height:4px;border-radius:2px;background:#3a3229}
+.cm-prog-bar i.on{background:var(--brass)}
+.cm-prog p{margin:0;color:#d8c7a3;font-size:.92em}
+.cm-me .side.setup{margin:0}
+.cm-fold{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:rgba(32,29,26,.55)}
+.cm-fold>summary{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:12px 14px;cursor:pointer;list-style:none}
+.cm-fold>summary::-webkit-details-marker{display:none}
+.cm-fold>summary::before{content:"▸";color:var(--brass);transition:transform .2s}
+.cm-fold[open]>summary::before{transform:rotate(90deg)}
+.cm-fold>summary span{color:var(--muted);font-size:.88em}
+.cm-fold>.side,.cm-fold>.campaign-match-panel{margin:0 10px 10px}
+.cm-fold .campaign-match-panel{border:0;padding:4px 4px 10px;background:none}
+.cm-up{margin-top:12px}
+.cm-up h3{margin:0 0 8px;font-size:1em}
+.cm-up h3 small{font-weight:400;color:var(--muted);font-size:.82em}
+.cm-up .campaign-match-upgrade-grid{display:flex;flex-direction:column;gap:8px}
+.cm-up .campaign-upgrade-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0;padding:0;border:0;background:none}
+.cm-up .campaign-upgrade-row.empty{grid-template-columns:1fr}
+.cm-up .campaign-upgrade-row.empty .unit{display:none}
+.cm-up .campaign-upgrade-row[hidden]{display:none}
+.cm-up select,.cm-up input{margin:0;width:100%}
+.cm-up .campaign-match-upgrade-library{margin-top:8px}
+@media(max-width:520px){.cm-up .campaign-upgrade-row{grid-template-columns:1fr}}

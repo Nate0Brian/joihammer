@@ -323,3 +323,13 @@
  .arm-map-step{width:12px;height:12px;flex-basis:12px;font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){.arm-map-sweep,.arm-map-ping i{display:none}.arm-route,.arm-map-aura,.arm-map-pin{animation:none}.arm-map-world{transition:none}}
+
+/* arhivă campanii: buton „Deschide campania” și detalii ca etichete */
+.dom-campaign-card .dom-meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.dom-campaign-card .dom-meta span{padding:4px 10px;border-radius:999px;border:1px solid rgba(198,161,90,.28);background:rgba(198,161,90,.07);color:#d8c7a3;font-size:12px}
+.dom-campaign-card a.primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:10px;text-decoration:none;font:700 13px/1 Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#1b140b;background:linear-gradient(180deg,#e9c97f,#c49a4e);border:1px solid #f3dc9f;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.45);transition:transform .15s,box-shadow .2s,filter .2s}
+.dom-campaign-card a.primary::after{content:"→";font-family:Georgia,serif;font-size:16px;transition:transform .2s}
+.dom-campaign-card a.primary:hover{filter:brightness(1.06);box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 18px rgba(233,201,127,.35),inset 0 1px rgba(255,255,255,.5)}
+.dom-campaign-card a.primary:hover::after{transform:translateX(4px)}
+.dom-campaign-card a.primary:active{transform:translateY(1px)}
+@media(max-width:600px){.dom-campaign-card a.primary{width:100%}}

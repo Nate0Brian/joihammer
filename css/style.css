@@ -552,7 +552,7 @@ html.jh-auth-pending body #nav,html.jh-auth-pending body main{visibility:hidden}
 
 /* ===== Combat Patrol: ecran de meci compact (tablă fixă, taburi, bară de acțiuni) ===== */
 h1.cpx-title{font-size:20px;margin:0 0 2px}
-.cpx-board{position:sticky;top:8px;z-index:30;margin:10px 0;padding:8px 10px;background:rgba(24,21,18,.97);border:1px solid var(--brass);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+.cpx-board{position:sticky;top:8px;z-index:30;margin:10px 0;padding:8px 10px;background:#181512;border:1px solid var(--brass);border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 .cpx-sides{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
 .cpx-p{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:4px 8px;border-radius:9px;border:1px solid transparent}
 .cpx-p:last-child{align-items:flex-end;text-align:right}
@@ -762,3 +762,10 @@ label.opt[hidden]{display:none}
 .cpx-obj .cpx-more-info{margin-top:8px}
 .cp-mission-inline li.is-active{border-left:3px solid #79b7d5;padding-left:8px}
 .cpx-manual{margin-top:14px}
+
+/* Live: „Deschide” ca buton, sub hartă pe mobil; separator după numărul de meciuri */
+.wmh{flex-wrap:wrap}
+.wmh span{flex:1 1 220px;min-width:0}
+.wmh a{padding:8px 16px;border:1px solid var(--brass);border-radius:8px;text-decoration:none;text-align:center}
+@media(max-width:600px){.wmh a{flex:1 0 100%}}
+#cnt:not(:empty)::after{content:" · "}

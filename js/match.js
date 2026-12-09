@@ -620,6 +620,7 @@ function cpBoardHtml(){
 function cpToolsHtml(){
   var h='<button type="button" class="sm ghost" data-act="tool-strat">⚔ Stratageme</button>';
   if(isCPMatch(M))h+='<button type="button" class="sm ghost" data-act="tool-data">▤ Fișe</button>';
+  h+='<button type="button" class="sm ghost" data-act="tool-rules">📖 Reguli</button>';
   if(M.deploy)h+='<button type="button" class="sm ghost dep-preview-trigger" data-dep-preview="'+esc(DEPIMG[M.deploy]||"")+'" data-dep-title="'+esc(M.deploy)+'">▦ '+esc(M.deploy)+'</button>';
   if(M.type==="campaign"){var act=campaignOrdersForMatch().filter(function(o){return campaignOrderStatus(o)==="ACTIVE THIS ROUND"}).length;h+='<button type="button" class="sm ghost'+(act?' cpx-alert':'')+'" data-act="tool-orders">✦ Orders'+(act?' · '+act+' activ':'')+'</button>'}
   return h;
@@ -872,6 +873,7 @@ function go(a,el){
   if(a==="cpView"){cpView=cpViewSide()==="a"?"b":"a";render();return}
   if(a==="tool-strat"){$("openCoreStratagems").click();return}
   if(a==="tool-data"){$("openPatrolDatasheets").click();return}
+  if(a==="tool-rules"){JHRulesSheet.open();return}
   if(a==="cpUndo"){if(!cpUndoable(s))return;mut(s,function(ps){var e=ps.log.pop();if(e.k==="sec"&&ps.mode==="T"&&ps.used.indexOf(e.l)>=0){rm(ps.used,e.l);ps.hand.push(e.l)}});return}
   if(a==="tool-orders"){$("openCampaignOrders").click();return}
   if(a==="fp"){var fs=cpOwnSide();if(!fs||M.status!=="done")return;var fo={};fo["fp"+fs]=!M["fp"+fs];upd(fo);return}
@@ -965,6 +967,7 @@ App.start(function(){
   $("closeCampaignOrders").addEventListener("click",function(){cpModalClose("campaignOrdersModal")});
   $("campaignOrdersModal").addEventListener("click",function(e){if(e.target===this)cpModalClose("campaignOrdersModal")});
   $("openPatrolDatasheets").addEventListener("click",function(){cpOpenPatrolModal("data")});
+  $("openRules").addEventListener("click",function(){JHRulesSheet.open()});
   $("closeCoreStratagems").addEventListener("click",closeStratagems);
   stratModal.addEventListener("click",function(e){
     var u=e.target.closest(".strat-use");

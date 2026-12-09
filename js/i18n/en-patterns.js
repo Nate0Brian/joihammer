@@ -42,7 +42,10 @@ JH_EN_RX([
   [/^Se așteaptă alegerile lui (.+)\.$/, "Waiting for $1's choices."],
   [/^Adversar: (.+)$/, "Opponent: $1"],
   [/^(.*)· alege încă$/, "$1· still choosing"],
-  [/^(.*)· ✓ salvat$/, "$1· ✓ saved"]
+  [/^(.*)· ✓ salvat$/, "$1· ✓ saved"],
+  [/^(\d+) reguli găsite · (\d+) fișe$/, "$1 rules found · $2 cards"],
+  [/^Sursă: Warhammer 40,000 Core Rules · (.+)\. Rezumat explicativ; textul oficial are prioritate\.$/, "Source: Warhammer 40,000 Core Rules · $1. Explanatory summary; the official text takes precedence."],
+  [/^(Bazele|Atac|Fazele turei|Teren & obiective|Stratageme & acțiuni|Avansat|Abilități|Meme Protocols) · (.+)$/, function(m,c,r){return window.JH_t(c)+" · "+r}]
 ]);
 JH_EN_RXI([
   [/(\d+) din (\d+)/g, "$1 of $2"],

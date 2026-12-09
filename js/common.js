@@ -9,6 +9,24 @@ function nice(e){var c=(e&&e.code)||"";if(c==="auth/weak-password")return "Parol
 
 var App={me:"",isAdmin:false,players:[],auth:null,db:null,onPlayers:function(){}};
 
+/* ===== Expirarea sesiunii: delogare după 24h fără activitate sau după 7 zile de la login.
+   Firebase ține login-ul la nesfârșit; noi ținem în localStorage (jh-sess) uid-ul, momentul login-ului
+   și ultima activitate (atingere, tastă, revenire în aplicație), comune pentru toate tab-urile. ===== */
+App.SESS_IDLE=24*3600*1000;App.SESS_MAX=7*24*3600*1000;
+App.sessGet=function(){try{return JSON.parse(localStorage.getItem("jh-sess"))||null}catch(e){return null}};
+App.sessSet=function(v){try{if(v)localStorage.setItem("jh-sess",JSON.stringify(v));else localStorage.removeItem("jh-sess")}catch(e){}};
+App.sessExpired=function(u){var x=App.sessGet(),now=Date.now();if(!x||x.uid!==u.uid)return false;return now-(x.last||0)>App.SESS_IDLE||now-(x.login||0)>App.SESS_MAX};
+App.sessTouch=function(u){var x=App.sessGet(),now=Date.now();if(!x||x.uid!==u.uid)x={uid:u.uid,login:now,last:now};else x.last=now;App.sessSet(x)};
+App.sessEnd=function(why){App.sessSet(null);try{if(why)sessionStorage.setItem("jh-sess-end",why)}catch(e){}App.auth.signOut().catch(function(){location.replace("index.html")})};
+App.sessWatch=function(u){
+  if(App._sessW)return;App._sessW=1;var lastW=0;
+  function act(){var now=Date.now();if(now-lastW<60000)return;lastW=now;if(App.auth.currentUser)App.sessTouch(App.auth.currentUser)}
+  function check(){var cu=App.auth.currentUser;if(cu&&App.sessExpired(cu))App.sessEnd("expired")}
+  ["pointerdown","keydown","touchstart"].forEach(function(t){document.addEventListener(t,act,{passive:true,capture:true})});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden){check();act()}});
+  setInterval(check,60000);
+};
+
 App.start=function(cb,onOut){
   var status=$("st");if(status){status.textContent="";status.dataset.firestoreErrors=""}
   function hideLoading(){document.documentElement.classList.remove("jh-auth-pending")}
@@ -19,6 +37,8 @@ App.start=function(cb,onOut){
   App.offlineBar();
   Data.load().then(function(){App.auth.onAuthStateChanged(async function(u){
     if(!u){if(onOut){onOut();hideLoading()}else{location.replace("index.html")}return}
+    if(App.sessExpired(u)){App.sessEnd("expired");return}
+    App.sessTouch(u);App.sessWatch(u);
     App.isAdmin=u.email===ADMIN_EMAIL;
     if(App.isAdmin){App.me="admin";}
     else {
@@ -89,7 +109,7 @@ App.nav=function(){
     '<div class="nav-more-panel" id="moreNavPanel" hidden>'+secondary.map(function(x){return link(x,'nav-more-link')}).join('')+
       (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
       '<button class="nav-logout" id="outMobile" type="button">⇥ Sign out · '+esc(App.me)+'</button></div>';
-  function signOut(e){if(e)e.preventDefault();App.auth.signOut().then(function(){location.href="index.html"})}
+  function signOut(e){if(e)e.preventDefault();App.sessSet(null);App.auth.signOut().then(function(){location.href="index.html"})}
   $("out").onclick=signOut;
   $("outMobile").onclick=signOut;
   var more=$("moreNav"),panel=$("moreNavPanel");

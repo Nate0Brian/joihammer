@@ -24,7 +24,7 @@
   /* dicționarele, după pagină */
   var page=(location.pathname.split("/").pop()||"index.html").replace(/\?.*$/,"")||"index.html";
   var areas=["ui","match","cp"];
-  if(/^rules/.test(page))areas.push("rules");
+  if(/^(rules|match)/.test(page))areas.push("rules");
   if(/^(dominatus|match|index)/.test(page))areas.push("dominatus","dominatus-data");
   var base=(document.currentScript&&document.currentScript.src||"js/i18n.js").replace(/i18n\.js(\?.*)?$/,"");
   areas.concat(["patterns"]).forEach(function(a){document.write('<script src="'+base+'i18n/en-'+a+'.js"><\/script>')});
@@ -33,7 +33,7 @@
   function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
   function buildPhrases(){
     phraseMap=Object.create(null);
-    var ks=Object.keys(D).filter(function(k){return k.length>=4&&/\p{L}/u.test(k)}).sort(function(a,b){return b.length-a.length});
+    var ks=Object.keys(D).filter(function(k){return k.length>=4&&k.length<=80&&/\p{L}/u.test(k)}).sort(function(a,b){return b.length-a.length});
     ks.forEach(function(k){phraseMap[k.toLowerCase()]=D[k]});
     prefixKeys=Object.keys(D).sort();
     phraseRe=ks.length?new RegExp("(?<![\\p{L}\\p{N}])(?:"+ks.map(esc).join("|")+")(?![\\p{L}\\p{N}])","giu"):/$^/;
@@ -70,7 +70,9 @@
 
   var SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1,NOSCRIPT:1,CODE:1};
   var ATTRS=["placeholder","title","aria-label","alt"];
-  var last=new WeakMap();
+  var last=new WeakMap(),lastA=new WeakMap();
+  function setA(el,a,v){var t=tr(v);if(t===v)return;var m=lastA.get(el);if(!m){m={};lastA.set(el,m)}m[a]=t;el.setAttribute(a,t)}
+  function seenA(el,a,v){var m=lastA.get(el);return !!m&&m[a]===v}
   function skipEl(el){
     for(var e=el;e&&e.nodeType===1;e=e.parentNode){if(SKIP[e.tagName]||e.hasAttribute("data-no-i18n")||e.isContentEditable)return true}
     return false;
@@ -81,7 +83,7 @@
     var t=tr(v);last.set(n,t);if(t!==v)n.nodeValue=t;
   }
   function doAttrs(el){
-    for(var i=0;i<ATTRS.length;i++){var a=ATTRS[i],v=el.getAttribute(a);if(v){var t=tr(v);if(t!==v)el.setAttribute(a,t)}}
+    for(var i=0;i<ATTRS.length;i++){var a=ATTRS[i],v=el.getAttribute(a);if(v&&!seenA(el,a,v))setA(el,a,v)}
     if(el.tagName==="INPUT"&&/^(button|submit|reset)$/i.test(el.type)&&el.value){var tv=tr(el.value);if(tv!==el.value)el.value=tv}
   }
   function walk(root){
@@ -95,7 +97,7 @@
     for(var i=0;i<recs.length;i++){var r=recs[i];
       if(r.type==="childList"){for(var j=0;j<r.addedNodes.length;j++)walk(r.addedNodes[j])}
       else if(r.type==="characterData")doText(r.target);
-      else if(r.type==="attributes"&&r.target.nodeType===1&&!skipEl(r.target)){var a=r.attributeName,v=r.target.getAttribute(a);if(v){var t=tr(v);if(t!==v)r.target.setAttribute(a,t)}}
+      else if(r.type==="attributes"&&r.target.nodeType===1&&!skipEl(r.target)){var a=r.attributeName,v=r.target.getAttribute(a);if(v&&!seenA(r.target,a,v))setA(r.target,a,v)}
     }
   });
   mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});

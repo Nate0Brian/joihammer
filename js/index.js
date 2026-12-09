@@ -81,6 +81,7 @@ async function login(){
     var email;
     if(u==="admin")email=ADMIN_EMAIL;
     else{var d=await App.db.collection("logins").doc(u).get();if(!d.exists)throw {code:"auth/user-not-found"};email=d.data().email}
+    App.sessSet(null);
     await App.auth.signInWithEmailAndPassword(email,p);
   }catch(e){$("lerr").textContent=nice(e)}
 }
@@ -102,3 +103,6 @@ App.start(function(){
   });
 },showLogin);
 if(App.auth){$("lb").onclick=login;$("lp").onkeydown=function(e){if(e.key==="Enter")login()}}
+
+/* mesaj după delogarea automată (sesiune expirată) */
+(function(){try{var w=sessionStorage.getItem("jh-sess-end");if(w){sessionStorage.removeItem("jh-sess-end");var e=document.getElementById("lerr");if(e)e.textContent="Sesiunea a expirat. Autentifică-te din nou."}}catch(x){}})();

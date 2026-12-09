@@ -963,3 +963,10 @@ p.jh-np-f{color:#9b8f7a}
 .cps-pv .jr-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.cps-pv-t{font-family:Cinzel,Georgia,serif;font-size:15px}
 .cps-pv .cps-tabs{top:-1px;background:var(--surface,#1c1915)}
 .cpt-pick [data-cp-preview]{width:auto}
+/* alegerea secundarei Combat Patrol înainte de meci */
+.cp-sec-pick{border:1px solid var(--brass);border-left-width:5px;border-radius:8px;margin:8px 0 10px;overflow:hidden}
+.cp-sec-pick .cp-patrol-choice-heading{color:#d7b66b;background:rgba(185,149,72,.14)}
+.cp-sec-opt{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border-top:1px solid rgba(255,255,255,.09);cursor:pointer;color:var(--text);font-size:14px;line-height:1.35}
+.cp-sec-opt input{accent-color:var(--brass);width:18px;height:18px;flex:0 0 18px;margin-top:2px}
+.cp-sec-opt small{opacity:.8;font-size:12.5px}
+.cp-sec-opt:has(input:checked){background:rgba(255,255,255,.08)}

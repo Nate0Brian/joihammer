@@ -1,13 +1,39 @@
 // Network-first: mereu versiunea nouă când ești online, copie salvată când nu ești.
-var V="joihammer-2026-12-09-v23";
-self.addEventListener("install",function(){self.skipWaiting()});
+var V="joihammer-2026-12-09-v25";
+/* Precache: ce trebuie ca un meci să meargă fără semnal (pagini, scripturi, reguli, fișele Combat Patrol, dicționarele EN).
+   Se descarcă o dată, la instalarea fiecărei versiuni; un fișier care eșuează nu blochează restul. */
+var PRE=["./","index.html","match.html","rules.html","combat-patrol.html","stratagems.html","missions.html","profile.html","tournaments.html","friendly.html","watch.html","stats.html",
+  "css/style.css","css/fx.css","manifest.webmanifest","icons/icon-192.png",
+  "js/config.js","js/common.js","js/data.js","js/fx.js","js/i18n.js","js/index.js","js/match.js","js/rules.js","js/rules-ui.js","js/rules-data.js",
+  "js/combat-patrol.js","js/cp-sheets.js","js/cp-patrols.js","js/combat-patrol-armamentarium.js","js/combat-patrol-content.js","js/core-stratagems.js",
+  "js/missions.js","js/profile.js","js/tournaments.js","js/tourney.js","js/friendly.js","js/watch.js","js/stats.js",
+  "js/i18n/en-ui.js","js/i18n/en-match.js","js/i18n/en-cp.js","js/i18n/en-rules.js","js/i18n/en-patterns.js","js/i18n/en-dominatus.js","js/i18n/en-dominatus-data.js",
+  "data/missions.json","data/detachments.json","data/combat-patrol.json",
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
+self.addEventListener("install",function(e){
+  self.skipWaiting();
+  e.waitUntil(caches.open(V).then(function(ch){return Promise.all(PRE.map(function(u){
+    var req=/^https:/.test(u)?new Request(u,{mode:"cors"}):new Request(u,{cache:"reload"});
+    return fetch(req).then(function(res){if(res.ok)return ch.put(u,res)}).catch(function(){});
+  }))}));
+});
 self.addEventListener("activate",function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==V}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}));
 });
+/* biblioteci externe cu versiune fixă (Firebase SDK, fonturi): cache-first — nu se schimbă, iar fără ele pagina nu pornește offline */
+var STATIC_X=/^https:\/\/(www\.gstatic\.com\/firebasejs\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
 self.addEventListener("fetch",function(e){
   var r=e.request;
-  if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(fetch(r.mode==="navigate"?r:new Request(r,{cache:"no-cache"})).then(function(res){var c=res.clone();caches.open(V).then(function(ch){ch.put(r,c)});return res}).catch(function(){return caches.match(r)}));
+  if(r.method!=="GET")return;
+  if(STATIC_X.test(r.url)){
+    e.respondWith(caches.match(r.url).then(function(hit){return hit||fetch(r).then(function(res){if(res.ok||res.type==="opaque"){var c=res.clone();caches.open(V).then(function(ch){ch.put(r.url,c)})}return res})}));
+    return;
+  }
+  if(new URL(r.url).origin!==location.origin)return;
+  e.respondWith(fetch(r.mode==="navigate"?r:new Request(r,{cache:"no-cache"})).then(function(res){var c=res.clone();if(res.ok)caches.open(V).then(function(ch){ch.put(r,c)});return res}).catch(function(){
+    /* match.html?id=… etc.: fără semnal, servim pagina salvată indiferent de parametri */
+    return caches.match(r).then(function(hit){return hit||caches.match(r,{ignoreSearch:true})});
+  }));
 });
 
 // click pe notificare: deschide pagina meciului / turneului (sau aduce aplicația în față)

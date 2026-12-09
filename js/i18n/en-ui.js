@@ -689,4 +689,9 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Echipament":"Wargear",
 "Alege misiunea secundară (una singură, pentru tot meciul)":"Choose your secondary mission (only one, for the whole match)",
 "Alege misiunea secundară ca să poți confirma.":"Choose your secondary mission to confirm.",
-"Aleasă înainte de meci; nu se mai poate schimba.":"Chosen before the match; it can no longer be changed."});
+"Aleasă înainte de meci; nu se mai poate schimba.":"Chosen before the match; it can no longer be changed.",
+"Combat Patrol-ul":"Combat Patrol",
+"Enhancement (maximum unul)":"Enhancement (one at most)",
+"Misiunea secundară (una singură, pentru tot meciul)":"Secondary mission (only one, for the whole match)",
+"Caută patrula sau facțiunea…":"Search patrol or faction…",
+"▶ Meciul tău de turneu":"▶ Your tournament match"});

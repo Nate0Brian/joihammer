@@ -15,8 +15,11 @@ function drawResume(ms){
     return "Runda "+(Math.floor(m.turn/2)+1)+"/5 · "+(act===me?"<b>e tura ta</b>":"tura adversarului");
   }
   var urgent=live.filter(function(m){var me=m.a===App.me?"a":"b";if(m.status==="confirm")return m.pBy!==me;if(m.first==null||m.turn>=10)return true;return (m.turn%2===0?m.first:(m.first==="a"?"b":"a"))===me});
-  var m=(urgent[0]||live[0]),tb=tableOf(m);
-  $("resume").innerHTML='<a class="resume-card" href="match.html?id='+m.id+'"><span class="resume-k">▶ Continuă meciul'+(tb?' · Masa '+tb:'')+'</span><b>'+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+todo(m)+' · '+App.score(m)+'</span></a>'+(live.length>1?'<p class="legend">Mai ai '+(live.length-1)+' meci'+(live.length>2?'uri':'')+' în desfășurare, mai jos.</p>':'');
+  /* meciul de turneu are prioritate: rundele se joacă pe mai multe zile, deci jucătorul trebuie să-l vadă imediat */
+  var tour=function(x){return x.type==="tournament"};
+  var m=(urgent.filter(tour)[0]||live.filter(tour)[0]||urgent[0]||live[0]),tb=tableOf(m),opp=m.a===App.me?m.b:m.a;
+  var head=tour(m)?'▶ Meciul tău de turneu'+(m.ri!=null?' · Runda '+(m.ri+1):'')+(tb?' · Masa '+tb:''):'▶ Continuă meciul'+(tb?' · Masa '+tb:'');
+  $("resume").innerHTML='<a class="resume-card'+(tour(m)?' is-tour':'')+'" href="match.html?id='+m.id+'"><span class="resume-k">'+head+'</span><b>'+(tour(m)?'vs '+esc(opp):esc(m.a)+' vs '+esc(m.b))+'</b><span>'+todo(m)+' · '+App.score(m)+'</span></a>'+(live.length>1?'<p class="legend">Mai ai '+(live.length-1)+' meci'+(live.length>2?'uri':'')+' în desfășurare, mai jos.</p>':'');
 }
 /* Secțiunea „Combat Patrol tournament”: înscrieri în care jucătorul trebuie să-și aleagă patrula + meciurile lui de turneu CP */
 function drawCPT(){

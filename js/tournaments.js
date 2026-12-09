@@ -54,6 +54,7 @@ function pickEditor(t,n){
   return '<div class="cpt-pick" data-k="'+esc(k)+'">'
     +'<select data-act="cpt-ed" data-k="'+esc(k)+'" aria-label="Ediția"><option value="11"'+(d.ed==="11"?' selected':'')+'>11th Edition</option><option value="10"'+(d.ed==="10"?' selected':'')+'>10th Edition</option></select>'
     +'<select data-act="cpt-pid" data-k="'+esc(k)+'" aria-label="Combat Patrol"><option value="">Alege Combat Patrol-ul…</option>'+CPPatrols.optionsHtml(d.ed,d.pid)+'</select>'
+    +(d.pid&&window.JHCP?'<button type="button" class="sm ghost" data-cp-preview="'+esc(d.pid)+'">📄 Vezi fișa</button>':'')
     +'<button class="sm" data-act="cpt-save" data-id="'+t.id+'" data-p="'+esc(n)+'"'+(d.pid?'':' disabled')+'>'+(cur.patrolId?'Schimbă':'Salvează')+'</button></div>';
 }
 function registrationHtml(t){

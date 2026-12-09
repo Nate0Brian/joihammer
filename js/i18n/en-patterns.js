@@ -44,6 +44,10 @@ JH_EN_RX([
   [/^(.*)· alege încă$/, "$1· still choosing"],
   [/^(.*)· ✓ salvat$/, "$1· ✓ saved"],
   [/^(\d+) reguli găsite · (\d+) fișe$/, "$1 rules found · $2 cards"],
+  [/^(.+) · (\d+) unități( · .+)?$/, function(m,a,n,b){return a+" · "+n+(n==="1"?" unit":" units")+(b||"")}],
+  [/^(\d+) patrule · ✓ = verificat cu sursa oficială · ☆ pune patrula ta prima în listă$/, "$1 patrols · ✓ = checked against the official source · ☆ puts your patrol at the top of the list"],
+  [/^·\s*(\d+%) victorii în (\d+) meciuri$/, "· $1 wins in $2 matches"],
+  [/^Forma \(ultimele (\d+), cel mai recent primul\)$/, "Form (last $1, most recent first)"],
   [/^Sursă: Warhammer 40,000 Core Rules · (.+)\. Rezumat explicativ; textul oficial are prioritate\.$/, "Source: Warhammer 40,000 Core Rules · $1. Explanatory summary; the official text takes precedence."],
   [/^(Bazele|Atac|Fazele turei|Teren & obiective|Stratageme & acțiuni|Avansat|Abilități|Meme Protocols) · (.+)$/, function(m,c,r){return window.JH_t(c)+" · "+r}]
 ]);

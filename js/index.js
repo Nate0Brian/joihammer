@@ -70,7 +70,9 @@ function draw(ms){
     if(m.b===App.me)return '<div class="card"><b>'+esc(m.a)+'</b> te invită la un meci '+(m.type==='combat-patrol'?'Combat Patrol':'amical')+'.<div class="vpb"><button class="sm" data-act="acc" data-id="'+m.id+'">Acceptă</button><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Refuză</button></div></div>';
     if(m.a===App.me)return '<div class="card">Invitație trimisă lui <b>'+esc(m.b)+'</b> · în așteptare.<div class="vpb"><button class="sm ghost" data-act="cancel" data-id="'+m.id+'">Anulează invitația</button></div></div>';
     return '';
-  }).join(""):'<p class="empty">Nicio invitație în așteptare.</p>';
+  }).join(""):'';
+  /* invitațiile apar sus, sub „Continuă meciul”, doar când există */
+  $("invSec").hidden=!$("inv").innerHTML;
   $("camp").innerHTML=campaigns.length?campaigns.map(App.matchRow).join(""):'<p class="empty">Niciun meci de campanie programat sau în desfășurare.</p>';
   $("act").innerHTML=act.length?act.map(App.matchRow).join(""):'<p class="empty">Niciun meci în desfășurare.</p>';
   $("done").innerHTML=done.length?done.map(App.matchRow).join(""):'<p class="empty">Încă niciun meci încheiat.</p>';

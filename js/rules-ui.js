@@ -106,7 +106,7 @@ window.JHRulesSheet=(function(){
     ensureData(function(){
       if(!el)build();
       st.q=q||"";st.open=null;el.querySelector(".jr-q").value=st.q;paint();
-      el.hidden=false;document.body.classList.add("modal-open");
+      document.body.appendChild(el);el.hidden=false;document.body.classList.add("modal-open");
       if(!matchMedia("(pointer:coarse)").matches)el.querySelector(".jr-q").focus();
     });
   }
@@ -117,7 +117,7 @@ window.JHRulesSheet=(function(){
       if(!el)build();
       var r=JHRules.byId(id);
       st.q=r?"":(fallbackQ||String(id).replace(/-/g," "));st.open=r?id:null;el.querySelector(".jr-q").value=st.q;paint();
-      el.hidden=false;document.body.classList.add("modal-open");
+      document.body.appendChild(el);el.hidden=false;document.body.classList.add("modal-open");
     });
   }
   return {open:open,openRule:openRule,close:close};

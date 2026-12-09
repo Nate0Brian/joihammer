@@ -35,7 +35,7 @@ window.JHCP=(function(){
       var P=arm();Object.keys(P).some(function(k){var o=P[k];if(o===src||o.faction!==r.faction||String(o.edition)!==String(r.edition))return false;
         var ar=(o.rules||[]).filter(function(x){return x.type==="Army Rule"});ar.forEach(function(x){r.rules.unshift(JSON.parse(JSON.stringify(x)))});return ar.length>0});
     }
-    var arN=r.rules.filter(function(x){return x.type==="Army Rule"}).map(function(x){return x.name.toLowerCase()}),seen={},cnt={};
+    var arN=r.rules.filter(function(x){return x.type==="Army Rule"}).map(function(x){return slug(x.name)}),seen={},cnt={};
     (r.units||[]).forEach(function(u){cnt[u.name]=(cnt[u.name]||0)+1});
     (r.units||[]).forEach(function(u){var n=(seen[u.name]=(seen[u.name]||0)+1);u.__a="u-"+slug(u.name)+(n>1?"-"+n:"");u.__t=cnt[u.name]>1?u.name+" ("+n+")":u.name;u.__ar=arN});
     return r;
@@ -62,7 +62,8 @@ window.JHCP=(function(){
   function weaponRow(p){
     var c=p.characteristics||{},melee=p.type==="Melee Weapons",parts=[];
     if(!melee)parts.push(c.Range||"—");
-    parts.push("A"+(c.A||"—"),(melee?"WS ":"BS ")+(c.WS||c.BS||"—"),"S"+(c.S||"—"),"AP"+(c.AP||"—"),"D"+(c.D||"—"));
+    function st(k,v){v=String(v||"—");return k+(/^[A-Za-z]/.test(v)?" ":"")+v}
+    parts.push(st("A",c.A),(melee?"WS ":"BS ")+(c.WS||c.BS||"—"),st("S",c.S),st("AP",c.AP),st("D",c.D));
     var kws=String(c.Keywords||"").split(/\s*,\s*/).filter(function(x){return x&&x!=="-"});
     return '<div class="cps-wpn"><div class="cps-wpn-h"><b>'+e(p.name)+'</b><span>'+e(parts.join(" · "))+'</span></div>'+(kws.length?'<div class="cps-kws">'+kws.map(kwChip).join("")+'</div>':'')+'</div>';
   }
@@ -78,7 +79,7 @@ window.JHCP=(function(){
       if(/^leader$/i.test(n)){lead=d;return}
       var id=ruleIdFor(n);
       if(known(id)&&d.length<40){chips.push('<button type="button" class="cpk" data-rule-id="'+e(id)+'">'+e(n+(d&&!/^[A-Z ]+$/.test(d)&&d!==n?" "+d:""))+'</button>');return}
-      if(!d&&(u.__ar||[]).indexOf(n.toLowerCase())>=0){chips.push('<button type="button" class="cpk" data-jump="r-'+e(slug(n))+'" title="Army Rule">'+e(n)+' ↗</button>');return}
+      if(!d&&(u.__ar||[]).indexOf(slug(n))>=0){chips.push('<button type="button" class="cpk" data-jump="r-'+e(slug(n))+'" title="Army Rule">'+e(n)+' ↗</button>');return}
       if(!d){chips.push('<span class="cpk plain">'+e(n)+'</span>');return}
       long.push(p);
     });
@@ -123,7 +124,12 @@ window.JHCP=(function(){
         (c.When?'<p><b>WHEN</b> '+text(c.When)+'</p>':'')+(c.Target?'<p><b>TARGET</b> '+text(c.Target)+'</p>':'')+(c.Effect?'<p><b>EFFECT</b> '+text(c.Effect)+'</p>':'')+(c.Restrictions?'<p><b>RESTRICTIONS</b> '+text(c.Restrictions)+'</p>':'')+'</article>'}).join("")||'<p class="empty">Nu există stratageme locale pentru această patrulă.</p>';
   }
   function missionHtml(r){
-    var m=r.mission;if(!m)return '<p class="empty">Misiunea acestei patrule nu este disponibilă local.</p>';
+    var m=r.mission;
+    if(!m){
+      var sec=(r.rules||[]).filter(function(x){return x.type==="Secondary Objective"});
+      if(String(r.edition)==="10")return '<p class="cps-kwline">În ediția 10, misiunea primară se alege din pachetul de misiuni Combat Patrol și e aceeași pentru ambele patrule; în aplicație, meciul folosește misiunea de rezervă. Patrula ta aduce obiectivele secundare de mai jos.</p>'+(sec.length?'<h4 class="cps-h">Obiective secundare</h4>'+sec.map(ruleCard).join(""):'');
+      return '<p class="empty">Misiunea acestei patrule nu este disponibilă local.</p>';
+    }
     return '<article class="cps-rule"><header><h3>'+e(m.name)+'</h3>'+(m.status==="fan-made-fallback"||m.fanMade?'<span>neoficială</span>':'')+'</header>'+(m.summary?'<p>'+text(m.summary)+'</p>':'')+(m.missionRule?'<b class="cps-k">Mission rule</b><p>'+text(m.missionRule)+'</p>':'')+
       (m.scoring||[]).map(function(x){return '<p>• '+text(x)+'</p>'}).join("")+(m.deployment?'<b class="cps-k">Deployment</b><p>'+text(m.deployment)+'</p>':'')+(m.note?'<p class="cps-kwline">'+text(m.note)+'</p>':'')+'</article>';
   }
@@ -131,14 +137,34 @@ window.JHCP=(function(){
   var TABS=[["rules","Reguli"],["units","Unități"],["strats","Stratageme"],["mission","Misiune"]];
   function tabsHtml(cur){return '<div class="cps-tabs" role="tablist">'+TABS.map(function(t){return '<button type="button" role="tab" data-cps-tab="'+t[0]+'" class="'+(t[0]===cur?'on':'')+'" aria-selected="'+(t[0]===cur)+'">'+t[1]+'</button>'}).join("")+'</div>'}
   function bodyHtml(r,tab){return tab==="units"?unitsHtml(r):tab==="strats"?stratsHtml(r):tab==="mission"?missionHtml(r):rulesHtml(r)}
+  /* previzualizare fișă (la alegerea patrulei în turneu / meci): panou lateral cu aceleași tab-uri ca în bibliotecă */
+  var PV=null,PVK=null;
+  function preview(key,tab){
+    var r=record(key);if(!r)return;PVK=key;
+    if(!PV){PV=document.createElement("div");PV.className="jr-sheet cps-pv";PV.hidden=true;
+      PV.innerHTML='<div class="jr-sheet-panel" role="dialog" aria-modal="true"><div class="jr-sheet-head"><b class="cps-pv-t"></b><button type="button" class="jr-x" aria-label="Închide">×</button></div><div class="jr-sheet-body"></div></div>';
+      document.body.appendChild(PV);
+      PV.addEventListener("click",function(ev){
+        if(ev.target===PV||ev.target.closest(".jr-x")){PV.hidden=true;if(!document.querySelector(".strat-modal:not([hidden])"))document.body.classList.remove("modal-open");return}
+        var tb=ev.target.closest("[data-cps-tab]");if(tb){ev.stopPropagation();preview(PVK,tb.getAttribute("data-cps-tab"))}
+      });
+      document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&PV&&!PV.hidden)PV.querySelector(".jr-x").click()});
+    }
+    tab=tab||"units";
+    PV.querySelector(".cps-pv-t").textContent=shortName(r)+" · "+(r.faction||"");
+    var b=PV.querySelector(".jr-sheet-body");b.innerHTML='<div class="cps-wrap">'+tabsHtml(tab)+bodyHtml(r,tab)+'</div>';b.scrollTop=0;
+    PV.hidden=false;document.body.classList.add("modal-open");
+  }
   /* clicuri comune: keyword → regulă, salt la unitate */
   document.addEventListener("click",function(ev){
+    var pv=ev.target.closest&&ev.target.closest("[data-cp-preview]");
+    if(pv){ev.preventDefault();ev.stopPropagation();preview(pv.getAttribute("data-cp-preview"));return}
     var k=ev.target.closest&&ev.target.closest("[data-rule-id]");
     if(k&&window.JHRulesSheet){ev.preventDefault();JHRulesSheet.openRule(k.getAttribute("data-rule-id"));return}
     var j=ev.target.closest&&ev.target.closest("[data-jump]");
-    if(j){var id=j.getAttribute("data-jump"),t=document.getElementById(id),tab=document.querySelector('[data-cps-tab="rules"]');
+    if(j){var id=j.getAttribute("data-jump"),t=document.getElementById(id),tab=(j.closest(".jr-sheet-body")||document).querySelector('[data-cps-tab="rules"]');
       if(!t&&id.indexOf("r-")===0&&tab){tab.click();t=document.getElementById(id)}
       if(t){t.scrollIntoView({behavior:"smooth",block:"start"});t.classList.add("cps-flash");setTimeout(function(){t.classList.remove("cps-flash")},1200)}}
   });
-  return {CAT:CAT,GROUPS:GROUPS,list:list,record:record,shortName:shortName,unitHtml:unitHtml,unitsHtml:unitsHtml,rulesHtml:rulesHtml,stratsHtml:stratsHtml,missionHtml:missionHtml,tabsHtml:tabsHtml,bodyHtml:bodyHtml,TABS:TABS};
+  return {preview:preview,CAT:CAT,GROUPS:GROUPS,list:list,record:record,shortName:shortName,unitHtml:unitHtml,unitsHtml:unitsHtml,rulesHtml:rulesHtml,stratsHtml:stratsHtml,missionHtml:missionHtml,tabsHtml:tabsHtml,bodyHtml:bodyHtml,TABS:TABS};
 })();

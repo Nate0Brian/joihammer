@@ -1,20 +1,59 @@
-/* Combat Patrol entry point: Firestore invitations + edition-specific reference library. */
-var CPDB=null,CPSEL='space-marines',CPQ='',CPARCH='11',CPMATCHES=[];
+/* Combat Patrol: biblioteca de patrule (listă grupată + ecran de patrulă cu taburi) + invitații.
+   Fișele sunt desenate de js/cp-sheets.js (JHCP); keyword-urile deschid regulile din js/rules-ui.js. */
+var CPED="11",CPQ="",CPMATCHES=[],CPFAVK="jh-cpfav";
+try{CPED=localStorage.getItem("jh-cp-ed")||"11"}catch(e){}
 function cpEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function cpList(ed){if(ed==='10new'||ed==='11'){var cat=ed==='10new'?'10-new':'11-current';return Object.keys((window.CP_ARMAMENTARIUM||{}).patrols||{}).map(function(k){return CP_ARMAMENTARIUM.patrols[k]}).filter(function(r){return r.category===cat}).map(function(r){return{id:r.id,name:r.displayName||r.name,group:r.group,sourceFaction:r.faction,armamentarium:true}})}if(!CPDB)return[];return CPDB.factions.filter(function(f){return f.edition10Available!==false}).map(function(f){return{id:f.id,name:f.name,group:f.group,pdf10:f.pdf10,sourceFaction:f.name}})}
-function cpPatrol(ed,id){return cpList(ed).filter(function(x){return x.id===id})[0]||cpList(ed)[0]}
-function cpArchiveHtml(){var list=cpList(CPARCH).filter(function(f){return(f.name+' '+f.group+' '+(f.sourceFaction||'')).toLowerCase().indexOf(CPQ.toLowerCase())>=0}),selected=cpPatrol(CPARCH,CPSEL);if(!selected){selected=list[0]||cpList(CPARCH)[0];if(selected)CPSEL=selected.id}if(!selected)return'<p class="cp-note">Nu există intrări pentru ediția selectată.</p>';var key=CPARCH+':'+selected.id,rec=(selected.armamentarium&&window.CP_ARMAMENTARIUM?CP_ARMAMENTARIUM.patrols[(CPARCH==='10new'?'10-new':'11-current')+':'+selected.id]:((window.CP_CONTENT&&CP_CONTENT.patrols[key])||null));return '<section class="cp-panel"><span class="cp-kicker">FIELD MANUAL</span><h2>Biblioteca Combat Patrol</h2><p class="cp-note">Conținutul disponibil este afișat direct în JoiHammer. Intrările fără date verificate sunt marcate ca în lucru; nu deschidem site-uri sau PDF-uri externe.</p><div class="cp-controls"><label class="opt">Ediția arhivei<select id="cpArchiveEdition"><option value="11" '+(CPARCH==='11'?'selected':'')+'>11th Edition – Current</option><option value="10new" '+(CPARCH==='10new'?'selected':'')+'>10th Edition – New patrols</option><option value="10" '+(CPARCH==='10'?'selected':'')+'>10th Edition – Original patrols</option></select></label><label class="opt">Caută facțiunea / patrula<input id="cpSearch" type="search" value="'+cpEsc(CPQ)+'" placeholder="Ex. Astra Militarum"></label></div><div class="legend">Patrule listate: <b>'+cpList(CPARCH).length+'</b> · conținut local complet/rezumat disponibil: <b>'+(selected.armamentarium?cpList(CPARCH).length:Object.keys(CP_CONTENT.patrols).filter(function(k){return k.indexOf(CPARCH+':')===0}).length)+'</b></div><div class="cp-factions">'+list.map(function(f){return'<button type="button" class="cp-faction" data-cp-faction="'+cpEsc(f.id)+'" aria-pressed="'+(f.id===selected.id)+'"><b>'+cpEsc(f.name)+'</b><small>'+cpEsc(f.group)+' · '+cpEsc(f.sourceFaction||'')+'</small></button>'}).join('')+'</div><section class="cp-detail"><h3>'+cpEsc(selected.name)+'</h3>'+(rec?'<span class="cp-status">Conținut local structurat · '+(selected.armamentarium?'catalog comunitar Armamentarium; verifică proveniența fiecărei patrule':'bibliotecă JoiHammer')+'</span>'+(selected.armamentarium?cpRenderArmamentarium(rec):cpRenderRecord(rec)):'<p class="cp-status">Conținutul acestei patrule nu este încă inclus în biblioteca locală. Nu afișăm link extern și nu inventăm reguli.</p>')+'</section></section>'}
-
-function cpStratagemTiming(when){var w=String(when||'').toLowerCase();if(/opponent|enemy|adversary|adversarul|inamic/.test(w))return{cls:'cp-time-opponent',label:'TURA ADVERSARULUI',color:'red'};if(/any phase|either player|either turn|any player's turn|oricare fază|oricare tura|orice fază/.test(w))return{cls:'cp-time-either',label:'TURA ORICĂRUI JUCĂTOR',color:'green'};return{cls:'cp-time-your',label:'TURA TA',color:'blue'}}
-function cpRenderArmamentarium(r){var h='<p class="cp-note">'+cpEsc(r.faction||'')+' · '+cpEsc(r.group||'')+' · '+(r.edition===11?'11th Edition':'10th Edition')+'</p>';
-function profile(p){var pairs=Object.keys(p.characteristics||{}).map(function(k){return'<tr><th>'+cpEsc(k)+'</th><td>'+cpEsc(p.characteristics[k]||'—')+'</td></tr>'}).join('');return'<div class="cp-profile"><b>'+cpEsc(p.name)+' · '+cpEsc(p.type)+'</b><table>'+pairs+'</table></div>'}
-(r.rules||[]).filter(function(p){return p.type!=='Stratagem'}).forEach(function(p){h+='<article class="cp-content-card"><h4>'+cpEsc(p.type)+' · '+cpEsc(p.name)+'</h4>'+profile(p)+'</article>'});
-(r.rules||[]).filter(function(p){return p.type==='Stratagem'}).forEach(function(p){var c=p.characteristics||{},t=cpStratagemTiming(c.When||c.WHEN||'');h+='<article class="cp-content-card cp-stratagem '+t.cls+'"><div class="cp-stratagem-head"><h4>'+cpEsc(p.name)+'</h4><span class="cp-time-pill">'+t.label+'</span></div><small>'+cpEsc(c.CP||'')+' CP · '+cpEsc(c.Type||'Combat Patrol Stratagem')+'</small>'+(c.When?'<p><b>WHEN</b> '+cpEsc(c.When)+'</p>':'')+(c.Target?'<p><b>TARGET</b> '+cpEsc(c.Target)+'</p>':'')+(c.Effect?'<p><b>EFFECT</b> '+cpEsc(c.Effect)+'</p>':'')+(c.Restrictions?'<p><b>RESTRICTIONS</b> '+cpEsc(c.Restrictions)+'</p>':'')+'</article>'});
-(r.units||[]).forEach(function(u){h+='<article class="cp-content-card"><h4>'+cpEsc(u.name)+' <span>'+cpEsc(u.models==null?'':u.models)+' models</span></h4><p class="cp-note">'+cpEsc((u.keywords||[]).join(' · '))+'</p>'+(u.profiles||[]).map(profile).join('')+(u.wargear||[]).map(function(w){return'<div><b>'+cpEsc(w.name)+'</b>'+(w.profiles||[]).map(profile).join('')+'</div>'}).join('')+'</article>'});
-if(r.mission){h+='<article class="cp-content-card cp-mission-card"><h4>Mission · '+cpEsc(r.mission.name)+'</h4><p>'+cpEsc(r.mission.summary||'')+'</p>'+(r.mission.missionRule?'<p><b>MISSION RULE</b> '+cpEsc(r.mission.missionRule)+'</p>':'')+(r.mission.scoring||[]).map(function(x){return'<p>• '+cpEsc(x)+'</p>'}).join('')+(r.mission.deployment?'<p><b>Deployment:</b> '+cpEsc(r.mission.deployment)+'</p>':'')+(r.mission.note?'<p class="cp-note">'+cpEsc(r.mission.note)+'</p>':'')+'</article>'}
-return h+'<p class="cp-note">Date importate din catalogul XML local. Catalogul nu include puncte, conform designului sursei.</p>'}
-function cpRenderRecord(r){var h='';(r.armyRules||[]).forEach(function(x){h+='<article class="cp-content-card"><h4>Army Rule · '+cpEsc(x.name)+'</h4><p>'+cpEsc(x.text)+'</p></article>'});(r.detachmentRules||[]).forEach(function(x){h+='<article class="cp-content-card"><h4>Patrol Rule · '+cpEsc(x.name)+'</h4><p>'+cpEsc(x.text)+'</p></article>'});(r.enhancements||[]).forEach(function(x){h+='<article class="cp-content-card"><h4>Enhancement · '+cpEsc(x.name)+'</h4><small>'+cpEsc(x.unit)+'</small><p>'+cpEsc(x.text)+'</p></article>'});(r.stratagems||[]).forEach(function(x){h+='<article class="cp-content-card"><h4>'+cpEsc(x.name)+' <span>'+x.cp+' CP</span></h4><small>'+cpEsc(x.phase)+'</small><p><b>WHEN</b> '+cpEsc(x.when)+'</p><p><b>TARGET</b> '+cpEsc(x.target)+'</p><p><b>EFFECT</b> '+cpEsc(x.effect)+'</p></article>'});(r.units||[]).forEach(function(x){h+='<article class="cp-content-card"><h4>'+cpEsc(x.name)+' <span>'+cpEsc(x.models)+' models</span></h4><p><b>Profile:</b> '+cpEsc(x.profile)+'</p>';if((x.weapons||[]).length)h+='<p><b>Weapons:</b><br>'+x.weapons.map(cpEsc).join('<br>')+'</p>';if((x.abilities||[]).length)h+='<p><b>Abilities:</b><br>'+x.abilities.map(cpEsc).join('<br>')+'</p>';h+='</article>'});if(r.mission){h+='<article class="cp-content-card"><h4>Mission · '+cpEsc(r.mission.name)+'</h4><p>'+cpEsc(r.mission.summary||'')+'</p>'+(r.mission.scoring||[]).map(function(x){return'<p>• '+cpEsc(x)+'</p>'}).join('')+(r.mission.actions||[]).map(function(x){return'<p><b>'+cpEsc(x.name)+'</b> · '+cpEsc(x.starts)+' · '+cpEsc(x.limit)+'<br>'+cpEsc(x.unit)+'<br>'+cpEsc(x.effect)+'</p>'}).join('')+'</article>'}return h}
-function cpRender(){var host=$('cpLibrary');if(!host||!CPDB)return;host.innerHTML=cpArchiveHtml();var q=$('cpSearch');if(q)q.oninput=function(){var pos=this.selectionStart;CPQ=this.value;cpRender();var n=$('cpSearch');if(n){n.focus();n.setSelectionRange(pos,pos)}};var ae=$('cpArchiveEdition');if(ae)ae.onchange=function(){CPARCH=this.value;CPQ='';CPSEL=cpList(CPARCH)[0].id;cpRender()};host.querySelectorAll('[data-cp-faction]').forEach(function(b){b.onclick=function(){CPSEL=this.getAttribute('data-cp-faction');cpRender()}})}
+function cpFavs(){try{return JSON.parse(localStorage.getItem(CPFAVK))||[]}catch(e){return []}}
+function cpToggleFav(k){var f=cpFavs(),on=f.indexOf(k)<0;f=f.filter(function(x){return x!==k});if(on)f.unshift(k);try{localStorage.setItem(CPFAVK,JSON.stringify(f))}catch(e){}return on}
+function cpRoute(){var h=location.hash.replace(/^#/,""),o={};h.split("&").forEach(function(p){var i=p.indexOf("=");if(i>0)o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});return o}
+function cpGo(key,tab){location.hash=key?"p="+encodeURIComponent(key)+"&t="+(tab||"rules"):""}
+var CP_EDS=[["11","Ediția 11"],["10new","10 · patrule noi"],["10","10 · originale"]];
+function cpRow(p,favs){
+  var f=favs.indexOf(p.key)>=0,v=p.verify&&p.verify.status;
+  return '<div class="cpl-row"><button type="button" class="cpl-open" data-open="'+cpEsc(p.key)+'"><b>'+cpEsc(p.name)+(v?' <span class="cpl-ok" title="'+cpEsc(p.verify.label||"Verificat")+'">✓</span>':'')+'</b><span>'+cpEsc(p.faction)+' · '+p.units+' unități'+(p.fd?' · '+cpEsc(p.fd):'')+'</span></button>'+
+    '<button type="button" class="jr-star'+(f?' on':'')+'" data-cpfav="'+cpEsc(p.key)+'" aria-pressed="'+f+'" aria-label="Favorite">'+(f?'★':'☆')+'</button></div>';
+}
+function cpListHtml(){
+  var all=JHCP.list(CPED),q=CPQ.toLowerCase().trim(),favs=cpFavs();
+  var L=q?all.filter(function(p){return (p.name+" "+p.faction+" "+p.group).toLowerCase().indexOf(q)>=0}):all;
+  var h='<section class="cp-panel cpl"><div class="cpl-top"><input id="cpSearch" type="search" value="'+cpEsc(CPQ)+'" placeholder="Caută patrula sau facțiunea"><div class="cpl-eds">'+
+    CP_EDS.map(function(x){return '<button type="button" class="sm ghost'+(x[0]===CPED?' on':'')+'" data-ed="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+  var mine=all.filter(function(p){return favs.indexOf(p.key)>=0});
+  if(mine.length&&!q)h+='<h3 class="cpl-h">★ Patrulele mele</h3>'+mine.map(function(p){return cpRow(p,favs)}).join("");
+  JHCP.GROUPS.concat(L.map(function(p){return p.group}).filter(function(g,i,a){return JHCP.GROUPS.indexOf(g)<0&&a.indexOf(g)===i})).forEach(function(g){
+    var G=L.filter(function(p){return p.group===g});if(!G.length)return;
+    h+='<details class="cpl-g" open><summary>'+cpEsc(g)+' <span>'+G.length+'</span></summary>'+G.map(function(p){return cpRow(p,favs)}).join("")+'</details>';
+  });
+  if(!L.length)h+='<p class="empty">Nicio patrulă pentru căutarea aceasta.</p>';
+  h+='<p class="cps-kwline">'+all.length+' patrule · ✓ = verificat cu sursa oficială · ☆ pune patrula ta prima în listă</p>';
+  return h+'</section>';
+}
+function cpPatrolHtml(key,tab){
+  var r=JHCP.record(key);if(!r)return null;
+  var f=cpFavs().indexOf(key)>=0,ed=r.edition===11?"Ediția 11":"Ediția 10";
+  return '<section class="cp-panel cpv"><button type="button" class="cpv-back" data-back>‹ Toate patrulele</button>'+
+    '<div class="cpv-head"><div><div class="jr-meta">'+cpEsc(r.faction)+' · '+cpEsc(r.group)+' · '+ed+'</div><h2>'+cpEsc(JHCP.shortName(r))+'</h2></div>'+
+    '<button type="button" class="jr-star'+(f?' on':'')+'" data-cpfav="'+cpEsc(key)+'" aria-pressed="'+f+'" aria-label="Favorite">'+(f?'★':'☆')+'</button></div>'+
+    (r.verify?'<p class="cpv-verify">✓ '+cpEsc(r.verify.label||"Verificat")+'</p>':'')+
+    JHCP.tabsHtml(tab)+'<div class="cpv-body">'+JHCP.bodyHtml(r,tab)+'</div></section>';
+}
+function cpRender(){
+  var host=$("cpLibrary");if(!host||!window.JHCP)return;
+  var rt=cpRoute(),h=rt.p?cpPatrolHtml(rt.p,rt.t||"rules"):null;
+  if(rt.p&&!h){cpGo("");return}
+  var ci=$("cpIntro");if(ci)ci.style.display=h?"none":"";
+  if(h){host.innerHTML=h;return}
+  host.innerHTML=cpListHtml();
+  var q=$("cpSearch");q.oninput=function(){var pos=this.selectionStart;CPQ=this.value;cpRender();var n=$("cpSearch");n.focus();n.setSelectionRange(pos,pos)};
+}
+function cpLibClick(ev){
+  var t=ev.target;
+  var fv=t.closest("[data-cpfav]");if(fv){var k=fv.getAttribute("data-cpfav"),on=cpToggleFav(k);if(cpRoute().p){fv.classList.toggle("on",on);fv.textContent=on?"★":"☆";fv.setAttribute("aria-pressed",on)}else cpRender();return}
+  var ed=t.closest("[data-ed]");if(ed){CPED=ed.getAttribute("data-ed");try{localStorage.setItem("jh-cp-ed",CPED)}catch(e){}CPQ="";cpRender();return}
+  var op=t.closest("[data-open]");if(op){cpGo(op.getAttribute("data-open"),"rules");window.scrollTo(0,0);return}
+  if(t.closest("[data-back]")){cpGo("");return}
+  var tb=t.closest("[data-cps-tab]");if(tb){var rt=cpRoute();history.replaceState(null,"","#p="+encodeURIComponent(rt.p)+"&t="+tb.getAttribute("data-cps-tab"));cpRender();return}
+}
 function cpDrawOpponents(){var s=$('cpOpponent');if(!s)return;var cur=s.value;s.innerHTML=App.players.filter(function(p){return p.name!==App.me}).map(function(p){return'<option value="'+cpEsc(p.name)+'">'+cpEsc(p.name)+'</option>'}).join('');if(cur)s.value=cur;if(!s.options.length)s.innerHTML='<option value="">Nu există alți jucători</option>'}
 function cpDrawInvites(ms){CPMATCHES=ms.filter(function(m){return m.type==='combat-patrol'&&m.status==='invited'});var host=$('cpInvites');if(!host)return;host.innerHTML=CPMATCHES.length?CPMATCHES.map(function(m){var incoming=m.b===App.me;return'<article class="card"><b>'+cpEsc(incoming?m.a:m.b)+'</b> · Combat Patrol · '+(incoming?'te-a invitat':'invitație trimisă')+'<div class="cp-actions">'+(incoming?'<button type="button" data-cp-invite="accept" data-id="'+m.id+'">Acceptă</button><button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Refuză</button>':'<button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Anulează</button>')+'</div></article>'}).join(''):'<p class="empty">Nicio invitație Combat Patrol în așteptare.</p>'}
 function cpSendInvite(){
@@ -30,4 +69,10 @@ function cpSendInvite(){
  }).finally(function(){$('cpSendInvite').disabled=false})
 }
 function cpInviteClick(e){var b=e.target.closest('[data-cp-invite]');if(!b)return;var m=CPMATCHES.filter(function(x){return x.id===b.getAttribute('data-id')})[0];if(!m)return;var ref=App.db.collection('matches').doc(m.id),act=b.getAttribute('data-cp-invite');if(act==='accept')ref.update({status:'active',pa:App.snapOr(m.a,m.pa),pb:App.snapOr(m.b,m.pb)}).then(function(){location.href='match.html?id='+m.id}).catch(fail);else ref.update({status:act==='decline'?'declined':'cancelled'}).catch(fail)}
-App.start(function(){App.onPlayers=cpDrawOpponents;cpDrawOpponents();App.watchMatches(cpDrawInvites);if($('cpSendInvite'))$('cpSendInvite').onclick=cpSendInvite;if($('cpInvites'))$('cpInvites').addEventListener('click',cpInviteClick);fetch('data/combat-patrol-content.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){window.CP_CONTENT=d;return fetch('data/combat-patrol.json',{cache:'no-cache'})}).then(function(r){if(!r.ok)throw new Error('Nu pot încărca biblioteca Combat Patrol.');return r.json()}).then(function(d){CPDB=d;cpRender()}).catch(fail)});
+App.start(function(){
+  App.onPlayers=cpDrawOpponents;cpDrawOpponents();App.watchMatches(cpDrawInvites);
+  if($('cpSendInvite'))$('cpSendInvite').onclick=cpSendInvite;if($('cpInvites'))$('cpInvites').addEventListener('click',cpInviteClick);
+  $("cpLibrary").addEventListener("click",cpLibClick);
+  window.addEventListener("hashchange",function(){cpRender();window.scrollTo(0,0)});
+  cpRender();
+});

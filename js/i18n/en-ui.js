@@ -686,4 +686,7 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Cea mai bună patrulă:":"Best patrol:",
 "Obiective secundare":"Secondary objectives",
 "În ediția 10, misiunea primară se alege din pachetul de misiuni Combat Patrol și e aceeași pentru ambele patrule; în aplicație, meciul folosește misiunea de rezervă. Patrula ta aduce obiectivele secundare de mai jos.":"In 10th edition, the primary mission is picked from the Combat Patrol mission pack and is the same for both patrols; in the app, the match uses the fallback mission. Your patrol brings the secondary objectives below.",
-"Echipament":"Wargear"});
+"Echipament":"Wargear",
+"Alege misiunea secundară (una singură, pentru tot meciul)":"Choose your secondary mission (only one, for the whole match)",
+"Alege misiunea secundară ca să poți confirma.":"Choose your secondary mission to confirm.",
+"Aleasă înainte de meci; nu se mai poate schimba.":"Chosen before the match; it can no longer be changed."});

@@ -970,3 +970,15 @@ p.jh-np-f{color:#9b8f7a}
 .cp-sec-opt input{accent-color:var(--brass);width:18px;height:18px;flex:0 0 18px;margin-top:2px}
 .cp-sec-opt small{opacity:.8;font-size:12.5px}
 .cp-sec-opt:has(input:checked){background:rgba(255,255,255,.08)}
+/* pași numerotați în pregătirea Combat Patrol + căutare în lista de patrule */
+.cp-step{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:7px;border-radius:50%;background:var(--brass);color:#1a1712;font-size:12px;font-weight:900;vertical-align:middle;flex:none}
+.cp-patrol-q{width:100%;margin:0 0 8px;min-height:44px;position:sticky;top:0;z-index:1}
+.cp-patrol-choice[hidden],.cp-patrol-choice-group[hidden]{display:none}
+/* Home: meciul de turneu */
+.resume-card.is-tour{border-width:2px;box-shadow:0 0 0 3px rgba(185,149,72,.18)}
+.resume-card.is-tour b{font-size:1.25em}
+/* ținte de atingere de minim 44px pe telefon, în ecranul de meci */
+@media (pointer:coarse){
+  #box .cpx-tools button.sm,#box .cpx-tabs button.sm,#box .cpx-last button.sm,#box .cpx-awards button.sm,#box .vpb button.sm,#box .cpx-bar button,#box .cpx-obj-swap button{min-height:44px!important}
+  #box .cpx-awards button.sm{min-width:52px}
+}

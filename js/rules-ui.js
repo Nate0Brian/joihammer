@@ -110,6 +110,15 @@ window.JHRulesSheet=(function(){
       if(!matchMedia("(pointer:coarse)").matches)el.querySelector(".jr-q").focus();
     });
   }
-  function close(){if(el){el.hidden=true;document.body.classList.remove("modal-open")}}
-  return {open:open,close:close};
+  function close(){if(el){el.hidden=true;if(!document.querySelector(".strat-modal:not([hidden]),.modal:not([hidden]),[role=dialog]:not([hidden]):not(.jr-sheet-panel)"))document.body.classList.remove("modal-open")}}
+  /* deschide direct o regulă (ex. keyword de armă din fișele Combat Patrol); fără potrivire → căutare */
+  function openRule(id,fallbackQ){
+    ensureData(function(){
+      if(!el)build();
+      var r=JHRules.byId(id);
+      st.q=r?"":(fallbackQ||String(id).replace(/-/g," "));st.open=r?id:null;el.querySelector(".jr-q").value=st.q;paint();
+      el.hidden=false;document.body.classList.add("modal-open");
+    });
+  }
+  return {open:open,openRule:openRule,close:close};
 })();

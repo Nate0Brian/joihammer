@@ -198,6 +198,23 @@ function dCampaignCard(c){
  if(!mine&&!isAdmin)return "";
  return '<article class="dom-campaign-card"><div class="dom-card-top"><span class="dom-kicker">DOMINATUS · 11TH EDITION</span><span class="dom-status '+(c.status==="active"?"is-active":"")+'">'+dStatus(c.status)+'</span></div><h2>'+dEsc(c.name)+'</h2><div class="dom-meta"><span>Faza '+dEsc(c.phase||1)+' / 3 · '+dEsc(dnPhaseName(c.phase||1))+'</span><span>'+dEsc((c.players||[]).length)+' jucători</span><span>'+(c.finale&&c.finale.winner?'Victorie: '+dEsc(dAllianceName(c.finale.winner)):loc?dEsc(loc.name):"Locație în așteptare")+'</span></div><div class="dom-card-actions"><a class="primary" href="dominatus.html?id='+encodeURIComponent(c.id)+'">Deschide campania</a>'+(isAdmin?'<button class="ghost sm" data-dom-delete-campaign="'+dEsc(c.id)+'">Șterge campania</button>':'')+'</div></article>';
 }
+/* Meciuri rămase de la campanii șterse înainte ca ștergerea să le ia și pe ele.
+   Lista campaniilor se citește direct de la server (nu din cache-ul offline), ca să nu fie luate drept orfane meciurile unei campanii încă necitite. */
+async function dCheckOrphanMatches(){
+ var box=document.getElementById("domOrphans");if(!box||!App.isAdmin||!navigator.onLine)return;
+ try{
+  var cs=await App.db.collection(DOM_COLL).get({source:"server"}),known={};cs.docs.forEach(function(d){known[d.id]=true});
+  var snap=await App.db.collection("matches").where("type","==","campaign").get({source:"server"});
+  var orphans=snap.docs.filter(function(d){var cid=(d.data()||{}).campaignId;return cid&&!known[cid]});
+  box=document.getElementById("domOrphans");if(!box)return;
+  if(!orphans.length){box.innerHTML="";return}
+  box.innerHTML='<section class="dom-panel"><b>'+orphans.length+' meciuri rămase de la campanii șterse</b><p class="dom-muted">Apar încă pe Home, deși campania lor nu mai există.</p><div class="dom-admin-actions"><button id="domOrphansDel" class="ghost">Șterge meciurile rămase</button></div></section>';
+  document.getElementById("domOrphansDel").onclick=async function(){
+   if(!confirm("Ștergi "+orphans.length+" meciuri rămase de la campanii șterse?"))return;
+   try{await dDeleteDocsInBatches(orphans.map(function(d){return d.ref}));box.innerHTML="";alert("Meciurile rămase au fost șterse.")}catch(e){fail(e);alert("Nu am putut șterge meciurile: "+(e.message||e))}
+  };
+ }catch(e){console.warn("Orphan campaign matches:",e)}
+}
 function dRenderHome(){
  var el=document.getElementById("domApp");
  var visible=DOM_CAMPAIGNS.filter(function(c){return App.isAdmin||(c.players||[]).some(function(p){return p.id===App.me})});
@@ -205,6 +222,7 @@ function dRenderHome(){
  if(App.isAdmin)h+='<button id="domCreateToggle" class="primary">＋ Creează campanie</button>';
  h+='</div>';
  if(App.isAdmin)h+='<section id="domCreatePanel" class="dom-panel" hidden><h3>Campanie nouă</h3><label class="opt">Numele campaniei<input id="domNewName" maxlength="80" placeholder="The War for the Imperium"></label><p class="dom-muted">Selectează participanții și alianța fiecăruia. Liberators și Oppressors sunt obligatorii; Raiders este opțională.</p><div id="domNewPlayers" class="dom-player-picks">'+App.players.filter(function(p){return p.name!=="admin"}).map(function(p){return '<label class="dom-player-pick"><span><input type="checkbox" data-dom-player="'+dEsc(p.name)+'"> <b>'+dEsc(p.name)+'</b><small>'+dEsc(p.army||"Army not set")+' · '+dEsc(p.fd||"")+'</small></span><select data-dom-alliance="'+dEsc(p.name)+'"><option value="liberators">Liberators</option><option value="oppressors">Oppressors</option><option value="raiders">Raiders</option></select></label>'}).join("")+'</div><div class="dom-actions"><button id="domCreate" class="primary">Creează campania</button><button id="domCreateCancel" class="ghost">Anulează</button></div></section>';
+ if(App.isAdmin)h+='<div id="domOrphans"></div>';
  h+='<div class="dom-campaign-list">'+(visible.map(dCampaignCard).join("")||'<p class="empty">Nu există campanii disponibile. '+(App.isAdmin?'Creează prima campanie pentru a începe.':'Așteaptă ca Warmaster-ul să te adauge într-o campanie.')+'</p>')+'</div>';
  el.innerHTML=h;
  var toggle=document.getElementById("domCreateToggle");
@@ -212,6 +230,7 @@ function dRenderHome(){
  var cancel=document.getElementById("domCreateCancel");if(cancel)cancel.onclick=function(){document.getElementById("domCreatePanel").hidden=true};
  var create=document.getElementById("domCreate");if(create)create.onclick=dCreateCampaign;
  document.querySelectorAll("[data-dom-delete-campaign]").forEach(function(b){b.onclick=function(){dDeleteCampaign(b.getAttribute("data-dom-delete-campaign"))}});
+ dCheckOrphanMatches();
 }
 async function dDeleteDocsInBatches(refs){
  for(var i=0;i<refs.length;i+=450){var batch=App.db.batch();refs.slice(i,i+450).forEach(function(r){batch.delete(r)});await batch.commit()}
@@ -220,11 +239,17 @@ async function dDeleteCampaign(campaignId){
  if(!App.isAdmin)return;
  var campaign=(DOM_CAMPAIGNS||[]).filter(function(c){return c.id===campaignId})[0];
  if(!campaign){alert("Campania nu a fost găsită.");return}
- if(!confirm("Ștergi definitiv campania „"+campaign.name+"”, meciurile, rapoartele, recompensele și legăturile participanților?"))return;
  try{
+  /* meciurile deschise ale campaniei (orice rundă, active sau încheiate) se șterg și ele, altfel rămân pe Home fără campanie */
+  var mq=App.db.collection("matches"),mSnap=await mq.where("campaignId","==",campaignId).get(),mIds={};
+  mSnap.docs.forEach(function(d){mIds[d.id]=d.data()||{}});
+  (campaign.battles||[]).forEach(function(b){if(b.matchId&&!mIds[b.matchId])mIds[b.matchId]={}});
+  var mList=Object.keys(mIds),mDone=mList.filter(function(id){return mIds[id].status==="done"}).length;
+  if(!confirm("Ștergi definitiv campania „"+campaign.name+"”?\n\nSe șterg și: "+mList.length+" meciuri ("+(mList.length-mDone)+" în desfășurare, "+mDone+" încheiate), rapoartele, recompensele, upgrade-urile alese și legăturile participanților."))return;
   var root=App.db.collection(DOM_COLL).doc(campaignId),refs=[];
-  var reports=await root.collection("reports").get(),rewards=await root.collection("rewards").get();
-  reports.docs.concat(rewards.docs).forEach(function(d){refs.push(d.ref)});
+  var reports=await root.collection("reports").get(),rewards=await root.collection("rewards").get(),loadouts=await root.collection("loadouts").get();
+  reports.docs.concat(rewards.docs,loadouts.docs).forEach(function(d){refs.push(d.ref)});
+  mList.forEach(function(id){refs.push(mq.doc(id))});
   (campaign.players||[]).forEach(function(p){refs.push(App.db.collection("dominatusUsers").doc(p.id).collection("campaigns").doc(campaignId))});
   await dDeleteDocsInBatches(refs);
   await root.delete();

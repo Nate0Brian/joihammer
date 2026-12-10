@@ -709,4 +709,9 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Adminul":"Admin",
 "a fost șters.":"has been deleted.",
 "Ești admin: nu joci meciuri. Aici vezi doar invitațiile în așteptare.":"You are an admin: you do not play matches. Here you only see pending invitations.",
-"Adminii nu joacă meciuri.":"Admins do not play matches."});
+"Adminii nu joacă meciuri.":"Admins do not play matches.",
+"Faza":"Phase",
+"meciuri rămase de la campanii șterse":"matches left over from deleted campaigns",
+"Apar încă pe Home, deși campania lor nu mai există.":"They still appear on Home, although their campaign no longer exists.",
+"Șterge meciurile rămase":"Delete leftover matches",
+"Meciurile rămase au fost șterse.":"The leftover matches have been deleted."});

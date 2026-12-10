@@ -152,7 +152,7 @@ App.matchRow=function(m){
   var st={invited:"Invitație",declined:"Refuzat",cancelled:"Anulat",active:"În desfășurare",confirm:"Așteaptă confirmarea scorului",done:"Încheiat"}[m.status]||m.status;
   var res=m.status==="done"&&m.winner?" · "+(m.winner==="draw"?"remiză":"câștigă "+esc(m.winner==="a"?m.a:m.b)+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):"")):"";
   var tb=tableOf(m);
-  return '<a class="card rowlink" href="match.html?id='+m.id+'"><b>'+(tb&&m.status!=="done"?'<span class="tbl-no">Masa '+tb+'</span> ':'')+(m.type==="tournament"?(isCPMatch(m)?"Turneu Combat Patrol":"Turneu"):m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus":"Amical")+' · '+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+st+(m.status==="invited"||m.status==="declined"||m.status==="cancelled"?"":" · "+App.score(m))+res+'</span></a>';
+  return '<a class="card rowlink" href="match.html?id='+m.id+'"><b>'+(tb&&m.status!=="done"?'<span class="tbl-no">Masa '+tb+'</span> ':'')+(m.type==="tournament"?(isCPMatch(m)?"Turneu Combat Patrol":"Turneu"):m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus · <span>Faza "+Number(m.campaignPhase||1)+"</span> · <span>Runda "+Number(m.campaignRound||1)+"</span>":"Amical")+' · '+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+st+(m.status==="invited"||m.status==="declined"||m.status==="cancelled"?"":" · "+App.score(m))+res+'</span></a>';
 };
 
 /* notificare: număr de invitații pe meniu + notificare de browser (cât timp aplicația e deschisă) */

@@ -46,22 +46,14 @@ function draw(ms){
     if(m.a!==App.me&&m.b!==App.me)return false;
     return m.status!=="done"&&m.status!=="campaign_locked"&&!campaignSettled(m);
   });
-  // Per player, show the highest phase/round with unfinished campaign matches.
-  // Completed earlier rounds must not remain on Home merely because their
-  // reward/confirmation flags are inconsistent or missing in a legacy record.
-  if(!App.isAdmin){
-    var groups={};
-    campaigns.forEach(function(m){
-      var key=(m.campaignId||"")+"::"+Number(m.campaignPhase||1);
-      (groups[key]||(groups[key]=[])).push(m);
-    });
-    var selected={};
-    Object.keys(groups).forEach(function(key){
-      var rows=groups[key],maxRound=Math.max.apply(Math,rows.map(function(x){return Number(x.campaignRound||1)}));
-      rows.filter(function(x){return Number(x.campaignRound||1)===maxRound}).forEach(function(x){selected[x.id]=true});
-    });
-    campaigns=campaigns.filter(function(m){return !!selected[m.id]});
-  }
+  /* în ordinea jocului: pe campanie, apoi faza, apoi runda (runda 1 înaintea rundei 2); meciurile încheiate (le vede doar adminul) la final */
+  campaigns.sort(function(x,y){
+    var dx=x.status==="done"?1:0,dy=y.status==="done"?1:0;if(dx!==dy)return dx-dy;
+    var cx=String(x.campaignName||x.campaignId||""),cy=String(y.campaignName||y.campaignId||"");if(cx!==cy)return cx<cy?-1:1;
+    var p=Number(x.campaignPhase||1)-Number(y.campaignPhase||1);if(p)return p;
+    var r=Number(x.campaignRound||1)-Number(y.campaignRound||1);if(r)return r;
+    return String(x.a||"")<String(y.a||"")?-1:1;
+  });
   /* meciurile de turneu Combat Patrol au secțiunea lor; nu apar și în Active battles / Recent records */
   var cpt=ms.filter(function(m){return m.type==="tournament"&&isCPMatch(m)});
   var regular=ms.filter(function(m){return m.type!=="campaign"&&!m.campaignId&&!(m.type==="tournament"&&isCPMatch(m))});

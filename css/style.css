@@ -233,7 +233,9 @@ button:disabled{opacity:.48;cursor:not-allowed;transform:none}
 .modal,.modal-content,.modal-panel{background:var(--surface);border-color:var(--line);color:var(--ink)}
 @media(max-width:760px){
   /* The mobile header is identity-only; navigation lives exclusively at the bottom. */
-  #nav .nav-brand{max-width:100%;overflow:hidden}
+  /* tăiem doar textul (nu tot antetul), ca bulina de notificări și clopoțelul care se clatină să nu fie tăiate */
+  #nav .nav-brand{max-width:100%;min-width:0;overflow:visible}
+  #nav .brand-copy{min-width:0;overflow:hidden;text-overflow:ellipsis}
   #nav .brand-copy{white-space:nowrap}
   #nav .nav-mobile-links{padding-bottom:max(7px,env(safe-area-inset-bottom))}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}

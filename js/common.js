@@ -59,7 +59,7 @@ App.start=function(cb,onOut){
         }
       } catch(e) { fail(e); if(onOut){onOut();hideLoading()}else{hideLoading();location.replace("index.html")} return; }
     }
-    if($("nav")){App.nav();App.watchInvites();App.watchNotifs()}
+    if($("nav")){App.nav();App.navAuto();App.watchInvites();App.watchNotifs()}
     App.db.collection("players").onSnapshot(function(s){
       /* adminii nu joacă: un eventual profil „admin” rămas din versiunile vechi nu apare în liste */
       App.players=s.docs.filter(function(d){return d.id!=="admin"}).map(function(d){var x=d.data();return {name:d.id,army:x.army||"",det:x.det||"",dets:x.dets||[],fd:x.fd||FDS[0],warlordName:x.warlordName||"",warlordExtraCP:!!x.warlordExtraCP}}).sort(function(a,b){return a.name<b.name?-1:1});
@@ -78,6 +78,27 @@ App.offlineBar=function(){
   }
   window.addEventListener("online",upd);window.addEventListener("offline",upd);
   if(document.body)upd();else document.addEventListener("DOMContentLoaded",upd);
+};
+/* ===== Meniul de jos (telefon) se strânge singur ca să elibereze ecranul =====
+   - deschis: se strânge după 2 secunde fără atingere în meniu (nu cât timp e deschis „More”);
+   - strâns: rămâne o mică lamelă jos, la mijloc; atinsă, meniul urcă la loc (și se strânge iar după 2s);
+   - starea se ține pe telefon: o pagină nouă pornește strânsă dacă meniul era strâns, sau deschisă (și se strânge după 2s). */
+App.navAuto=function(){
+  if(App._navAuto)return;App._navAuto=true;
+  var H=document.documentElement,mq=window.matchMedia?matchMedia("(max-width:760px)"):{matches:true},t=0;
+  var tab=document.createElement("button");tab.type="button";tab.className="jh-navtab";
+  tab.setAttribute("aria-label",window.JH_t?JH_t("Arată meniul"):"Arată meniul");tab.innerHTML='<span aria-hidden="true"></span>';
+  document.body.appendChild(tab);
+  function save(v){try{localStorage.setItem("jh-nav",v)}catch(e){}}
+  function moreOpen(){var p=$("moreNavPanel");return !!(p&&!p.hidden)}
+  function collapse(){clearTimeout(t);if(!mq.matches)return;if(moreOpen()){t=setTimeout(collapse,2000);return}H.classList.add("jh-nav-col");save("collapsed")}
+  function arm(){clearTimeout(t);t=setTimeout(collapse,2000)}
+  function open(){H.classList.remove("jh-nav-col");save("open");arm()}
+  tab.addEventListener("click",open);
+  /* animațiile pornesc abia după prima afișare, ca pagina să nu „deruleze” meniul la încărcare */
+  setTimeout(function(){H.classList.add("jh-nav-anim")},80);
+  $("nav").addEventListener("pointerdown",function(){if(!H.classList.contains("jh-nav-col"))arm()});
+  if(!H.classList.contains("jh-nav-col"))arm();
 };
 App.nav=function(){
   var cur=location.pathname.split("/").pop()||"index.html";

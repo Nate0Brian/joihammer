@@ -1036,7 +1036,7 @@ p.jh-np-f{color:#9b8f7a}
   html.jh-nav-col .servo-mini-bubble{bottom:calc(94px + env(safe-area-inset-bottom))}
   html.jh-nav-anim .cpx-bar,html.jh-nav-anim .servo-skull.servo-mini{transition:bottom .5s cubic-bezier(.2,.85,.25,1)}
   /* lamela: o mică „mâner” aurie jos, la mijloc */
-  .jh-navtab{display:grid;place-items:center;position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:1003;width:66px;height:24px;min-height:0;padding:0;margin:0 0 0 -33px;
+  .jh-navtab{display:grid;place-items:center;position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:990;width:66px;height:24px;min-height:0;padding:0;margin:0 0 0 -33px;
     border:1px solid #a98743;border-radius:999px;background:linear-gradient(180deg,#2a2218,#15110c);box-shadow:0 4px 14px rgba(0,0,0,.6),0 0 12px rgba(226,194,122,.25);cursor:pointer;
     opacity:0;transform:translateY(40px) scale(.8);pointer-events:none;transition:opacity .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
   .jh-navtab span{display:block;width:10px;height:10px;margin-top:5px;border-left:2px solid #e2c27a;border-top:2px solid #e2c27a;transform:rotate(45deg)}
@@ -1044,3 +1044,15 @@ p.jh-np-f{color:#9b8f7a}
   html.jh-nav-col .jh-navtab span{animation:jhTabHint 2.6s 1s ease-in-out infinite}
   @keyframes jhTabHint{0%,70%,100%{transform:rotate(45deg) translate(0,0)}80%{transform:rotate(45deg) translate(-2px,-2px)}90%{transform:rotate(45deg) translate(0,0)}}
 }
+
+/* ===== Sigiliu de puritate pe stratagemele folosite în meciul curent (js/match.js → stratSeal) ===== */
+.strat-seal{display:inline-flex;align-items:center;gap:0;margin:2px 0 2px 8px;vertical-align:middle;transform-origin:50% 0;animation:stratSealSway 3.6s ease-in-out infinite}
+.strat-seal i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:11px;line-height:1;color:#f6c3b8;
+  background:radial-gradient(circle at 38% 34%,#d6493d,#8e1b12 62%,#5a0c07);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 -2px 3px rgba(0,0,0,.35);position:relative;z-index:1}
+.strat-seal b{margin-left:-4px;padding:3px 7px 3px 8px;font:800 11px/1 Cinzel,Georgia,serif;letter-spacing:.04em;color:#5b4320;background:linear-gradient(#f1e3bd,#d9c391);
+  clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.strat-seal.pop{animation:stratSealPop .55s cubic-bezier(.3,1.7,.5,1),stratSealSway 3.6s .55s ease-in-out infinite}
+@keyframes stratSealSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes stratSealPop{0%{transform:scale(2.2) rotate(-20deg);opacity:0}70%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.strat-seal,.strat-seal.pop{animation:none}}
+.core-strat-summary-main .strat-seal{align-self:flex-start;margin:2px 0 1px}

@@ -1,10 +1,10 @@
 // Network-first: mereu versiunea nouă când ești online, copie salvată când nu ești.
-var V="joihammer-2026-12-10-v33";
+var V="joihammer-2026-12-10-v34";
 /* Precache: ce trebuie ca un meci să meargă fără semnal (pagini, scripturi, reguli, fișele Combat Patrol, dicționarele EN).
    Se descarcă o dată, la instalarea fiecărei versiuni; un fișier care eșuează nu blochează restul. */
 var PRE=["./","index.html","match.html","rules.html","combat-patrol.html","stratagems.html","missions.html","profile.html","tournaments.html","friendly.html","watch.html","stats.html",
   "css/style.css","css/fx.css","manifest.webmanifest","icons/icon-192.png",
-  "js/config.js","js/common.js","js/data.js","js/fx.js","js/i18n.js","js/index.js","js/servo.js","js/match.js","js/rules.js","js/rules-ui.js","js/rules-data.js",
+  "js/config.js","js/common.js","js/data.js","js/fx.js","js/i18n.js","js/index.js","js/servo.js","js/ambient.js","css/ambient.css","js/match.js","js/rules.js","js/rules-ui.js","js/rules-data.js",
   "js/combat-patrol.js","js/cp-sheets.js","js/cp-patrols.js","js/combat-patrol-armamentarium.js","js/combat-patrol-content.js","js/core-stratagems.js",
   "js/missions.js","js/profile.js","js/tournaments.js","js/tourney.js","js/friendly.js","js/watch.js","js/stats.js",
   "js/i18n/en-ui.js","js/i18n/en-match.js","js/i18n/en-cp.js","js/i18n/en-rules.js","js/i18n/en-patterns.js","js/i18n/en-dominatus.js","js/i18n/en-dominatus-data.js",

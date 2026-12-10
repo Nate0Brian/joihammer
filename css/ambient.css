@@ -1,0 +1,130 @@
+/* Elemente „vii” pe pagini (js/ambient.js + servo-skull-ul mic din js/servo.js) */
+.amb-bubble{position:absolute;z-index:5;width:max-content;max-width:min(230px,70vw);padding:8px 11px;border:1px solid rgba(217,183,125,.55);border-radius:10px;background:rgba(14,11,7,.95);color:#e9d6ab;font-size:13px;line-height:1.35;text-align:left;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none;font-family:"Source Sans 3",system-ui,sans-serif;font-weight:600;letter-spacing:0;text-transform:none}
+.amb-bubble.on{opacity:1;transform:none}
+
+/* ---------- servo-skull mic, în colț ---------- */
+.servo-skull.servo-mini{position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;cursor:pointer;
+  animation:svMiniBob 3.4s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.servo-mini .sv-beam{left:27px;top:17px;width:52px;height:66px;transform:rotate(150deg)}
+@keyframes svMiniBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.servo-mini-bubble{position:fixed;left:auto;top:auto;right:12px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:61;width:auto;max-width:min(240px,72vw);transform:translateY(6px)}
+.servo-mini-bubble.on{transform:none}
+@media(min-width:900px){.servo-skull.servo-mini{bottom:22px;right:22px}.servo-mini-bubble{bottom:76px;right:22px}}
+
+/* ---------- lumânări pe login ---------- */
+#login .amb-candle{position:absolute;top:58px;width:16px;height:64px;pointer-events:none;z-index:1}
+#login .amb-candle.l{left:16px}
+#login .amb-candle.r{right:16px}
+#login.hidden .amb-candle{display:none}
+.amb-wax{position:absolute;left:2px;right:2px;bottom:0;height:44px;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#c9b68f,#f4e9cf 40%,#d8c6a0 75%,#a99572);box-shadow:inset 0 -6px 8px rgba(0,0,0,.25)}
+.amb-wax::before{content:"";position:absolute;left:2px;top:-1px;width:5px;height:12px;border-radius:0 0 4px 4px;background:#efe3c4}
+.amb-wax::after{content:"";position:absolute;left:50%;top:-5px;width:1.5px;height:6px;margin-left:-.75px;background:#2a2018}
+.amb-flame{position:absolute;left:50%;bottom:44px;width:10px;height:18px;margin-left:-5px;transform-origin:50% 100%;animation:ambFlicker 1.6s ease-in-out infinite;transition:height .6s,width .6s,margin .6s}
+.amb-flame::before{content:"";position:absolute;inset:0;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;background:radial-gradient(ellipse at 50% 78%,#fff8de 0,#ffd27a 30%,#ff9a2e 62%,rgba(255,110,30,0) 78%)}
+.amb-flame::after{content:"";position:absolute;left:50%;bottom:-6px;width:46px;height:46px;margin-left:-23px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.32),rgba(255,150,60,0) 68%);animation:ambGlow 2.2s ease-in-out infinite}
+.amb-candle.r .amb-flame{animation-delay:-.7s}
+@keyframes ambFlicker{0%,100%{transform:rotate(-2deg) scaleY(1)}25%{transform:rotate(2deg) scaleY(1.08)}50%{transform:rotate(-1deg) scaleY(.94)}75%{transform:rotate(3deg) scaleY(1.04)}}
+@keyframes ambGlow{50%{opacity:.7;transform:scale(.92)}}
+#login.amb-gust .amb-flame{animation:ambGust .85s ease-out}
+@keyframes ambGust{0%{transform:rotate(0)}20%{transform:rotate(-28deg) scaleY(.7) skewX(18deg)}45%{transform:rotate(16deg) scaleY(1.1)}70%{transform:rotate(-6deg)}100%{transform:rotate(0)}}
+#login.amb-rise .amb-flame{height:30px;width:13px;margin-left:-6.5px}
+#login.amb-rise .amb-flame::after{background:radial-gradient(circle,rgba(255,200,100,.5),rgba(255,150,60,0) 68%)}
+@media(max-width:380px){#login .amb-candle{transform:scale(.8);transform-origin:50% 0}}
+
+/* ---------- tech-priest în meci ---------- */
+.amb-tp{position:fixed;left:8px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:9000;width:64px;height:84px;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;cursor:pointer;
+  transform:translateX(-110px);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+.amb-tp.on{transform:none;opacity:1}
+.amb-tp svg{display:block;width:100%;height:100%;overflow:visible}
+.amb-tp .tp-eye{animation:tpEye 2.2s ease-in-out infinite}
+@keyframes tpEye{50%{opacity:.45}}
+.amb-tp .tp-arm{transform-box:fill-box;transform-origin:100% 100%;animation:tpArm 2.6s ease-in-out infinite}
+@keyframes tpArm{50%{transform:rotate(-14deg)}}
+.amb-tp .amb-bubble{left:68px;bottom:44px}
+.amb-smoke{position:absolute;left:46px;top:6px;width:1px;height:1px;pointer-events:none}
+.amb-smoke i{position:absolute;left:0;top:0;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,rgba(230,225,215,.55),rgba(230,225,215,0) 70%);animation:ambSmoke 1.8s ease-out both}
+@keyframes ambSmoke{from{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}to{opacity:0;transform:translate(var(--dx),-60px) scale(2.4)}}
+
+/* ---------- sigilii de puritate pe stratageme ---------- */
+.core-strat-card summary{position:relative}
+.amb-seal{position:absolute;right:96px;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;cursor:pointer;transform-origin:50% 0;animation:ambSealSway 3.6s ease-in-out infinite}
+.amb-seal .amb-wax{position:relative;left:auto;right:auto;bottom:auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#f3b0a4;
+  background:radial-gradient(circle at 38% 34%,#d2453a,#8e1b12 62%,#5a0c07);box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 -2px 4px rgba(0,0,0,.35)}
+.amb-seal .amb-wax::before,.amb-seal .amb-wax::after{display:none}
+.amb-seal .amb-strip{margin-top:-3px;padding:4px 4px 6px;min-width:18px;text-align:center;font:800 10px/1 Cinzel,Georgia,serif;color:#5b4320;background:linear-gradient(#efe0b8,#d9c391);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);animation:ambStrip 2.8s ease-in-out infinite;transform-origin:50% 0}
+.amb-seal .amb-bubble{right:-6px;top:52px;width:200px}
+@keyframes ambSealSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes ambStrip{0%,100%{transform:skewX(-6deg)}50%{transform:skewX(6deg)}}
+
+/* ---------- cogitator pe Misiuni ---------- */
+.amb-cogi{display:block;width:100%;margin:10px 0 14px;padding:0;min-height:0;text-align:left;border:1px solid #3d5a37;border-radius:10px;background:#050b05;box-shadow:inset 0 0 26px rgba(80,255,120,.08),0 6px 18px rgba(0,0,0,.4);cursor:pointer;overflow:hidden;position:relative;font-weight:400;letter-spacing:0;text-transform:none}
+.amb-cogi::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);animation:ambScan 7s linear infinite}
+@keyframes ambScan{from{background-position:0 0}to{background-position:0 60px}}
+.amb-cogi-head{display:block;padding:6px 12px;font:700 10px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.22em;color:#7fd28a;background:rgba(80,255,120,.07);border-bottom:1px solid #22361f}
+.amb-cogi-scr{display:block;min-height:44px;padding:10px 12px 12px;font:14px/1.45 ui-monospace,Consolas,monospace;color:#8dff9c;text-shadow:0 0 6px rgba(120,255,140,.6)}
+.amb-cur{font-weight:400;animation:ambCur 1s steps(2) infinite}
+@keyframes ambCur{50%{opacity:0}}
+
+/* ---------- servo-heruvim pe Reguli ---------- */
+.amb-cherub-wrap{position:relative;padding-right:96px}
+.amb-cherub{position:absolute;right:0;top:-14px;width:84px;height:72px;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;cursor:pointer;animation:chFloat 5s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+.amb-cherub svg{display:block;width:100%;height:100%;overflow:visible}
+.amb-cherub .ch-wing{transform-box:fill-box;animation:chFlap .38s ease-in-out infinite alternate}
+.amb-cherub .ch-wing.l{transform-origin:100% 60%}
+.amb-cherub .ch-wing.r{transform-origin:0 60%}
+@keyframes chFlap{from{transform:rotate(0) scaleY(1)}to{transform:rotate(-14deg) scaleY(.78)}}
+.amb-cherub .ch-wing.r{animation-name:chFlapR}
+@keyframes chFlapR{from{transform:rotate(0) scaleY(1)}to{transform:rotate(14deg) scaleY(.78)}}
+.amb-cherub .ch-eye{animation:tpEye 1.8s ease-in-out infinite}
+.amb-cherub.flap{animation:chFloat 5s ease-in-out infinite,chHop .6s ease-out}
+@keyframes chFloat{0%,100%{transform:translate(0,0) rotate(-3deg)}30%{transform:translate(-10px,-6px) rotate(2deg)}60%{transform:translate(4px,4px) rotate(-1deg)}}
+@keyframes chHop{40%{margin-top:-14px}}
+.amb-ch-card{position:relative;margin:4px 0 14px;padding:14px 40px 14px 16px;border-radius:6px;color:#3b2a12;background:linear-gradient(180deg,#f3e6c4,#e3cf9f);box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 30px rgba(120,80,20,.18);
+  border-top:6px solid #c9ad74;border-bottom:6px solid #c9ad74;transform-origin:50% 0}
+.amb-ch-card.open{animation:chUnroll .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes chUnroll{from{transform:scaleY(.05);opacity:.4}}
+.amb-ch-card small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a6a33}
+.amb-ch-card b{display:block;margin-top:4px;font:800 18px/1.2 Cinzel,Georgia,serif;color:#3b2a12}
+.amb-ch-card p{margin:8px 0 10px;font-size:14px;line-height:1.45;color:#3b2a12}
+.amb-ch-card a{color:#7a3a12;font-weight:700}
+.amb-ch-card .amb-ch-x{position:absolute;right:6px;top:6px;min-height:0;padding:4px 8px;color:#5b4320;border-color:rgba(91,67,32,.4);background:transparent}
+
+/* ---------- nava pe cerul Home ---------- */
+.command-heading.has-ship{position:relative}
+.amb-ship{position:absolute;left:0;z-index:0;width:220px;height:54px;pointer-events:none;opacity:.42;filter:blur(.3px);animation:ambShip 16s linear both;transform-origin:0 50%}
+.amb-ship svg{display:block;width:100%;height:100%}
+.amb-ship .sh-eng{animation:ambEng .5s ease-in-out infinite alternate}
+@keyframes ambShip{from{transform:translateX(var(--from)) scale(var(--sc));opacity:0}8%{opacity:.42}92%{opacity:.42}to{transform:translateX(var(--to)) scale(var(--sc));opacity:0}}
+@keyframes ambEng{to{opacity:.6}}
+.command-heading.has-ship h1,.command-heading.has-ship .command-eyebrow,.command-heading.has-ship p{position:relative;z-index:1}
+
+/* ---------- aquila holografică pe TV ---------- */
+.amb-holo{position:fixed;right:24px;bottom:64px;z-index:50;width:170px;display:flex;flex-direction:column;align-items:center;pointer-events:none;color:#7fe0ff}
+.amb-holo-eagle{width:150px;height:100px;perspective:400px;animation:holoFlick 4s steps(1) infinite}
+.amb-holo-eagle svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(120,220,255,.9));animation:holoSpin 9s linear infinite;
+  -webkit-mask:repeating-linear-gradient(0deg,#000 0 2px,rgba(0,0,0,.45) 2px 3px);mask:repeating-linear-gradient(0deg,#000 0 2px,rgba(0,0,0,.45) 2px 3px)}
+.amb-holo-base{width:120px;height:14px;margin-top:-4px;border-radius:50%;background:radial-gradient(ellipse,rgba(120,220,255,.55),rgba(120,220,255,0) 70%)}
+.amb-holo-base::before{content:"";display:block;width:110px;height:90px;margin:-90px auto 0;background:linear-gradient(0deg,rgba(120,220,255,.18),rgba(120,220,255,0));clip-path:polygon(30% 100%,70% 100%,100% 0,0 0)}
+.amb-holo-txt{margin-top:6px;text-align:center;text-shadow:0 0 10px rgba(120,220,255,.8)}
+.amb-holo-txt small{display:block;font-size:11px;letter-spacing:.3em}
+.amb-holo-txt b{display:block;font:800 20px/1.1 Cinzel,Georgia,serif;color:#d6f6ff}
+@keyframes holoSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes holoFlick{0%,100%{opacity:.9}47%{opacity:.9}48%{opacity:.5}49%{opacity:.95}83%{opacity:.85}}
+.amb-holo.glitch .amb-holo-eagle,.amb-holo.glitch .amb-holo-txt{animation:holoGlitch 1.5s steps(1)}
+@keyframes holoGlitch{0%{opacity:.2;transform:translateX(-6px) skewX(12deg)}10%{opacity:1;transform:none}20%{opacity:.3;transform:translateX(5px)}30%{opacity:1;transform:skewX(-8deg)}40%{opacity:.5;transform:none}55%{opacity:1;filter:brightness(1.8)}100%{opacity:1;filter:none}}
+
+/* „Animații: Reduse” sau mișcare redusă: totul stă pe loc */
+html.jh-reduced .amb-ship,html.jh-reduced .amb-tp{display:none}
+@media(prefers-reduced-motion:reduce){.amb-ship,.amb-tp{display:none}.servo-mini,.amb-flame,.amb-seal,.amb-strip,.amb-cherub,.amb-cherub .ch-wing,.amb-holo-eagle svg,.amb-cogi::after{animation:none}}
+
+/* ---------- cerul înstelat din spatele titlului de pe Home ---------- */
+.command-heading.has-ship{isolation:isolate}
+.amb-sky{position:absolute;inset:-14px -12px -10px;z-index:-1;pointer-events:none;overflow:hidden;border-radius:12px;
+  background:radial-gradient(ellipse 45% 60% at 78% 30%,rgba(110,90,170,.26),transparent 70%),radial-gradient(ellipse 35% 50% at 20% 80%,rgba(70,110,160,.2),transparent 70%);
+  -webkit-mask:linear-gradient(180deg,#000 70%,transparent);mask:linear-gradient(180deg,#000 70%,transparent)}
+.amb-sky i{position:absolute;border-radius:50%;background:#fff8e6;animation:ambTwinkle 3s ease-in-out infinite}
+.amb-sky i.big{background:#fffbe9;box-shadow:0 0 4px 1px rgba(255,244,214,.7)}
+@keyframes ambTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(.4);opacity:.15}}
+@media(prefers-reduced-motion:reduce){.amb-sky i{animation:none}}

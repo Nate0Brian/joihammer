@@ -50,6 +50,20 @@ button:not(:disabled):active,.btn:active{scale:.97}
 .fx-first{font-size:clamp(15px,3.6vw,20px);color:#e9d6ab;text-align:left}
 .fx-first b{color:#fff3cf;font-family:Cinzel,Georgia,serif}
 .fx-begin{margin-top:30px;font-family:Cinzel,Georgia,serif;font-weight:800;letter-spacing:.18em;font-size:clamp(16px,4vw,26px);color:var(--fx-gold);animation:fxUp .6s 2s both;text-shadow:0 0 18px rgba(226,194,122,.5)}
+/* duelul de zaruri: câte un zar pe jucător → zarul mare vine în centru și crește, celălalt se stinge */
+.fx-duel{margin-top:34px;display:flex;justify-content:center;gap:40px;animation:fxUp .5s 1s both}
+.fx-dl{width:100px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fx-dl small{max-width:100px;font-size:12px;letter-spacing:.08em;color:#cdbb97;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fx-dl.win.a{animation:fxDuelWinA .9s 2.5s cubic-bezier(.2,.8,.2,1) both}
+.fx-dl.win.b{animation:fxDuelWinB .9s 2.5s cubic-bezier(.2,.8,.2,1) both}
+.fx-dl.lose{animation:fxDuelLose 1.4s 2.5s ease both}
+.fx-dl.win .fx-die{animation:fxRoll 1s 1.05s cubic-bezier(.2,.7,.3,1) both,fxDuelGlow 1.2s 2.9s ease-in-out both}
+@keyframes fxDuelWinA{to{transform:translateX(70px) scale(1.45)}}
+@keyframes fxDuelWinB{to{transform:translateX(-70px) scale(1.45)}}
+@keyframes fxDuelLose{to{opacity:0;transform:scale(.7)}}
+@keyframes fxDuelGlow{50%{box-shadow:0 0 34px rgba(255,214,130,.95),0 8px 24px rgba(0,0,0,.6),inset 0 -4px 0 rgba(0,0,0,.25)}to{box-shadow:0 0 22px rgba(255,214,130,.6),0 8px 24px rgba(0,0,0,.6),inset 0 -4px 0 rgba(0,0,0,.25)}}
+.fx-first-duel{margin-top:30px;text-align:center;animation:fxUp .6s 3.2s both}
+.fx-begin-duel{animation-delay:3.8s}
 
 /* --- banner de rundă / sfârșit --- */
 .fx-band{position:fixed;left:0;right:0;top:38%;z-index:9600;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:22px 10px;

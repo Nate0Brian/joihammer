@@ -1049,10 +1049,17 @@ p.jh-np-f{color:#9b8f7a}
 .strat-seal{display:inline-flex;align-items:center;gap:0;margin:2px 0 2px 8px;vertical-align:middle;transform-origin:50% 0;animation:stratSealSway 3.6s ease-in-out infinite}
 .strat-seal i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-style:normal;font-size:11px;line-height:1;color:#f6c3b8;
   background:radial-gradient(circle at 38% 34%,#d6493d,#8e1b12 62%,#5a0c07);box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 -2px 3px rgba(0,0,0,.35);position:relative;z-index:1}
-.strat-seal b{margin-left:-4px;padding:3px 7px 3px 8px;font:800 11px/1 Cinzel,Georgia,serif;letter-spacing:.04em;color:#5b4320;background:linear-gradient(#f1e3bd,#d9c391);
+.strat-seal b{margin-left:-4px;transform-origin:0 50%;padding:3px 7px 3px 8px;font:800 11px/1 Cinzel,Georgia,serif;letter-spacing:.04em;color:#5b4320;background:linear-gradient(#f1e3bd,#d9c391);
   clip-path:polygon(0 0,100% 0,88% 50%,100% 100%,0 100%);box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.strat-seal.pop{animation:stratSealPop .55s cubic-bezier(.3,1.7,.5,1),stratSealSway 3.6s .55s ease-in-out infinite}
+/* folosire nouă: picătura de ceară cade și se strivește, un inel se lărgește din ea, apoi panglica iese de sub sigiliu */
+.strat-seal.pop{animation:stratSealSway 3.6s 1.1s ease-in-out infinite}
+.strat-seal.pop i{animation:stratSealDrop .6s cubic-bezier(.3,1.6,.5,1) both}
+.strat-seal.pop i::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid rgba(230,90,70,.85);box-shadow:0 0 10px rgba(255,120,80,.6);animation:stratSealRing .7s .38s ease-out both;pointer-events:none}
+.strat-seal.pop b{animation:stratSealStrip .5s .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stratSealDrop{0%{transform:translateY(-26px) scale(2.4) rotate(-25deg);opacity:0}45%{opacity:1}62%{transform:translateY(0) scale(.82,1.12) rotate(4deg)}80%{transform:scale(1.12,.9)}100%{transform:none}}
+@keyframes stratSealRing{0%{transform:scale(.9);opacity:1}100%{transform:scale(2.6);opacity:0}}
+@keyframes stratSealStrip{0%{transform:translateX(-18px) scaleX(.15);opacity:0}70%{transform:translateX(2px) scaleX(1.05);opacity:1}100%{transform:none}}
 @keyframes stratSealSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @keyframes stratSealPop{0%{transform:scale(2.2) rotate(-20deg);opacity:0}70%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.strat-seal,.strat-seal.pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.strat-seal,.strat-seal.pop,.strat-seal.pop i,.strat-seal.pop b{animation:none}.strat-seal.pop i::after{display:none}}
 .core-strat-summary-main .strat-seal{align-self:flex-start;margin:2px 0 1px}

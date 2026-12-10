@@ -99,7 +99,13 @@ var JHFX=(function(){
       }
       if(b.logN>a.logN&&b.last&&b.last.k==="cp"&&/^Stratagem/.test(b.last.l||"")){stratCard(String(b.last.l).replace(/^Stratagemă:\s*/,""),-b.last.v,S.names[s]);var ct=cpTarget(s,own);if(ct&&!RM){var cc=centerOf(ct);if(cc.ok)sparks(cc.x,cc.y,14,["#ff7a3c","#ffb347","#c8553f"],60)}}
       /* misiune secundară punctată: ștampilă „ÎNDEPLINIT” */
-      if(b.logN>a.logN&&b.last&&b.last.v>0&&(b.last.k==="sec"||(b.last.k==="cpvp"&&/^Secondary: /.test(b.last.l||""))))stamp(String(b.last.l).replace(/^Secondary: /,""),b.last.v,S.names[s]);
+      if(b.logN>a.logN&&b.last&&b.last.v>0){
+        var Ls=String(b.last.l||"");
+        if(b.last.k==="sec"||(b.last.k==="cpvp"&&/^Secondary: /.test(Ls)))stamp(Ls.replace(/^Secondary: /,""),b.last.v,S.names[s],"MISIUNE SECUNDARĂ");
+        /* primară: 40K („Misiune – condiție”), campanie Dominatus, sau un rând de punctaj al misiunii Combat Patrol */
+        else if(b.last.k==="pri")stamp(/^Campaign Primary Mission/.test(Ls)?Ls.replace(/ · \d+$/,""):Ls.split(" – ")[0],b.last.v,S.names[s],"MISIUNE PRIMARĂ");
+        else if(b.last.k==="cpvp"&&b.pri&&b.pri.lines.indexOf(Ls)>=0)stamp(b.pri.name||Ls,b.last.v,S.names[s],"MISIUNE PRIMARĂ");
+      }
     });
   }
 
@@ -112,9 +118,9 @@ var JHFX=(function(){
     document.body.appendChild(c);setTimeout(function(){c.remove()},2300);
   }
   /* ---------- misiune secundară îndeplinită: ștampilă peste numele misiunii ---------- */
-  function stamp(name,vp,who){
+  function stamp(name,vp,who,kind){
     if(RM){toast("✓ "+esc(name)+" +"+vp+" VP","strat");return}
-    var c=mk("div","fx-stampbox",'<small>'+esc(who||"")+'</small><b>'+esc(name)+'</b><span class="fx-stamp">ÎNDEPLINIT<em>+'+vp+' VP</em></span>');
+    var c=mk("div","fx-stampbox",'<small>'+tl([kind,who])+'</small><b>'+esc(name)+'</b><span class="fx-stamp">ÎNDEPLINIT<em>+'+vp+' VP</em></span>');
     document.body.appendChild(c);setTimeout(function(){c.remove()},2400);
   }
   /* ---------- turneu: perechile rundei noi se întorc pe rând, ca niște cărți ---------- */

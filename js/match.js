@@ -858,7 +858,9 @@ function render(){
 
 /* animații (js/fx.js): rezumatul stării după fiecare randare; FX compară cu cel anterior */
 function fxNotify(){if(!window.JHFX||!M||!M.pa||!M.pb)return;try{JHFX.match(fxState())}catch(e){console.warn(e)}}
-function fxState(){var m=M,st=m.first!=null;function side(s){var ps=PS(s),lg=ps.log||[];return {vp:matchScore(ps),cp:cpOf(ps,s),hand:(ps.hand||[]).slice(),logN:lg.length,last:lg[lg.length-1]||null}}
+function fxState(){var m=M,st=m.first!=null;function side(s){var ps=PS(s),lg=ps.log||[],pri=null;
+    if(isCPMatch(m)){try{var rec=cpRecordFor(s),mi=rec&&rec.mission;if(mi)pri={name:mi.name||"",lines:(Array.isArray(mi.scoring)?mi.scoring:[]).map(function(x){return String(x||"").slice(0,60)})}}catch(e){}}
+    return {vp:matchScore(ps),cp:cpOf(ps,s),hand:(ps.hand||[]).slice(),logN:lg.length,last:lg[lg.length-1]||null,pri:pri}}
   return {id:m.id,first:m.first,roll:m.roll||null,turn:m.turn||0,status:m.status,winner:m.winner,round:st?rd():0,act:st&&m.turn<10?actS():null,me:App.me,ids:{a:m.a,b:m.b},names:{a:m.pa.name,b:m.pb.name},a:side("a"),b:side("b"),
     cardInfo:function(n){var c=cardOf(n);return c&&c.r&&c.r.length?c.r[0]:""}}}
 /* randare compactă pentru Combat Patrol după start; păstrează textul scris în câmpul de motiv */

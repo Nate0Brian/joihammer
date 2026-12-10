@@ -786,4 +786,7 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Deschide regula":"Open the rule",
 "Închide":"Close",
 "LIDER":"LEADER",
-"CAMPION":"CHAMPION"});
+"CAMPION":"CHAMPION",
+"Arată meniul":"Show menu",
+"MISIUNE PRIMARĂ":"PRIMARY MISSION",
+"MISIUNE SECUNDARĂ":"SECONDARY MISSION"});

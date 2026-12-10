@@ -85,6 +85,7 @@ async function login(){
 App.start(function(){
   if(window.JHFX&&!$("login").classList.contains("hidden"))JHFX.accessGranted(App.me);
   $("login").classList.add("hidden");$("dash").classList.remove("hidden");
+  if(window.JHServo)JHServo.init();
   App.watchMatches(draw);
   App.db.collection("tournaments").where("players","array-contains",App.me).onSnapshot(function(s){
     CPT_TOURS=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(t){return t.game==="cp"});drawCPT();

@@ -630,6 +630,7 @@ async function dSaveBattle(c){
 }
 async function dRollLocation(c){
  var r=dRandomLocation(c.phase||1);if(!r.location){alert("Nu există locații definite pentru faza curentă.");return}
+ if(window.JHFX){await JHFX.locationRoll(r.roll,r.location.name,dLoreShort(r.location));dMarkLocSeen(c.id,r.location.id,c.phase)}
  if(!confirm("Aruncare D6: "+r.roll+"\nLocație: "+r.location.name+"\nConfirmi?"))return;
  await dUpdateCampaign(c,{locationId:r.location.id,locationRoll:r.roll});
 }
@@ -788,3 +789,26 @@ function dLoadCampaigns(){
 App.start(function(){
  fetch("data/dominatus.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("data/dominatus.json: "+r.status);return r.json()}).then(function(d){DOM_DATA=d;dLoadCampaigns()}).catch(function(e){fail(e);document.getElementById("domApp").innerHTML='<p class="err">Biblioteca Dominatus nu s-a încărcat: '+dEsc(e.message)+'</p>'});
 });
+
+/* ===== Animații Dominatus (js/fx.js): teatrul de război nou și cărțile de recompensă trase.
+   Ce a văzut deja jucătorul se ține pe telefon, ca animația să apară o singură dată. ===== */
+function dLoreShort(loc){var s=String((loc&&(loc.loreTextRo||loc.lore))||"").replace(/\s+/g," ").trim();return s.length>170?s.slice(0,165).replace(/\s+\S*$/,"")+"…":s}
+function dMarkLocSeen(cid,locId,phase){try{localStorage.setItem("jh-dloc-"+cid,String(locId)+":"+Number(phase||1))}catch(e){}}
+function dDetailFx(c){
+  if(!window.JHFX||!c)return;
+  /* teatrul de război s-a schimbat de la ultima vizită */
+  var loc=dLocation(c);
+  if(loc){
+    var key="jh-dloc-"+c.id,val=String(loc.id)+":"+Number(c.phase||1),old=null;try{old=localStorage.getItem(key)}catch(e){}
+    if(old!==val){dMarkLocSeen(c.id,loc.id,c.phase);if(old!=null&&c.locationRoll)JHFX.locationRoll(c.locationRoll,loc.name,dLoreShort(loc))}
+  }
+  /* recompense noi trase pentru mine: cărțile se întorc una câte una */
+  (DOM_REWARDS||[]).forEach(function(r){
+    if(r.playerId!==App.me||r.status!=="pending"||!(r.candidates||[]).length)return;
+    var k="jh-drw-"+c.id+"-"+r.id,seen=null;try{seen=localStorage.getItem(k)}catch(e){}
+    if(seen)return;try{localStorage.setItem(k,"1")}catch(e){}
+    JHFX.rewardCards(["Recompensă",r.category],r.candidates.map(function(x){return {type:r.category,name:x.name||x.id}}));
+  });
+}
+var dRenderDetailBase=dRenderDetail;
+dRenderDetail=function(c){dRenderDetailBase(c);try{dDetailFx(c)}catch(e){console.warn("Dominatus FX:",e)}};

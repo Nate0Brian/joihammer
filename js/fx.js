@@ -4,7 +4,7 @@
    - login: jar animat, sigiliu, „acces acordat”.
    Textele sunt în română; în modul EN le traduce js/i18n.js. */
 var JHFX=(function(){
-  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var RM=!!window.JH_ANIM_REDUCED||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
   var last=null,queue=Promise.resolve();
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
@@ -59,7 +59,7 @@ var JHFX=(function(){
       return '<div class="fx-card"><div class="back">✠</div><div class="front"><small>SECUNDARĂ TACTICĂ</small><b>'+esc(n)+'</b>'+(d?'<p>'+esc(d)+'</p>':'')+'</div></div>'}).join("")+'</div>';
     return overlay(h,"cards",3400);
   }
-  function victory(S){
+  function victory(S,confirmed){
     var me=S.me,w=S.winner,res,cls,title;
     if(w==="draw"){title="REMIZĂ";cls="draw"}
     else if(me&&S.ids[w]===me){title="VICTORIE";cls="win"}
@@ -68,7 +68,8 @@ var JHFX=(function(){
     res=w==="draw"?"Nimeni nu cedează terenul.":(cls==="loss"?esc(S.names[w])+" câștigă bătălia.":esc(S.names[w])+" câștigă bătălia.");
     var h=(cls==="win"?'<div class="fx-rays"></div>':'')+'<div class="fx-result '+cls+'">'+title+'</div>'
       +'<div class="fx-score"><span><b data-count="'+S.a.vp+'">0</b><small>'+esc(S.names.a)+'</small></span><i>–</i><span><b data-count="'+S.b.vp+'">0</b><small>'+esc(S.names.b)+'</small></span></div>'
-      +'<div class="fx-result-sub">'+res+'</div>';
+      +'<div class="fx-result-sub">'+res+'</div>'
+      +(confirmed?'<div class="fx-wax" aria-hidden="true"><span>✠</span><small>CONFIRMAT</small></div>':'');
     var p=overlay(h,cls==="win"?"win":"",6500);
     setTimeout(function(){document.querySelectorAll(".fx-score b[data-count]").forEach(function(b){countUp(b,+b.getAttribute("data-count"),1100)});if(cls==="win")burst(6)},700);
     return p;
@@ -86,7 +87,7 @@ var JHFX=(function(){
     else if(S.turn<10&&S.round>L.round&&S.turn>L.turn){band("BATTLE ROUND "+S.round,"tura lui "+esc(S.names[S.act]))}
     else if(S.turn<10&&S.turn>L.turn&&S.act){var mine=me&&S.ids[S.act]===me;toast(mine?"▶ Tura ta":"▶ Tura lui "+esc(S.names[S.act]),mine?"me":"")}
     if(L.turn<10&&S.turn>=10&&S.status==="active")band("BĂTĂLIA S-A ÎNCHEIAT","propune scorul final","red");
-    if(L.status!=="done"&&S.status==="done")victory(S);
+    if(L.status!=="done"&&S.status==="done")victory(S,L.status==="confirm");
     sides.forEach(function(s){
       var a=L[s],b=S[s],own=me&&S.ids[s]===me;
       if(b.vp!==a.vp&&S.status!=="done"){var d=b.vp-a.vp,t=vpTarget(s);pop(t,(d>0?"+":"")+d+" VP",d<0?"neg":"");bump(t);if(d>0&&t){var c=centerOf(t);if(c.ok)sparks(c.x,c.y,10+Math.min(20,d*2))}}
@@ -96,8 +97,57 @@ var JHFX=(function(){
         if(own)cardReveal(fresh,S.cardInfo);else toast(esc(S.names[s])+" a tras "+fresh.length+(fresh.length===1?" carte":" cărți"));
         setTimeout(function(){document.querySelectorAll(".mis .t").forEach(function(t){if(fresh.indexOf(t.getAttribute("data-card")||t.textContent)>=0)t.closest(".mis").classList.add("fx-new")})},50);
       }
-      if(b.logN>a.logN&&b.last&&b.last.k==="cp"&&/^Stratagem/.test(b.last.l||""))toast("⚔ "+esc(String(b.last.l).replace(/^Stratagemă:\s*/,"")),"strat");
+      if(b.logN>a.logN&&b.last&&b.last.k==="cp"&&/^Stratagem/.test(b.last.l||"")){stratCard(String(b.last.l).replace(/^Stratagemă:\s*/,""),-b.last.v,S.names[s]);var ct=cpTarget(s,own);if(ct&&!RM){var cc=centerOf(ct);if(cc.ok)sparks(cc.x,cc.y,14,["#ff7a3c","#ffb347","#c8553f"],60)}}
+      /* misiune secundară punctată: ștampilă „ÎNDEPLINIT” */
+      if(b.logN>a.logN&&b.last&&b.last.v>0&&(b.last.k==="sec"||(b.last.k==="cpvp"&&/^Secondary: /.test(b.last.l||""))))stamp(String(b.last.l).replace(/^Secondary: /,""),b.last.v,S.names[s]);
     });
+  }
+
+  /* ---------- stratagemă folosită: cartea urcă de jos, stă o clipă și pleacă (nu blochează ecranul) ---------- */
+  /* titlu din mai multe bucăți: fiecare în span separat, ca traducerea EN să le prindă */
+  function tl(x){return Array.isArray(x)?x.filter(Boolean).map(function(s){return "<span>"+esc(s)+"</span>"}).join(" · "):esc(x)}
+  function stratCard(name,cost,who){
+    if(RM){toast("⚔ "+esc(name),"strat");return}
+    var c=mk("div","fx-strat",'<small>'+tl(["STRATAGEMĂ",who])+'</small><b>'+esc(name)+'</b>'+(cost>0?'<i>−'+cost+' CP</i>':''));
+    document.body.appendChild(c);setTimeout(function(){c.remove()},2300);
+  }
+  /* ---------- misiune secundară îndeplinită: ștampilă peste numele misiunii ---------- */
+  function stamp(name,vp,who){
+    if(RM){toast("✓ "+esc(name)+" +"+vp+" VP","strat");return}
+    var c=mk("div","fx-stampbox",'<small>'+esc(who||"")+'</small><b>'+esc(name)+'</b><span class="fx-stamp">ÎNDEPLINIT<em>+'+vp+' VP</em></span>');
+    document.body.appendChild(c);setTimeout(function(){c.remove()},2400);
+  }
+  /* ---------- turneu: perechile rundei noi se întorc pe rând, ca niște cărți ---------- */
+  function pairings(title,list,me){
+    var n=list.length,h='<div class="fx-kicker">'+tl(title)+'</div><div class="fx-pairs">'+list.map(function(p,i){
+      var mine=me&&(p.a===me||p.b===me||p.bye===me);
+      var face=p.bye?'<b>'+esc(p.bye)+'</b><small>liber</small>':'<small>Masa '+p.table+'</small><b>'+esc(p.a)+'</b><i>vs</i><b>'+esc(p.b)+'</b>';
+      return '<div class="fx-pair'+(mine?' mine':'')+'" style="animation-delay:'+(0.5+i*0.32).toFixed(2)+'s"><div class="fx-pair-in">'+face+'</div></div>';
+    }).join("")+'</div>';
+    return overlay(h,"pairs",Math.min(12000,3200+n*450));
+  }
+  /* ---------- turneu încheiat: podium 3 → 2 → 1, apoi premiile ---------- */
+  function podium(title,top,extra){
+    var o=[top[1],top[0],top[2]],cls=["p2","p1","p3"],delay=[1.1,1.9,0.4];
+    var h='<div class="fx-kicker">'+tl(title)+'</div><div class="fx-podium">'+o.map(function(p,i){
+      if(!p)return '<div class="fx-step '+cls[i]+' empty"></div>';
+      return '<div class="fx-step '+cls[i]+'" style="animation-delay:'+delay[i]+'s"><div class="fx-step-who">'+(cls[i]==="p1"?'<span class="fx-crown">♛</span>':'')+'<b>'+esc(p.n)+'</b><small>'+esc(p.sub||"")+'</small></div><div class="fx-step-block">'+(cls[i]==="p1"?1:cls[i]==="p2"?2:3)+'</div></div>';
+    }).join("")+'</div>'+(extra&&extra.length?'<div class="fx-awards">'+extra.map(function(x){return '<div>'+x+'</div>'}).join("")+'</div>':'');
+    var p=overlay(h,"win podium",9000);
+    setTimeout(function(){if(!RM)burst(7)},2500);
+    return p;
+  }
+  /* ---------- Dominatus: zarul pentru teatrul de război ---------- */
+  function locationRoll(roll,name,lore){
+    var h='<div class="fx-kicker">TEATRUL DE RĂZBOI</div><div class="fx-dice fx-loc-dice"><div class="fx-die">'+Number(roll)+'</div></div><div class="fx-loc"><b>'+esc(name||"")+'</b>'+(lore?'<small>'+esc(lore)+'</small>':'')+'</div>';
+    return overlay(h,"loc",5200);
+  }
+  /* ---------- Dominatus: cărțile de recompensă se întorc una câte una ---------- */
+  function rewardCards(title,cards){
+    var h='<div class="fx-cardtitle">'+tl(title)+'</div><div class="fx-cards fx-rcards">'+cards.slice(0,4).map(function(c,i){
+      return '<div class="fx-rcard" style="animation-delay:'+(0.3+i*0.45).toFixed(2)+'s"><div class="fx-rcard-in" style="animation-delay:'+(0.9+i*0.45).toFixed(2)+'s"><div class="fx-rcard-back">✠</div><div class="fx-rcard-face"><small>'+esc(c.type||"")+'</small><b>'+esc(c.name||"")+'</b></div></div></div>';
+    }).join("")+'</div>';
+    return overlay(h,"cards",3600+cards.length*500);
   }
 
   /* ---------- login ---------- */
@@ -151,5 +201,5 @@ var JHFX=(function(){
     window.addEventListener("pageshow",function(){document.documentElement.classList.remove("fx-leave")});
   }
 
-  return {match:match,overlay:overlay,band:band,toast:toast,pop:pop,bump:bump,sparks:sparks,burst:burst,accessGranted:accessGranted,cardReveal:cardReveal,_reset:function(){last=null}};
+  return {match:match,overlay:overlay,band:band,toast:toast,pop:pop,bump:bump,sparks:sparks,burst:burst,accessGranted:accessGranted,cardReveal:cardReveal,pairings:pairings,podium:podium,stratCard:stratCard,stamp:stamp,locationRoll:locationRoll,rewardCards:rewardCards,_reset:function(){last=null}};
 })();

@@ -133,3 +133,12 @@ App.start(function(){
     else nb.onclick=function(){Notification.requestPermission().then(function(r){$("st").textContent=r==="granted"?"Notificările sunt active (merg cât timp aplicația e deschisă).":"Notificările nu au fost permise."})};
   }
 });
+/* preferința de animații (doar pe acest telefon); opțiunea activă e evidențiată */
+(function(){
+  var box=document.getElementById("animPref");if(!box)return;
+  var cur=window.JH_ANIM_REDUCED?"reduced":"full";
+  [].forEach.call(box.querySelectorAll("button[data-anim]"),function(b){
+    var on=b.getAttribute("data-anim")===cur;b.classList.toggle("ghost",!on);b.setAttribute("aria-pressed",on?"true":"false");
+    b.onclick=function(){if(!on)JH_setAnim(b.getAttribute("data-anim")==="reduced")};
+  });
+})();

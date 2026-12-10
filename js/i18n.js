@@ -6,6 +6,10 @@
   var KEY="jh-lang",L="en";
   try{L=localStorage.getItem(KEY)==="ro"?"ro":"en"}catch(e){}
   window.JH_LANG=L;
+  /* preferința „Animații reduse” din Profil (jh-anim=reduced): oprește animațiile pe tot site-ul, ca setarea de sistem „mișcare redusă” */
+  try{window.JH_ANIM_REDUCED=localStorage.getItem("jh-anim")==="reduced"}catch(e){window.JH_ANIM_REDUCED=false}
+  if(window.JH_ANIM_REDUCED)document.documentElement.classList.add("jh-reduced");
+  window.JH_setAnim=function(reduced){try{if(reduced)localStorage.setItem("jh-anim","reduced");else localStorage.removeItem("jh-anim")}catch(e){}location.reload()};
   document.documentElement.lang=L;
   window.JH_setLang=function(l){try{localStorage.setItem(KEY,l==="ro"?"ro":"en")}catch(e){}location.reload()};
   window.JH_t=function(s){return s};

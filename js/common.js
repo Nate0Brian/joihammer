@@ -183,6 +183,8 @@ App.pushNotif=function(n,quiet){
   var L=App.notifs();if(L.some(function(x){return x.id===n.id}))return;
   n.at=Date.now();n.read=!!quiet;L.unshift(n);App.nSave("notifs",L.slice(0,40));App.bellPaint();
   if(quiet)return;
+  /* clopoțelul se clatină la o notificare nouă */
+  var bl=$("jhBell");if(bl){bl.classList.remove("ring");void bl.offsetWidth;bl.classList.add("ring");setTimeout(function(){bl.classList.remove("ring")},1300)}
   try{if(navigator.vibrate)navigator.vibrate([120,60,120])}catch(e){}
   if(document.hidden&&"Notification" in window&&Notification.permission==="granted")App.notify(App.nTr(n.t),App.nTr(n.b),n.u);
   else App.nToast(n);
@@ -286,3 +288,4 @@ window.JH_ORDERS = [
 window.jhOrderById = function(id){return (window.JH_ORDERS||[]).filter(function(x){return x.id===id})[0]||null};
 
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+

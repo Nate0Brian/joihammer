@@ -261,7 +261,7 @@ function card(t){
   if(t.status==="done")h+='<div class="banner">Câștigător: <b>'+esc(t.winner)+'</b></div>';
   else if(t.totalRounds)h+='<div class="legend">Runda '+t.rounds.length+' din '+t.totalRounds+'</div>';
   if(t.status==="active")h+=timerHtml(t);
-  h+='<div class="tt-links"><a class="button sm ghost" href="tv.html?id='+encodeURIComponent(t.id)+'" target="_blank" rel="noopener">📺 Ecran de proiecție</a><button class="sm ghost" data-act="exp-copy" data-id="'+t.id+'">⧉ Copiază rezultatele</button><button class="sm ghost" data-act="exp-csv" data-id="'+t.id+'">⇩ CSV</button></div>';
+  h+='<div class="tt-links"><a class="button sm ghost" href="tv.html?id='+encodeURIComponent(t.id)+'" target="_blank" rel="noopener">📺 Ecran de proiecție</a><button class="sm ghost" data-act="exp-copy" data-id="'+t.id+'">⧉ Copiază rezultatele</button><button class="sm ghost" data-act="exp-csv" data-id="'+t.id+'">⇩ CSV</button>'+(t.status==="done"?'<button class="sm ghost" data-act="fx-podium" data-id="'+t.id+'">🏆 Podium</button>':t.rounds.length?'<button class="sm ghost" data-act="fx-pairs" data-id="'+t.id+'">🎴 Perechile rundei</button>':'')+'</div>';
   if(fmt!=="elim")h+=standTable(t);
   else if(cp)h+='<details class="cpt-patrols"><summary>Patrulele jucătorilor</summary>'+t.players.map(function(n){return '<div class="ln"><b>'+esc(n)+'</b> · '+esc(pickLabel(pickOf(t,n))||"—")+'</div>'}).join("")+'</details>';
   var last=t.rounds.length-1;
@@ -282,6 +282,7 @@ function render(){
   var mine=Object.keys(MS).map(function(k){return MS[k]}).filter(function(m){return (m.a===App.me||m.b===App.me)&&m.status!=="done"});
   $("mine").innerHTML=mine.length?mine.map(App.matchRow).join(""):'<p class="empty">Nu ai meciuri de turneu în desfășurare.</p>';
   $("tlist").innerHTML=T.length?T.map(card).join(""):'<p class="empty">Niciun turneu încă.</p>';
+  tourFx();
   T.forEach(function(t){
     if(t.status!=="active"||!t.rounds.length||!(App.isAdmin||t.players.indexOf(App.me)>=0))return;
     var ri=t.rounds.length-1,k=t.id+":"+t.rounds.length;
@@ -289,6 +290,34 @@ function render(){
   });
 }
 function byId(id){return T.filter(function(t){return t.id===id})[0]}
+/* ---------- animații de turneu (js/fx.js) ---------- */
+function tPairList(t,ri){
+  var r=t.rounds[ri];if(!r)return null;var out=[];
+  for(var i=0;i<r.ents.length;i++){var e=r.ents[i];if(e.bye){out.push({bye:e.bye});continue}var m=MS[e.m];if(!m)return null;out.push({table:tableOf(m),a:m.a,b:m.b})}
+  return out.sort(function(x,y){return (x.bye?1:0)-(y.bye?1:0)||(x.table||0)-(y.table||0)});
+}
+function tShowPairs(t){if(!window.JHFX||!t.rounds.length)return;var ri=t.rounds.length-1,L=tPairList(t,ri);if(L)JHFX.pairings([t.name,t.rounds[ri].name||("Runda "+(ri+1))],L,App.me)}
+function tShowPodium(t){
+  if(!window.JHFX)return;
+  var top;
+  if((t.fmt||"elim")==="elim"){top=[{n:t.winner,sub:"Câștigător"}];var fin=t.rounds[t.rounds.length-1],m=fin&&fin.ents[0]&&MS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==t.winner)top.push({n:lo,sub:"Finalist"})}}
+  else top=Tourney.standings(t,MS).slice(0,3).map(function(s){return {n:s.n,sub:s.pts+" p · "+(s.vf-s.va>=0?"+":"")+(s.vf-s.va)+" VP"}});
+  var aw=Tourney.awards(t,MS),extra=[];
+  if(aw.paint.who.length)extra.push('🎨 Best Painted: <b>'+esc(aw.paint.who.join(", "))+'</b>');
+  if(aw.fair.who.length)extra.push('🤝 Fair Play: <b>'+esc(aw.fair.who.join(", "))+'</b>');
+  JHFX.podium(t.name,top,extra);
+}
+function tourFx(){
+  T.forEach(function(t){
+    if(!(App.isAdmin||t.players.indexOf(App.me)>=0)||t.status==="registration")return;
+    var k="jh-tfx-"+t.id,seen=null;try{seen=JSON.parse(localStorage.getItem(k))}catch(e){}
+    var cur={r:t.rounds.length,done:t.status==="done"};
+    if(!seen){try{localStorage.setItem(k,JSON.stringify(cur))}catch(e){}return} /* prima vizită: fără animație, doar se ține minte */
+    if(cur.done&&!seen.done){tShowPodium(t)}
+    else if(!cur.done&&cur.r>seen.r){if(!tPairList(t,cur.r-1))return; /* meciurile rundei încă se încarcă: se încearcă la următoarea afișare */tShowPairs(t)}
+    if(cur.r!==seen.r||cur.done!==seen.done)try{localStorage.setItem(k,JSON.stringify(cur))}catch(e){}
+  });
+}
 setInterval(function(){[].forEach.call(document.querySelectorAll(".tt-timer[data-end]"),function(el){var left=+el.getAttribute("data-end")-Date.now(),b=el.querySelector("b");if(b)b.textContent=Tourney.fmtLeft(left);el.classList.toggle("warn",left>0&&left<15*60000);el.classList.toggle("over",left<=0)})},1000);
 App.start(function(){
   if(App.isAdmin)$("adm").classList.remove("hidden");
@@ -318,6 +347,8 @@ App.start(function(){
     if((a==="tm-start"||a==="tm-add"||a==="tm-stop")&&t){timerAct(t,a);return}
     if(a==="swap"&&t){swapPlayers(t);return}
     if((a==="exp-copy"||a==="exp-csv")&&t){exportAct(t,a);return}
+    if(a==="fx-podium"&&t){tShowPodium(t);return}
+    if(a==="fx-pairs"&&t){tShowPairs(t);return}
     if(a==="t-leave"&&t){var ws=document.querySelector('select[data-k="wd-'+t.id+'"]');tLeave(t,b.getAttribute("data-p")||(ws&&ws.value));return}
     if(a!=="deltour"||!confirm("Ștergi turneul și toate meciurile lui?"))return;
     var id=b.getAttribute("data-id");

@@ -43,5 +43,46 @@ var JHServo=(function(){
     setInterval(function(){if(!document.hidden&&Math.random()<0.5)scan()},9000);
     start();
   }
-  return {init:init};
+  /* ---------- servo-skull mic pe celelalte pagini: stă într-un colț și ține minte pe unde ai fost ---------- */
+  var PAGES={"rules.html":"Reguli","stratagems.html":"Stratageme","tournaments.html":"Turnee","watch.html":"Meciuri live","missions.html":"Misiuni","stats.html":"Clasament","dominatus.html":"Dominatus","profile.html":"Profil","friendly.html":"Meci amical","combat-patrol.html":"Combat Patrol","army-stats.html":"Statistici armate","admin.html":"Admin","index.html":"Home"};
+  function T(s){return window.JH_t?JH_t(s):s}
+  function ago(ms){var en=window.JH_LANG==="en",m=Math.round(ms/60000),h=Math.round(m/60),d=Math.round(h/24);
+    if(m<2)return en?"a minute ago":"acum un minut";if(m<60)return en?m+" minutes ago":"acum "+m+" minute";
+    if(h<24)return en?h+(h===1?" hour ago":" hours ago"):"acum "+h+(h===1?" oră":" ore");return en?d+(d===1?" day ago":" days ago"):"acum "+d+(d===1?" zi":" zile")}
+  function visits(){
+    var page=(location.pathname.split("/").pop()||"index.html"),V={};try{V=JSON.parse(localStorage.getItem("jh-visits"))||{}}catch(e){}
+    var prev=V._last||"",rec=V[page]||{n:0,t:0},before=rec.t;rec.n++;rec.t=Date.now();V[page]=rec;V._last=page;
+    try{localStorage.setItem("jh-visits",JSON.stringify(V))}catch(e){}
+    return {page:page,n:rec.n,before:before,prev:prev,V:V};
+  }
+  function mini(){
+    var page=(location.pathname.split("/").pop()||"index.html");
+    if(!PAGES[page]||page==="index.html"||document.querySelector(".servo-mini"))return;
+    var v=visits(),name=T(PAGES[page]);
+    var m=document.createElement("button");m.type="button";m.className="servo-skull servo-mini";m.setAttribute("aria-label",T("Servo-skull"));
+    m.innerHTML='<span class="sv-body">'+SVG+'<span class="sv-beam"></span></span>';
+    var b=document.createElement("div");b.className="servo-bubble servo-mini-bubble";b.setAttribute("role","status");
+    document.body.appendChild(m);document.body.appendChild(b);
+    var bt=0;function speak(s){b.textContent=s;b.classList.add("on");clearTimeout(bt);bt=setTimeout(function(){b.classList.remove("on")},3600)}
+    function sc(){m.classList.remove("scan");void m.offsetWidth;m.classList.add("scan");setTimeout(function(){m.classList.remove("scan")},1700)}
+    function line(){
+      var L=[];
+      L.push(T("Vizita numărul")+" "+v.n+" "+T("pe pagina")+" "+name+".");
+      if(v.before)L.push(T("Ultima dată ai fost aici")+" "+ago(Date.now()-v.before)+".");
+      if(v.prev&&v.prev!==page&&PAGES[v.prev])L.push(T("Ai venit de la")+" "+T(PAGES[v.prev])+". "+T("Notez în registru."));
+      var top=Object.keys(v.V).filter(function(k){return PAGES[k]}).sort(function(a,c){return v.V[c].n-v.V[a].n})[0];
+      if(top&&v.V[top].n>2)L.push(T("Pagina ta preferată")+": "+T(PAGES[top])+" ("+v.V[top].n+"×).");
+      if(v.n>=3)L.push(T("Te-ai întors la")+" "+name+". "+T("Din nou."));
+      L.push(T("Datele sunt salvate. Omnissiah vede tot."));
+      return L[Math.floor(Math.random()*L.length)];
+    }
+    m.addEventListener("click",function(){sc();speak(line())});
+    /* la intrare, uneori comentează singur */
+    if(v.n>=3&&Math.random()<0.45)setTimeout(function(){sc();speak(T("Te-ai întors la")+" "+name+". "+T("Din nou."))},1600);
+    else if(Math.random()<0.25)setTimeout(function(){sc()},2500);
+    setInterval(function(){if(!document.hidden&&Math.random()<0.35)sc()},11000);
+  }
+  return {init:init,mini:mini,SVG:SVG};
 })();
+document.addEventListener("DOMContentLoaded",function(){JHServo.mini()});
+if(document.readyState!=="loading")JHServo.mini();

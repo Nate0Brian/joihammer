@@ -289,3 +289,14 @@ window.jhOrderById = function(id){return (window.JH_ORDERS||[]).filter(function(
 
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 
+
+/* ===== Elemente „vii” pe pagini (servo-skull mic, lumânări, tech-priest, heruvim…): se încarcă pe toate paginile ===== */
+(function(){
+  var css=document.createElement("link");css.rel="stylesheet";css.href="css/ambient.css";document.head.appendChild(css);
+  /* după ce s-a citit toată pagina: Home are deja servo.js în HTML, nu-l încărcăm de două ori */
+  function load(){["js/servo.js","js/ambient.js"].forEach(function(src){
+    if(document.querySelector('script[src="'+src+'"]'))return;
+    var s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s);
+  })}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
+})();

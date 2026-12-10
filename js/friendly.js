@@ -14,6 +14,7 @@ function drawList(ms){
   }).join(""):'<p class="empty">Nicio invitație în așteptare.</p>';
 }
 function send(){
+  if(App.isAdmin)return;
   var opp=$("opp").value;if(!opp){$("st").textContent="Alege un adversar.";return}
   var fg=document.querySelector('input[name="fg"]:checked'),cp=!!fg&&fg.value==="cp";
   /* Combat Patrol: același document ca invitația din pagina Combat Patrol */
@@ -23,6 +24,8 @@ function send(){
   App.db.collection("matches").add(m).then(function(){$("st").textContent="Invitație "+(cp?"Combat Patrol ":"")+"trimisă lui "+opp+"."}).catch(fail);
 }
 App.start(function(){
+  /* adminii nu joacă: văd doar invitațiile, nu pot trimite */
+  if(App.isAdmin){$("fform").style.display="none";$("fsub").textContent="Ești admin: nu joci meciuri. Aici vezi doar invitațiile în așteptare.";}
   App.onPlayers=drawForm;App.watchMatches(drawList);
   $("send").onclick=send;
   [].forEach.call(document.querySelectorAll('input[name="fg"]'),function(r){r.onchange=function(){$("twl").hidden=this.value==="cp";$("send").textContent=this.value==="cp"?"Trimite invitația Combat Patrol":"Trimite invitația"}});

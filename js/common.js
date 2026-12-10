@@ -52,11 +52,17 @@ App.start=function(cb,onOut){
           throw new Error("Contul autentificat nu corespunde documentului logins/"+candidate+". Verifică emailul din Firebase Authentication și câmpul email din Firestore.");
         }
         App.me=loginDoc.id;
+        /* Admini suplimentari (ex. arbitru): au cont propriu, nu sunt jucători și au aceleași drepturi ca „admin”.
+           Sursa de adevăr e documentul admins/{email} (aceeași pe care o verifică regulile Firestore). */
+        if((loginDoc.data()||{}).admin){
+          try{var ad=await App.db.collection("admins").doc(email).get();App.isAdmin=!!ad.exists}catch(x){App.isAdmin=false}
+        }
       } catch(e) { fail(e); if(onOut){onOut();hideLoading()}else{hideLoading();location.replace("index.html")} return; }
     }
     if($("nav")){App.nav();App.watchInvites();App.watchNotifs()}
     App.db.collection("players").onSnapshot(function(s){
-      App.players=s.docs.map(function(d){var x=d.data();return {name:d.id,army:x.army||"",det:x.det||"",dets:x.dets||[],fd:x.fd||FDS[0],warlordName:x.warlordName||"",warlordExtraCP:!!x.warlordExtraCP}}).sort(function(a,b){return a.name<b.name?-1:1});
+      /* adminii nu joacă: un eventual profil „admin” rămas din versiunile vechi nu apare în liste */
+      App.players=s.docs.filter(function(d){return d.id!=="admin"}).map(function(d){var x=d.data();return {name:d.id,army:x.army||"",det:x.det||"",dets:x.dets||[],fd:x.fd||FDS[0],warlordName:x.warlordName||"",warlordExtraCP:!!x.warlordExtraCP}}).sort(function(a,b){return a.name<b.name?-1:1});
       App.onPlayers();
     },function(e){failAt("players — ascultare listă jucători",e)});
     try{cb();}finally{hideLoading()}

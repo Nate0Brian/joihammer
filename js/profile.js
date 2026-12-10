@@ -27,8 +27,7 @@ function paint(){
 function draw(){
   var p=App.players.filter(function(x){return x.name===App.me})[0];
   if(!p){
-    $("pf").innerHTML='<p class="empty">Nu ești în lista de jucători.</p>'+(App.isAdmin?'<button id="addme" class="sm">Adaugă-mă ca jucător</button>':'');
-    if($("addme"))$("addme").onclick=function(){App.db.collection("players").doc("admin").set({army:"",det:"",dets:[],fd:FDS[0]}).catch(fail)};
+    $("pf").innerHTML=App.isAdmin?'<p class="empty">Ești admin: nu joci meciuri, ai control asupra întregii aplicații.</p>':'<p class="empty">Nu ești în lista de jucători.</p>';
     return;
   }
   if(!cur)cur={army:DET[p.army]?p.army:"",dets:(p.dets||[]).slice(),fd:p.fd,warlordName:p.warlordName||"",warlordExtraCP:!!p.warlordExtraCP};

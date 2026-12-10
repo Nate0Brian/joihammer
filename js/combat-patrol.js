@@ -58,7 +58,8 @@ function cpDrawOpponents(){var s=$('cpOpponent');if(!s)return;var cur=s.value;s.
 function cpDrawInvites(ms){CPMATCHES=ms.filter(function(m){return m.type==='combat-patrol'&&m.status==='invited'});var host=$('cpInvites');if(!host)return;host.innerHTML=CPMATCHES.length?CPMATCHES.map(function(m){var incoming=m.b===App.me;return'<article class="card"><b>'+cpEsc(incoming?m.a:m.b)+'</b> · Combat Patrol · '+(incoming?'te-a invitat':'invitație trimisă')+'<div class="cp-actions">'+(incoming?'<button type="button" data-cp-invite="accept" data-id="'+m.id+'">Acceptă</button><button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Refuză</button>':'<button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Anulează</button>')+'</div></article>'}).join(''):'<p class="empty">Nicio invitație Combat Patrol în așteptare.</p>'}
 function cpSendInvite(){
  var opp=$('cpOpponent').value,status=$('cpInviteStatus');
- if(!App.me||App.me==='admin'&&!App.isAdmin){status.textContent='Nu am putut identifica jucătorul autentificat.';return}
+ if(App.isAdmin){status.textContent='Adminii nu joacă meciuri.';return}
+ if(!App.me){status.textContent='Nu am putut identifica jucătorul autentificat.';return}
  if(!opp){status.textContent='Alege un adversar.';return}
  if(opp===App.me){status.textContent='Nu poți trimite o invitație către tine.';return}
  var m=App.newMatch({type:'combat-patrol',a:App.me,b:opp,status:'invited',pa:App.snap(App.me),pb:App.snap(opp),sa:newPS(),sb:newPS()});

@@ -846,7 +846,7 @@ function render(){
 /* animații (js/fx.js): rezumatul stării după fiecare randare; FX compară cu cel anterior */
 function fxNotify(){if(!window.JHFX||!M||!M.pa||!M.pb)return;try{JHFX.match(fxState())}catch(e){console.warn(e)}}
 function fxState(){var m=M,st=m.first!=null;function side(s){var ps=PS(s),lg=ps.log||[];return {vp:matchScore(ps),cp:cpOf(ps,s),hand:(ps.hand||[]).slice(),logN:lg.length,last:lg[lg.length-1]||null}}
-  return {id:m.id,first:m.first,turn:m.turn||0,status:m.status,winner:m.winner,round:st?rd():0,act:st&&m.turn<10?actS():null,me:App.me,ids:{a:m.a,b:m.b},names:{a:m.pa.name,b:m.pb.name},a:side("a"),b:side("b"),
+  return {id:m.id,first:m.first,roll:m.roll||null,turn:m.turn||0,status:m.status,winner:m.winner,round:st?rd():0,act:st&&m.turn<10?actS():null,me:App.me,ids:{a:m.a,b:m.b},names:{a:m.pa.name,b:m.pb.name},a:side("a"),b:side("b"),
     cardInfo:function(n){var c=cardOf(n);return c&&c.r&&c.r.length?c.r[0]:""}}}
 /* randare compactă pentru Combat Patrol după start; păstrează textul scris în câmpul de motiv */
 function cpRender(head){
@@ -915,7 +915,7 @@ function go(a,el){
   if(a==="unready"){mut(s,function(ps){ps.ready=false});return}
   if(a==="cpvp"){var reason=document.querySelector('[data-cp-reason="'+s+'"]'),label=n||reason&&reason.value.trim()||"Punctaj misiune";if(v<0){var bal=(PS(s).log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(t,e){return t+e.v},0);if(bal<=0)return}mut(s,function(ps){logAdd(ps,"cpvp",v,label)});return}
   if(a==="atk"){upd({atk:el.getAttribute("data-v")});return}
-  if(a==="first"){if(!(M.sa.ready&&M.sb.ready&&M.atk))return;var chosen=el.getAttribute("data-v")==="rand"?pick(["a","b"]):el.getAttribute("data-v");var ref=App.db.collection("matches").doc(mid);App.db.runTransaction(function(tx){return tx.get(ref).then(function(doc){var d=doc.data();if(!doc.exists||d.first!=null||d.status!=="active")return;var events=(d.cpAuto||[]).slice();M=Object.assign({},M,d);awardCommandCP(events,{a:d.pa||{},b:d.pb||{}},true,1,0);tx.update(ref,{first:chosen,ts:Date.now(),cpAuto:events,turnUndo:null})})}).catch(fail);return}
+  if(a==="first"){if(!(M.sa.ready&&M.sb.ready&&M.atk))return;/* „Zar random”: câte un D6 pentru fiecare jucător, la egalitate se aruncă din nou; zarurile se salvează în meci ca toți să vadă aceleași valori */var isRand=el.getAttribute("data-v")==="rand",roll=null,chosen=el.getAttribute("data-v");if(isRand){var ra,rb;do{ra=1+Math.floor(Math.random()*6);rb=1+Math.floor(Math.random()*6)}while(ra===rb);roll={a:ra,b:rb};chosen=ra>rb?"a":"b"}var ref=App.db.collection("matches").doc(mid);App.db.runTransaction(function(tx){return tx.get(ref).then(function(doc){var d=doc.data();if(!doc.exists||d.first!=null||d.status!=="active")return;var events=(d.cpAuto||[]).slice();M=Object.assign({},M,d);awardCommandCP(events,{a:d.pa||{},b:d.pb||{}},true,1,0);tx.update(ref,{first:chosen,roll:roll,ts:Date.now(),cpAuto:events,turnUndo:null})})}).catch(fail);return}
   if(a==="end"){buzz([30,40,30]);saveTurnEnd();return}
   if(a==="back"){undoTurn();return}
   if(a==="reopen"){upd({status:"active",winner:null,pw:null,pBy:null});return}

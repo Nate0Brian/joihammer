@@ -40,9 +40,17 @@ var JHFX=(function(){
 
   /* ---------- meci ---------- */
   function battleStart(S){
-    var f=S.act||"a",first=S.names[f];
-    var h='<div class="fx-kicker">BĂTĂLIA ÎNCEPE</div><div class="fx-vs"><div class="fx-name l">'+esc(S.names.a)+'</div><div class="fx-x">VS</div><div class="fx-name r">'+esc(S.names.b)+'</div></div>'
-      +'<div class="fx-dice"><div class="fx-die">'+(4+Math.floor(Math.random()*3))+'</div><div class="fx-first">Prima tură<br><b>'+esc(first)+'</b></div></div>'
+    var f=S.first==="a"||S.first==="b"?S.first:(S.act||"a"),first=S.names[f],R=S.roll;
+    var h='<div class="fx-kicker">BĂTĂLIA ÎNCEPE</div><div class="fx-vs"><div class="fx-name l">'+esc(S.names.a)+'</div><div class="fx-x">VS</div><div class="fx-name r">'+esc(S.names.b)+'</div></div>';
+    /* zarul real din meci (Zar random): câte un zar pe jucător; cel mare vine în prim-plan, celălalt se stinge */
+    if(R&&R.a&&R.b){
+      h+='<div class="fx-duel">'+["a","b"].map(function(s){return '<div class="fx-dl '+s+' '+(s===f?'win':'lose')+'"><div class="fx-die">'+Number(R[s])+'</div><small>'+esc(S.names[s])+'</small></div>'}).join("")+'</div>'
+        +'<div class="fx-first fx-first-duel">Prima tură<br><b>'+esc(first)+'</b></div>'
+        +'<div class="fx-begin fx-begin-duel">BATTLE ROUND 1</div>';
+      return overlay(h,"start",6200);
+    }
+    /* primul jucător ales manual (zarul dat pe masă): fără zar inventat */
+    h+='<div class="fx-dice"><div class="fx-first">Prima tură<br><b>'+esc(first)+'</b></div></div>'
       +'<div class="fx-begin">BATTLE ROUND 1</div>';
     return overlay(h,"start",4200);
   }

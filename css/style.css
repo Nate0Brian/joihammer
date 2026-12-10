@@ -1022,3 +1022,25 @@ p.jh-np-f{color:#9b8f7a}
 .tv-st tr.tv-up td{background:rgba(110,190,120,.16)}
 .tv-st tr.tv-down td{background:rgba(200,85,63,.12)}
 .tv-st tr{position:relative}
+
+/* ===== Meniul de jos se strânge singur pe telefon (App.navAuto în js/common.js) ===== */
+.jh-navtab{display:none}
+@media screen and (max-width:760px){
+  html.jh-nav-anim body #nav .nav-mobile-links{transition:transform .5s cubic-bezier(.2,.85,.25,1),opacity .35s ease!important}
+  html.jh-nav-col body #nav .nav-mobile-links{transform:translateY(calc(100% + 18px))!important;opacity:0!important;pointer-events:none!important}
+  html.jh-nav-col body #nav .nav-more-panel{display:none!important}
+  /* conținutul primește spațiul eliberat */
+  html.jh-nav-col body{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important}
+  html.jh-nav-col .cpx-bar{bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+  html.jh-nav-col .servo-skull.servo-mini{bottom:calc(40px + env(safe-area-inset-bottom))}
+  html.jh-nav-col .servo-mini-bubble{bottom:calc(94px + env(safe-area-inset-bottom))}
+  html.jh-nav-anim .cpx-bar,html.jh-nav-anim .servo-skull.servo-mini{transition:bottom .5s cubic-bezier(.2,.85,.25,1)}
+  /* lamela: o mică „mâner” aurie jos, la mijloc */
+  .jh-navtab{display:grid;place-items:center;position:fixed;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:1003;width:66px;height:24px;min-height:0;padding:0;margin:0 0 0 -33px;
+    border:1px solid #a98743;border-radius:999px;background:linear-gradient(180deg,#2a2218,#15110c);box-shadow:0 4px 14px rgba(0,0,0,.6),0 0 12px rgba(226,194,122,.25);cursor:pointer;
+    opacity:0;transform:translateY(40px) scale(.8);pointer-events:none;transition:opacity .3s ease,transform .45s cubic-bezier(.3,1.5,.5,1)}
+  .jh-navtab span{display:block;width:10px;height:10px;margin-top:5px;border-left:2px solid #e2c27a;border-top:2px solid #e2c27a;transform:rotate(45deg)}
+  html.jh-nav-col .jh-navtab{opacity:1;transform:none;pointer-events:auto;transition-delay:.15s}
+  html.jh-nav-col .jh-navtab span{animation:jhTabHint 2.6s 1s ease-in-out infinite}
+  @keyframes jhTabHint{0%,70%,100%{transform:rotate(45deg) translate(0,0)}80%{transform:rotate(45deg) translate(-2px,-2px)}90%{transform:rotate(45deg) translate(0,0)}}
+}

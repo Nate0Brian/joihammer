@@ -186,3 +186,84 @@ html.fx-leave main,html.fx-leave .cpx-bar{opacity:0;transform:translateY(8px);tr
 /* mesaj de eroare vizibil (match) */
 .jh-err{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));z-index:100000;transform:translate(-50%,20px);width:min(92vw,520px);padding:10px 14px;border-radius:10px;background:#3a1210;border:1px solid #c8553f;color:#ffd9d0;font-size:13px;line-height:1.4;box-shadow:0 10px 30px #000a;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .jh-err.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+
+/* --- clopoțelul de notificări se clatină --- */
+#jhBell.ring{animation:fxBell 1.1s ease both;transform-origin:50% 8%}
+@keyframes fxBell{0%,100%{transform:rotate(0)}12%{transform:rotate(18deg)}26%{transform:rotate(-15deg)}40%{transform:rotate(11deg)}54%{transform:rotate(-7deg)}68%{transform:rotate(4deg)}82%{transform:rotate(-2deg)}}
+
+/* --- stratagemă folosită: carte care urcă din partea de jos --- */
+.fx-strat{position:fixed;left:50%;bottom:max(90px,calc(env(safe-area-inset-bottom) + 90px));z-index:9640;pointer-events:none;width:min(78vw,300px);padding:14px 16px 12px;border-radius:12px;text-align:center;
+  background:linear-gradient(160deg,#2a1710,#140c08 70%);border:1px solid rgba(200,85,63,.75);box-shadow:0 18px 40px rgba(0,0,0,.65),0 0 30px rgba(200,85,63,.35),inset 0 0 0 3px rgba(226,194,122,.08);
+  animation:fxStratIn 2.2s cubic-bezier(.2,.8,.2,1) both}
+.fx-strat small{display:block;font-size:10px;letter-spacing:.24em;color:#d98a6c}
+.fx-strat b{display:block;margin-top:6px;font:800 clamp(17px,4.6vw,22px)/1.15 Cinzel,Georgia,serif;color:#ffe7c2;text-shadow:0 0 14px rgba(255,120,60,.45)}
+.fx-strat i{display:inline-block;margin-top:8px;font-style:normal;font-weight:800;color:#ff8a5c;letter-spacing:.08em;animation:fxBurn 1s .35s ease both}
+@keyframes fxStratIn{0%{opacity:0;transform:translate(-50%,70px) rotate(-4deg) scale(.9)}14%{opacity:1;transform:translate(-50%,0) rotate(0) scale(1)}80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-30px) scale(.96)}}
+@keyframes fxBurn{0%{opacity:0;transform:scale(1.6);text-shadow:0 0 20px #ff5a1f}60%{opacity:1;text-shadow:0 0 12px #ff5a1f}100%{text-shadow:none}}
+
+/* --- misiune secundară îndeplinită: ștampilă --- */
+.fx-stampbox{position:fixed;left:50%;top:34%;z-index:9640;pointer-events:none;transform:translateX(-50%);width:min(82vw,320px);padding:16px 18px 20px;border-radius:10px;text-align:center;
+  background:rgba(14,11,7,.95);border:1px solid rgba(226,194,122,.55);box-shadow:0 18px 40px rgba(0,0,0,.6);animation:fxStampBox 2.3s ease both}
+.fx-stampbox small{display:block;font-size:10px;letter-spacing:.22em;color:var(--fx-gold2);text-transform:uppercase}
+.fx-stampbox b{display:block;margin-top:5px;font:800 clamp(16px,4.4vw,21px)/1.2 Cinzel,Georgia,serif;color:#f3e2b8}
+.fx-stamp{display:inline-block;margin-top:12px;padding:6px 14px 5px;border:3px solid #c8553f;border-radius:6px;color:#e0624a;font:800 clamp(15px,4.2vw,20px)/1 Cinzel,Georgia,serif;letter-spacing:.1em;max-width:100%;
+  transform:rotate(-8deg);animation:fxStampHit .45s .35s cubic-bezier(.3,1.7,.5,1) both}
+.fx-stamp em{display:block;margin-top:4px;font-style:normal;font-size:.55em;letter-spacing:.2em}
+@keyframes fxStampHit{0%{opacity:0;transform:rotate(-8deg) scale(2.6)}70%{opacity:1;transform:rotate(-8deg) scale(.94)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+@keyframes fxStampBox{0%{opacity:0;transform:translate(-50%,10px)}12%{opacity:1;transform:translate(-50%,0)}82%{opacity:1}100%{opacity:0}}
+
+/* --- scor confirmat: sigiliu de ceară în ecranul de victorie --- */
+.fx-wax{margin-top:22px;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;align-content:center;position:relative;
+  background:radial-gradient(circle at 38% 34%,#d2453a,#8e1b12 62%,#5a0c07);box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 -5px 10px rgba(0,0,0,.35),inset 0 4px 8px rgba(255,160,140,.25);
+  animation:fxWax .55s 2.2s cubic-bezier(.3,1.6,.5,1) both}
+.fx-wax::before{content:"";position:absolute;inset:-6px;border-radius:46% 54% 50% 50%/52% 48% 54% 46%;background:#8e1b12;z-index:-1}
+.fx-wax span{font-size:30px;line-height:1;color:#f3b0a4;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.fx-wax small{font-size:8px;letter-spacing:.2em;color:#f6c8be;margin-top:2px}
+@keyframes fxWax{0%{opacity:0;transform:scale(2.2) rotate(-25deg)}70%{opacity:1;transform:scale(.92) rotate(4deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* --- turneu: perechile rundei --- */
+.fx-pairs{display:flex;flex-direction:column;gap:10px;width:min(92vw,520px);max-height:70vh;overflow:hidden;perspective:900px}
+.fx-pair{animation:fxPairIn .5s cubic-bezier(.2,.8,.2,1) both}
+.fx-pair-in{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 10px;padding:11px 14px;border-radius:10px;background:linear-gradient(160deg,#211a10,#120e09);border:1px solid rgba(226,194,122,.35);
+  transform-origin:50% 50%;animation:fxPairFlip .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:inherit}
+.fx-pair-in small{font-size:11px;letter-spacing:.16em;color:var(--fx-gold2);text-transform:uppercase;flex-basis:100%;text-align:center}
+.fx-pair-in b{font:800 clamp(16px,4.4vw,22px) Cinzel,Georgia,serif;color:#f3e2b8}
+.fx-pair-in i{font-style:normal;color:var(--fx-red);font-weight:800}
+.fx-pair.mine .fx-pair-in{border-color:var(--fx-gold);box-shadow:0 0 22px rgba(226,194,122,.35)}
+@keyframes fxPairIn{from{opacity:0;transform:translateY(18px)}}
+@keyframes fxPairFlip{from{transform:rotateX(90deg)}}
+
+/* --- turneu: podium --- */
+.fx-podium{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,2vw,14px);width:min(94vw,560px);margin-top:6px}
+.fx-step{flex:1;display:flex;flex-direction:column;align-items:center;animation:fxStepUp .8s cubic-bezier(.2,.8,.2,1) both}
+.fx-step.empty{visibility:hidden}
+.fx-step-who{display:flex;flex-direction:column;align-items:center;margin-bottom:8px;min-height:64px;justify-content:flex-end}
+.fx-step-who b{font:800 clamp(15px,4.2vw,22px) Cinzel,Georgia,serif;color:#f3e2b8;text-align:center;overflow-wrap:anywhere}
+.fx-step-who small{font-size:11px;color:#bfa77a;letter-spacing:.06em}
+.fx-crown{font-size:30px;color:#ffd77a;text-shadow:0 0 18px rgba(255,215,122,.8);animation:fxStamp .5s 2.5s cubic-bezier(.3,1.6,.5,1) both}
+.fx-step-block{width:100%;display:grid;place-items:center;font:800 clamp(26px,7vw,40px) Cinzel,Georgia,serif;color:#1a140c;border-radius:8px 8px 0 0;
+  background:linear-gradient(180deg,#f0d496,#a98743);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 10px 24px rgba(0,0,0,.5)}
+.fx-step.p1 .fx-step-block{height:clamp(110px,26vw,150px);background:linear-gradient(180deg,#ffe7a6,#c9a24e)}
+.fx-step.p2 .fx-step-block{height:clamp(80px,19vw,110px);background:linear-gradient(180deg,#e6e6e6,#9a9a9a)}
+.fx-step.p3 .fx-step-block{height:clamp(58px,14vw,80px);background:linear-gradient(180deg,#e2a56e,#8c5a32)}
+@keyframes fxStepUp{from{opacity:0;transform:translateY(60px)}}
+.fx-awards{margin-top:22px;display:flex;flex-direction:column;gap:6px;color:#e9d6ab;font-size:clamp(14px,3.8vw,17px);animation:fxUp .6s 3.2s both}
+.fx-awards b{color:#fff3cf}
+
+/* --- Dominatus: zarul teatrului de război --- */
+.fx-loc-dice{justify-content:center;animation-delay:.2s}
+.fx-loc-dice .fx-die{width:76px;height:76px;font-size:40px;animation-delay:.25s;animation-duration:1.3s}
+.fx-loc{margin-top:26px;max-width:min(88vw,520px);animation:fxLocIn .9s 1.7s cubic-bezier(.2,.8,.2,1) both}
+.fx-loc b{display:block;font:800 clamp(22px,6.5vw,40px)/1.1 Cinzel,Georgia,serif;color:#f3e2b8;letter-spacing:.06em;text-shadow:0 0 22px rgba(226,194,122,.5)}
+.fx-loc small{display:block;margin-top:10px;color:#cdbb97;font-size:clamp(13px,3.5vw,15px);line-height:1.45}
+@keyframes fxLocIn{from{opacity:0;transform:scale(1.6);filter:blur(6px)}}
+
+/* --- Dominatus: cărți de recompensă --- */
+.fx-rcard{width:min(40vw,170px);aspect-ratio:5/7;perspective:900px;animation:fxDeal .55s cubic-bezier(.2,.8,.2,1) both}
+.fx-rcard-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:fxRFlip .7s cubic-bezier(.2,.8,.2,1) both}
+.fx-rcard-back,.fx-rcard-face{position:absolute;inset:0;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fx-rcard-back{background:repeating-linear-gradient(45deg,#2a2013 0 6px,#211a10 6px 12px);border:1px solid rgba(226,194,122,.45);color:var(--fx-gold);font-size:40px}
+.fx-rcard-face{transform:rotateY(180deg);background:linear-gradient(160deg,#2a2013,#120e09);border:1px solid var(--fx-gold);box-shadow:0 0 24px rgba(226,194,122,.3)}
+.fx-rcard-face small{font-size:10px;letter-spacing:.2em;color:var(--fx-gold2);text-transform:uppercase}
+.fx-rcard-face b{margin-top:8px;font:800 clamp(14px,3.8vw,18px)/1.2 Cinzel,Georgia,serif;color:#f3e2b8}
+@keyframes fxRFlip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}

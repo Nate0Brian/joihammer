@@ -1,7 +1,6 @@
 /* Elemente „vii” pe pagini, în spiritul servo-skull-ului de pe Home. Fiecare stă pe pagina lui și se poate atinge:
    - Login: două lumânări votive; flacăra se clatină la atingere și se înalță când apeși „Intră”.
    - Meci: un tech-priest apare la începutul fiecărei ture cu o binecuvântare; atins, tămâiază zarurile (fără efect în joc).
-   - Stratageme: sigilii de puritate pe stratagemele pe care le-ai folosit des; atins, spune de câte ori.
    - Misiuni (arhiva): un cogitator scrie literă cu literă statistici din meciurile tale; atins, trece la următoarea.
    - Reguli: un servo-heruvim cu pergament; atins, desfășoară un „Știai că…” cu o regulă aleasă la întâmplare.
    - Home: din când în când, un crucișător imperial trece pe cer în spatele titlului.
@@ -211,7 +210,6 @@ var JHAmbient=(function(){
   function boot(){
     candles();
     if(PAGE==="match.html")techPriest();
-    if(PAGE==="stratagems.html")seals();
     if(PAGE==="missions.html")cogitator();
     if(PAGE==="rules.html")cherub();
     if(PAGE==="index.html"||PAGE==="")ship();

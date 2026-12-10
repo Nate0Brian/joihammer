@@ -582,6 +582,18 @@ function stratUseState(){
   return {ok:true,s:s};
 }
 function stratUsedThisTurn(s,name){return (PS(s).log||[]).filter(function(e){return e.k==="cp"&&e.t===M.turn&&e.l===("Stratagemă: "+name).slice(0,60)}).length}
+/* de câte ori a folosit jucătorul stratagema în meciul ăsta (toate turele) */
+function stratUsedMatch(s,name){var l=("Stratagemă: "+name).slice(0,60);return (PS(s).log||[]).filter(function(e){return e.k==="cp"&&e.l===l}).length}
+/* sigiliul de puritate cu contorul pe meciul curent, lângă numele stratagemei */
+function stratSeal(card,s,name){
+  var nm=card.querySelector("summary strong");if(!nm)return;
+  var n=s?stratUsedMatch(s,name):0,seal=card.querySelector(".strat-seal");
+  if(!n){if(seal)seal.remove();return}
+  if(!seal){seal=document.createElement("span");seal.className="strat-seal";seal.innerHTML='<i aria-hidden="true">✠</i><b></b>';nm.insertAdjacentElement("afterend",seal)}
+  var txt="×"+n,b=seal.querySelector("b");
+  if(b.textContent!==txt){var grew=b.textContent!=="";b.textContent=txt;seal.title=window.JH_LANG==="en"?"Used "+n+(n===1?" time":" times")+" in this match":(n===1?"Folosită o dată":"Folosită de "+n+" ori")+" în meciul ăsta";
+    seal.classList.remove("pop");if(grew||n===1){void seal.offsetWidth;seal.classList.add("pop")}}
+}
 var STRAT_DECORATING=false,STRAT_OBS=null;
 function decorateStrats(){
   var modal=$("coreStratagemModal");if(!modal||!M||STRAT_DECORATING)return;
@@ -593,6 +605,7 @@ function decorateStrats(){
     [].forEach.call(modal.querySelectorAll("details.core-strat-card"),function(card){
       var c=card.querySelector(".core-strat-cp"),m=c&&String(c.textContent).match(/\d+/),cost=m?parseInt(m[0],10):null;
       var nm=card.querySelector("summary strong"),name=nm?nm.textContent.trim():"",b=card.querySelector(".strat-use");
+      if(name)stratSeal(card,st.s,name);
       if(!st.ok||cost==null||!name){if(b)b.remove();return}
       if(!b){b=document.createElement("button");b.type="button";b.className="sm strat-use";var sum=card.querySelector("summary");sum.insertBefore(b,sum.querySelector(".core-strat-chevron"))}
       var used=stratUsedThisTurn(st.s,name);

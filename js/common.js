@@ -298,5 +298,10 @@ if("serviceWorker" in navigator)window.addEventListener("load",function(){naviga
     if(document.querySelector('script[src="'+src+'"]'))return;
     var s=document.createElement("script");s.src=src;s.async=false;document.body.appendChild(s);
   })}
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load);else load();
+  /* scripturile pornesc abia după ce s-au încărcat ȘI pagina, ȘI stilurile lor; altfel servo-skull-ul apare o clipă nestilizat (mare, pe fundal galben) */
+  var cssOk=false,domOk=document.readyState!=="loading",done=false;
+  function go(){if(done||!cssOk||!domOk)return;done=true;load()}
+  css.onload=css.onerror=function(){cssOk=true;go()};
+  setTimeout(function(){cssOk=true;go()},4000); /* plasă de siguranță dacă evenimentul de încărcare nu vine */
+  if(!domOk)document.addEventListener("DOMContentLoaded",function(){domOk=true;go()});else go();
 })();

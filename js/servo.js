@@ -62,7 +62,10 @@ var JHServo=(function(){
     var m=document.createElement("button");m.type="button";m.className="servo-skull servo-mini";m.setAttribute("aria-label",T("Servo-skull"));
     m.innerHTML='<span class="sv-body">'+SVG+'<span class="sv-beam"></span></span>';
     var b=document.createElement("div");b.className="servo-bubble servo-mini-bubble";b.setAttribute("role","status");
+    /* ascuns până când stilurile lui sunt aplicate (altfel apare o clipă ca un buton mare, nestilizat) */
+    m.style.visibility="hidden";b.style.visibility="hidden";
     document.body.appendChild(m);document.body.appendChild(b);
+    (function chk(n){if(getComputedStyle(m).position==="fixed"){m.style.visibility="";b.style.visibility="";return}if(n<200)setTimeout(function(){chk(n+1)},50)})(0);
     var bt=0;function speak(s){b.textContent=s;b.classList.add("on");clearTimeout(bt);bt=setTimeout(function(){b.classList.remove("on")},3600)}
     function sc(){m.classList.remove("scan");void m.offsetWidth;m.classList.add("scan");setTimeout(function(){m.classList.remove("scan")},1700)}
     function line(){

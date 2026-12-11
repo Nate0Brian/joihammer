@@ -1110,3 +1110,92 @@ p.jh-np-f{color:#9b8f7a}
 /* setarea „animații reduse” a telefonului: doar o etichetă */
 .jh-svfx-plain .txt{padding:5px 12px;margin-top:-8px;font-weight:800;font-size:13px;color:#2b210f;background:#d8b25a;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 
+/* ===== Profil: consola cogitator (profile.html / js/profile.js → cgInit) ===== */
+.cg-h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cg{--cg-g:#7dff9e;--cg-gd:rgba(80,255,130,.18);border:1px solid #6b5d40;border-radius:10px;background:linear-gradient(#17140f,#100e0b);box-shadow:0 0 0 3px #1b1712,0 0 0 4px rgba(169,135,67,.55),0 14px 34px rgba(0,0,0,.45);overflow:hidden}
+.cg-slate{display:flex;align-items:center;gap:14px;padding:14px 16px;background:radial-gradient(120% 140% at 0 0,rgba(80,255,130,.10),transparent 55%),linear-gradient(90deg,#1f1a12,#14110d);border-bottom:1px solid #4a3f2c}
+.cg-gear{flex:none;width:48px;height:48px;fill:#a98743;filter:drop-shadow(0 0 6px rgba(216,178,90,.35));animation:cgSpin 14s linear infinite}
+.cg-gear circle{fill:#14110d;stroke:#a98743;stroke-width:2}
+.cg-gear .sk{fill:#e8ddc8;animation:cgSpin 14s linear infinite reverse;transform-origin:32px 32px}
+@keyframes cgSpin{to{transform:rotate(360deg)}}
+.cg-id{display:flex;flex-direction:column;min-width:0}
+.cg-id small{font:700 10px/1.2 "Share Tech Mono",Consolas,monospace;letter-spacing:.14em;color:var(--cg-g);opacity:.75;text-shadow:0 0 5px rgba(80,255,130,.5)}
+.cg-id b{font:800 22px/1.15 Cinzel,Georgia,serif;color:#f1dca0;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:3px 0 2px}
+.cg-id span{font-size:13px;color:#b9ab8c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-tabs{display:flex;gap:0;scrollbar-width:none;background:#0c0a08;border-bottom:1px solid #4a3f2c}
+.cg-tabs button{flex:1 1 0;min-width:0;margin:0;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;border-radius:0;background:transparent;color:#8f836e;font:700 10px/1 "Share Tech Mono",Consolas,monospace;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;box-shadow:none;position:relative;cursor:pointer}
+.cg-tabs button[hidden]{display:none}
+.cg-tabs button::before{font-size:16px;line-height:1;opacity:.7}.cg-tabs [data-mod=id]::before{content:"☉"}.cg-tabs [data-mod=forte]::before{content:"⚔"}.cg-tabs [data-mod=misiuni]::before{content:"✠"}.cg-tabs [data-mod=arhive]::before{content:"▤"}.cg-tabs [data-mod=sistem]::before{content:"⚙"}
+.cg-tabs button.on{color:var(--cg-g);text-shadow:0 0 6px rgba(80,255,130,.6);background:linear-gradient(rgba(80,255,130,.08),rgba(80,255,130,.02))}
+.cg-tabs button.on::before{opacity:1}
+.cg-tabs button.on::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:2px;background:var(--cg-g);box-shadow:0 0 8px var(--cg-g)}
+.cg>#st{margin:10px 16px 0}.cg>#st:empty{display:none}
+.cg-screen{position:relative;padding:6px 16px 18px;min-height:220px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+.cg-boot{position:absolute;left:16px;right:16px;top:14px;font:700 12px/1.4 "Share Tech Mono",Consolas,monospace;color:var(--cg-g);text-shadow:0 0 6px rgba(80,255,130,.7);pointer-events:none;z-index:2}
+.cg-screen.booting .cg-mod{animation:cgIn .5s .42s ease both}
+.cg-screen.booting::after{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(transparent,rgba(80,255,130,.10),transparent);animation:cgSweep .7s .25s ease-in both;pointer-events:none}
+@keyframes cgIn{0%{opacity:0;filter:brightness(2) saturate(0);transform:translateY(4px)}100%{opacity:1;filter:none;transform:none}}
+@keyframes cgSweep{0%{transform:translateY(-100%);opacity:0}30%{opacity:1}100%{transform:translateY(260%);opacity:0}}
+.cg-mod h2{margin:18px 0 10px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#d8b25a}
+.cg-mod h2::before{content:"⚙ ";color:#a98743}
+.cg-mod h3{margin:16px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#b9ab8c}
+.cg-mod .dn-box{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.cg-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cg-chip{position:relative;display:flex;align-items:flex-start;gap:6px;margin:0;padding:8px 10px;border:1px solid #4a3f2c;border-radius:6px;background:#1a1611;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.cg-chip input{position:absolute;opacity:0;pointer-events:none}
+.cg-chip span{display:flex;flex-direction:column;min-width:0;flex:1}
+.cg-chip b{font-size:13px;line-height:1.2;color:#e8ddc8}
+.cg-chip small{font-size:11px;color:#8f836e;margin-top:2px}
+.cg-chip i{flex:none;font:700 10px/1 "Share Tech Mono",Consolas,monospace;font-style:normal;padding:3px 5px;border-radius:3px;background:#0c0a08;color:#a98743}
+.cg-chip:has(input:checked){border-color:var(--cg-g);background:linear-gradient(rgba(80,255,130,.10),rgba(80,255,130,.03));box-shadow:0 0 0 1px rgba(80,255,130,.35),0 0 12px rgba(80,255,130,.15)}
+.cg-chip:has(input:checked) b::before{content:"✓ ";color:var(--cg-g)}
+.cg-chip:has(input:checked) i{color:var(--cg-g)}
+.cg-chip:has(input:focus-visible){outline:2px solid var(--cg-g);outline-offset:2px}
+.cg-mod label.opt:has(select){display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:14px}.cg-mod label.opt select{width:100%}
+
+/* ===== Profil: animațiile de tech-priest (ritul de trezire, comutarea modulelor, chip-uri, binaric) ===== */
+.cg{position:relative}
+.cg-boot small{display:block;font-size:10px;opacity:.55;letter-spacing:.1em;margin-bottom:2px}
+.cg-boot span{display:block}
+.cg-bar{display:block;margin-top:7px;height:5px;border:1px solid rgba(80,255,130,.5);border-radius:1px;padding:1px;font-style:normal}
+.cg-bar b{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#7dff9e 0 6px,transparent 6px 8px);box-shadow:0 0 6px rgba(80,255,130,.8);animation:cgBar .62s steps(10) forwards}
+@keyframes cgBar{to{width:100%}}
+.cg-screen.booting .cg-mod{animation:cgIn .5s .62s ease both}
+.cg-screen.booting::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(80,255,130,.05) 0 2px,transparent 2px 4px);animation:cgNoise .7s steps(6) both;pointer-events:none;z-index:1}
+@keyframes cgNoise{0%{opacity:1;transform:translateY(0)}50%{opacity:.6;transform:translateY(2px)}100%{opacity:0;transform:translateY(-2px)}}
+/* binaric care curge pe fundalul ecranului */
+.cg-screen{overflow:hidden}
+.cg-screen>*:not(.cg-bin){position:relative;z-index:1}
+.cg-screen>.cg-boot{position:absolute;z-index:3}
+.cg-bin{position:absolute;inset:-40% 0 0 0;z-index:0;padding:4px 10px;font:10px/1.7 "Share Tech Mono",Consolas,monospace;letter-spacing:.3em;color:#7dff9e;opacity:.045;word-break:break-all;pointer-events:none;animation:cgDrift 40s linear infinite}
+@keyframes cgDrift{to{transform:translateY(40%)}}
+/* roata din data-slate: pornește în viteză la ritul de trezire */
+.cg.riting .cg-gear{animation-duration:1.2s}
+.cg.awake .cg-slate{animation:cgAwake .65s ease both}
+@keyframes cgAwake{0%{box-shadow:inset 0 0 0 999px rgba(80,255,130,.16)}100%{box-shadow:inset 0 0 0 999px rgba(80,255,130,0)}}
+/* ritul de trezire: terminal pe toată consola */
+.cg-rite{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;background:radial-gradient(circle at 50% 35%,#0c2414,#050a06 70%);cursor:pointer;animation:cgRiteIn .25s ease both}
+.cg-rite::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
+.cg-rite.out{animation:cgRiteOut .6s ease both}
+.cg-rgear{width:58px;height:58px;fill:#7dff9e;filter:drop-shadow(0 0 10px rgba(80,255,130,.8));animation:cgSpin 1.1s linear infinite}
+.cg-rite pre{margin:0;max-width:100%;white-space:pre-wrap;word-break:break-word;font:700 12px/1.55 "Share Tech Mono",Consolas,monospace;color:#7dff9e;text-shadow:0 0 6px rgba(80,255,130,.75)}
+@keyframes cgRiteIn{from{opacity:0;filter:brightness(3)}to{opacity:1;filter:none}}
+@keyframes cgRiteOut{0%{opacity:1;transform:scaleY(1);filter:brightness(1)}40%{filter:brightness(2.2)}100%{opacity:0;transform:scaleY(.01);filter:brightness(3)}}
+/* numele din data-slate: glitch când se schimbă */
+.cg-id b.cg-glitch{position:relative;animation:cgGl .7s steps(2) both}
+.cg-id b.cg-glitch::before,.cg-id b.cg-glitch::after{content:attr(data-t);position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cg-id b.cg-glitch::before{color:#7dff9e;transform:translate(-3px,0);clip-path:inset(0 0 55% 0);animation:cgGl1 .7s steps(3) both}
+.cg-id b.cg-glitch::after{color:#e0574a;transform:translate(3px,0);clip-path:inset(50% 0 0 0);animation:cgGl1 .7s steps(3) reverse both}
+@keyframes cgGl{0%{opacity:.3}20%{opacity:1}40%{opacity:.6}100%{opacity:1}}
+@keyframes cgGl1{0%{opacity:1}100%{opacity:0;transform:none}}
+/* detașament bifat / debifat: puls + „+N DP” care urcă */
+.cg-chip.cg-pulse{animation:cgPulse .6s ease-out}
+.cg-chip.cg-pulse.off{animation-name:cgPulseOff}
+.cg-chip.cg-pulse::after{content:attr(data-dp);position:absolute;right:8px;top:-4px;font:800 11px/1 "Share Tech Mono",Consolas,monospace;color:#7dff9e;text-shadow:0 0 6px rgba(80,255,130,.9);pointer-events:none;animation:cgDp .9s ease-out both}
+.cg-chip.cg-pulse.off::after{color:#e0574a;text-shadow:0 0 6px rgba(224,87,74,.8)}
+@keyframes cgPulse{0%{box-shadow:0 0 0 0 rgba(80,255,130,.7)}100%{box-shadow:0 0 0 10px rgba(80,255,130,0)}}
+@keyframes cgPulseOff{0%{box-shadow:0 0 0 0 rgba(224,87,74,.6)}100%{box-shadow:0 0 0 10px rgba(224,87,74,0)}}
+@keyframes cgDp{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+/* câmpurile din consolă: strălucire verde și cursor verde */
+.cg input[type=text],.cg select{caret-color:#7dff9e;transition:border-color .15s,box-shadow .15s}
+.cg input[type=text]:focus,.cg select:focus{outline:none;border-color:#7dff9e;box-shadow:0 0 0 1px rgba(80,255,130,.5),0 0 14px rgba(80,255,130,.25)}

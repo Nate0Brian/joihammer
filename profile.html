@@ -14,20 +14,28 @@
 <body>
 <nav id="nav"></nav>
 <main class="">
-<h1>Profilul meu</h1>
+<h1 class="cg-h1">Profilul meu</h1>
+<section class="cg" id="cg">
+<div class="cg-slate" id="cgSlate"><svg class="cg-gear" viewBox="0 0 64 64" aria-hidden="true"><path id="cgGearPath" d="M28 2h8l1.4 7.2a23 23 0 0 1 6.4 2.7l6.1-4.1 5.7 5.7-4.1 6.1a23 23 0 0 1 2.7 6.4L62 28v8l-7.2 1.4a23 23 0 0 1-2.7 6.4l4.1 6.1-5.7 5.7-6.1-4.1a23 23 0 0 1-6.4 2.7L36 62h-8l-1.4-7.2a23 23 0 0 1-6.4-2.7l-6.1 4.1-5.7-5.7 4.1-6.1a23 23 0 0 1-2.7-6.4L2 36v-8l7.2-1.4a23 23 0 0 1 2.7-6.4L7.8 14.1l5.7-5.7 6.1 4.1a23 23 0 0 1 6.4-2.7z"/><circle cx="32" cy="32" r="11"/><path class="sk" d="M26 29a6 6 0 0 1 12 0v4l-2 2v3h-8v-3l-2-2z"/></svg><div class="cg-id"><small>DATA-SLATE · NOOSFERA JOIHAMMER</small><b id="cgName">…</b><span id="cgArmy"></span></div></div>
+<div class="cg-tabs" role="tablist" id="cgTabs"><button type="button" role="tab" data-mod="id">Identitate</button><button type="button" role="tab" data-mod="forte">Forțe</button><button type="button" role="tab" data-mod="misiuni">Misiuni</button><button type="button" role="tab" data-mod="arhive">Arhive</button><button type="button" role="tab" data-mod="sistem">Sistem</button></div>
 <p id="st" class="err"></p>
+<div class="cg-screen"><div class="cg-boot" id="cgBoot" aria-hidden="true"></div>
+<div class="cg-mod" data-mod="id" role="tabpanel">
 <section id="dnBox" class="dn-box" hidden>
 <h2>Nume afișat</h2>
-<div class="dn-row"><input id="dnIn" type="text" maxlength="24" autocomplete="off" placeholder="ex: Cristi the Purifier" aria-label="Nume afișat"><button id="dnSave" type="button">Salvează</button></div>
+<div class="dn-row"><input id="dnIn" type="text" maxlength="24" autocomplete="off" placeholder="ex: Brother-Sergeant Kael" aria-label="Nume afișat"><button id="dnSave" type="button">Salvează</button></div>
 <p class="legend">Așa te văd ceilalți peste tot în aplicație. Te autentifici în continuare cu username-ul <b id="dnUser"></b>. Lasă gol ca să se afișeze username-ul.</p>
 <p id="dnSt" class="sub" role="status"></p>
 </section>
-<div id="pf"></div>
-<h2>Misiunile mele primare</h2><div id="pm"></div>
-<h2>Statisticile mele</h2><div id="pst"><p class="empty">Se încarcă…</p></div>
-<h2>Istoricul meu Combat Patrol</h2><div id="pcp"><p class="empty">Se încarcă…</p></div>
-<h2>Animații</h2><div class="vpb" id="animPref"><button class="ghost" data-anim="full">Complete</button><button class="ghost" data-anim="reduced">Reduse</button></div><p class="legend">„Reduse” oprește animațiile (ecranele de început de bătălie, zarurile, servo-skull-ul, tranzițiile). Se aplică doar pe telefonul acesta.</p>
-<h2>Cont</h2><div class="vpb"><button id="chp" class="ghost">Schimbă parola</button><button id="nt" class="ghost">Activează notificările pentru invitații</button></div>
+</div>
+<div class="cg-mod" data-mod="forte" role="tabpanel"><div id="pf"></div></div>
+<div class="cg-mod" data-mod="misiuni" role="tabpanel"><h2>Misiunile mele primare</h2><div id="pm"></div></div>
+<div class="cg-mod" data-mod="arhive" role="tabpanel"><h2>Statisticile mele</h2><div id="pst"><p class="empty">Se încarcă…</p></div>
+<h2>Istoricul meu Combat Patrol</h2><div id="pcp"><p class="empty">Se încarcă…</p></div></div>
+<div class="cg-mod" data-mod="sistem" role="tabpanel"><h2>Animații</h2><div class="vpb" id="animPref"><button class="ghost" data-anim="full">Complete</button><button class="ghost" data-anim="reduced">Reduse</button></div><p class="legend">„Reduse” oprește animațiile (ecranele de început de bătălie, zarurile, servo-skull-ul, tranzițiile). Se aplică doar pe telefonul acesta.</p>
+<h2>Cont</h2><div class="vpb"><button id="chp" class="ghost">Schimbă parola</button><button id="nt" class="ghost">Activează notificările pentru invitații</button></div></div>
+</div>
+</section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

@@ -555,7 +555,7 @@ var TOUR=null,TOUR_SUB=null;
 function tourExtra(m){var tb=tableOf(m);return (tb?' · <b>Masa '+tb+'</b>':'')+(m.ri!=null?' · Runda '+(m.ri+1):'')}
 function watchTour(){
   if(!M||M.type!=="tournament"||!M.tid||TOUR_SUB===M.tid)return;TOUR_SUB=M.tid;
-  App.db.collection("tournaments").doc(M.tid).onSnapshot(function(d){TOUR=d.exists?d.data():null;var c=$("cpxRt");if(c||tourLeft()!==null)render()},function(){});
+  App.db.collection("tournaments").doc(M.tid).onSnapshot(function(d){TOUR=d.exists?d.data():null;var c=$("cpxRt");if(c||tourLeft()!==null||(TOUR&&TOUR.fairPlay===false&&document.querySelector(".cpx-fp")))render()},function(){});
 }
 function tourLeft(){if(!TOUR||!M||M.status==="done"||!TOUR.timer||!TOUR.rounds||TOUR.timer.ri!==M.ri||TOUR.timer.ri!==TOUR.rounds.length-1)return null;return TOUR.timer.end-Date.now()}
 function tourTimerHtml(){var l=tourLeft();if(l===null)return "";return '<span class="cpx-rt'+(l<=0?' over':l<15*60000?' warn':'')+'" id="cpxRt" data-end="'+TOUR.timer.end+'">⏱ '+fmtLeftM(l)+'</span>'}
@@ -627,7 +627,7 @@ function useStrat(name,cost){
 }
 /* Fair Play: la finalul unui meci de turneu fiecare jucător votează adversarul (fpa = votul lui a, fpb = votul lui b) */
 function fairPlayHtml(){
-  var s=cpOwnSide();if(!s||M.type!=="tournament"||M.status!=="done")return "";
+  var s=cpOwnSide();if(!s||M.type!=="tournament"||M.status!=="done"||(TOUR&&TOUR.fairPlay===false))return "";
   var on=!!M["fp"+s],o=s==="a"?"b":"a";
   return '<div class="cpx-fp"><span>🤝 '+esc(P(o).name)+' a fost un adversar fair-play?</span>'+B("fp","",on?"✓ Votat Fair Play":"Votează Fair Play","",false,on?"":"ghost")+'</div>';
 }
@@ -903,7 +903,7 @@ function go(a,el){
   if(a==="tool-rules"){JHRulesSheet.open();return}
   if(a==="cpUndo"){if(!cpUndoable(s))return;mut(s,function(ps){var e=ps.log.pop();if(e.k==="sec"&&ps.mode==="T"&&ps.used.indexOf(e.l)>=0){rm(ps.used,e.l);ps.hand.push(e.l)}});return}
   if(a==="tool-orders"){$("openCampaignOrders").click();return}
-  if(a==="fp"){var fs=cpOwnSide();if(!fs||M.status!=="done")return;var fo={};fo["fp"+fs]=!M["fp"+fs];upd(fo);return}
+  if(a==="fp"){var fs=cpOwnSide();if(!fs||M.status!=="done"||(TOUR&&TOUR.fairPlay===false))return;var fo={};fo["fp"+fs]=!M["fp"+fs];upd(fo);return}
   if(a==="paper"){
     if(!App.isAdmin)return;
     var va=parseInt(($("paperA")||{}).value,10),vb=parseInt(($("paperB")||{}).value,10);

@@ -29,7 +29,7 @@ async function create(){
   if(!name){alert("Dă un nume turneului.");return}
   if(sel.length<2){alert("Alege cel puțin 2 jucători.");return}
   var bySel=$("tby")?$("tby").value:"avg",byeVP=bySel==="avg"?"avg":Math.max(0,parseInt($("tbyn").value,10)||0);
-  var b=App.db.batch(),tref=App.db.collection("tournaments").doc(),doc={name:name,n:Date.now(),winner:null,fmt:fmt,byeVP:byeVP};
+  var b=App.db.batch(),tref=App.db.collection("tournaments").doc(),doc={name:name,n:Date.now(),winner:null,fmt:fmt,byeVP:byeVP,fairPlay:!!($("taFp")||{checked:true}).checked,bestPainted:!!($("taBp")||{checked:true}).checked};
   if(game==="cp"){
     /* Combat Patrol: întâi înscrierea – fiecare jucător își alege patrula, apoi adminul pornește turneul */
     Object.assign(doc,{game:"cp",status:"registration",players:sel.slice().sort(),cpPicks:{},rounds:[]});
@@ -195,14 +195,15 @@ async function swapPlayers(t){
 /* ---------- premii: Best Painted (vot pe turneu) + Fair Play (voturi din meciuri) ---------- */
 function awardsHtml(t){
   if(t.status==="registration")return "";
-  var aw=Tourney.awards(t,MS),me=t.players.indexOf(App.me)>=0,mine=(t.paintVotes||{})[App.me]||"",h='<details class="cpt-wd cpt-awards"'+(t.status==="done"?' open':'')+'><summary>Premii · Fair Play și Best Painted</summary>';
-  if(me&&t.status!=="done")h+='<div class="cpt-add"><label class="sub" for="pv-'+t.id+'">Votul tău Best Painted:</label><select id="pv-'+t.id+'" data-act="paint" data-id="'+t.id+'"><option value="">— alege armata cea mai frumoasă —</option>'+t.players.filter(function(n){return n!==App.me}).map(function(n){return '<option value="'+esc(n)+'"'+(n===mine?' selected':'')+'>'+esc(n)+(Tourney.isCP(t)&&pickOf(t,n)?' · '+esc(pickOf(t,n).patrolName||""):'')+'</option>'}).join("")+'</select></div>';
+  var fpOn=Tourney.fpOn(t),bpOn=Tourney.bpOn(t);if(!fpOn&&!bpOn)return "";
+  var aw=Tourney.awards(t,MS),me=t.players.indexOf(App.me)>=0,mine=(t.paintVotes||{})[App.me]||"",h='<details class="cpt-wd cpt-awards"'+(t.status==="done"?' open':'')+'><summary>'+(fpOn&&bpOn?'Premii · Fair Play și Best Painted':fpOn?'Premii · Fair Play':'Premii · Best Painted')+'</summary>';
+  if(bpOn&&me&&t.status!=="done")h+='<div class="cpt-add"><label class="sub" for="pv-'+t.id+'">Votul tău Best Painted:</label><select id="pv-'+t.id+'" data-act="paint" data-id="'+t.id+'"><option value="">— alege armata cea mai frumoasă —</option>'+t.players.filter(function(n){return n!==App.me}).map(function(n){return '<option value="'+esc(n)+'"'+(n===mine?' selected':'')+'>'+esc(n)+(Tourney.isCP(t)&&pickOf(t,n)?' · '+esc(pickOf(t,n).patrolName||""):'')+'</option>'}).join("")+'</select></div>';
   var show=t.status==="done"||App.isAdmin;
   if(show){
-    h+='<div class="ln">🤝 Fair Play: <b>'+(aw.fair.who.length?esc(aw.fair.who.join(", "))+'</b> ('+aw.fair.n+' vot'+(aw.fair.n===1?'':'uri')+')':'—</b>')+'</div>';
-    h+='<div class="ln">🎨 Best Painted: <b>'+(aw.paint.who.length?esc(aw.paint.who.join(", "))+'</b> ('+aw.paint.n+' vot'+(aw.paint.n===1?'':'uri')+')':'—</b>')+'</div>';
-    if(App.isAdmin)h+='<div class="legend">Voturi Best Painted: '+Object.keys(t.paintVotes||{}).length+' din '+t.players.length+'.'+(t.status!=="done"?' Jucătorii văd rezultatele la finalul turneului.':'')+'</div>';
-  }else h+='<div class="legend">Fair Play se votează la finalul fiecărui meci (pe pagina meciului). Rezultatele apar la finalul turneului.</div>';
+    if(fpOn)h+='<div class="ln">🤝 Fair Play: <b>'+(aw.fair.who.length?esc(aw.fair.who.join(", "))+'</b> ('+aw.fair.n+' vot'+(aw.fair.n===1?'':'uri')+')':'—</b>')+'</div>';
+    if(bpOn)h+='<div class="ln">🎨 Best Painted: <b>'+(aw.paint.who.length?esc(aw.paint.who.join(", "))+'</b> ('+aw.paint.n+' vot'+(aw.paint.n===1?'':'uri')+')':'—</b>')+'</div>';
+    if(bpOn&&App.isAdmin)h+='<div class="legend">Voturi Best Painted: '+Object.keys(t.paintVotes||{}).length+' din '+t.players.length+'.'+(t.status!=="done"?' Jucătorii văd rezultatele la finalul turneului.':'')+'</div>';
+  }else h+='<div class="legend">'+(fpOn?'Fair Play se votează la finalul fiecărui meci (pe pagina meciului). Rezultatele apar la finalul turneului.':'Rezultatele apar la finalul turneului.')+'</div>';
   return h+'</details>';
 }
 async function paintVote(t,n){

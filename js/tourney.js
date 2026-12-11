@@ -76,10 +76,12 @@ Tourney.standings=function(t,MS){
 Tourney.timerLeft=function(t){var tm=t&&t.timer;if(!tm||!t.rounds||tm.ri!==t.rounds.length-1||t.status!=="active")return null;return tm.end-Date.now()};
 Tourney.fmtLeft=function(ms){if(ms<=0)return "Timp expirat";var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":"+(m<10?"0":""):"")+m+":"+(x<10?"0":"")+x};
 /* premii: Fair Play = voturi primite de la adversari; Best Painted = voturi din t.paintVotes {votant: votat} */
+Tourney.fpOn=function(t){return !!t&&t.fairPlay!==false};
+Tourney.bpOn=function(t){return !!t&&t.bestPainted!==false};
 Tourney.awards=function(t,MS){
-  var fp={},pv={};
+  var fp={},pv={};if(!Tourney.fpOn(t))MS={};
   Object.keys(MS).forEach(function(k){var m=MS[k];if(m.tid!==t.id||m.status!=="done")return;if(m.fpa)fp[m.b]=(fp[m.b]||0)+1;if(m.fpb)fp[m.a]=(fp[m.a]||0)+1});
-  var votes=t.paintVotes||{};Object.keys(votes).forEach(function(v){var n=votes[v];if(n&&n!==v)pv[n]=(pv[n]||0)+1});
+  var votes=Tourney.bpOn(t)&&t.paintVotes||{};Object.keys(votes).forEach(function(v){var n=votes[v];if(n&&n!==v)pv[n]=(pv[n]||0)+1});
   function top(o){var best=0,who=[];Object.keys(o).forEach(function(n){if(o[n]>best){best=o[n];who=[n]}else if(o[n]===best&&best)who.push(n)});return {n:best,who:who}}
   return {fair:top(fp),paint:top(pv),fpCount:fp,paintCount:pv};
 };

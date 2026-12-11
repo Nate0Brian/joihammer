@@ -789,4 +789,10 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "CAMPION":"CHAMPION",
 "Arată meniul":"Show menu",
 "MISIUNE PRIMARĂ":"PRIMARY MISSION",
-"MISIUNE SECUNDARĂ":"SECONDARY MISSION"});
+"MISIUNE SECUNDARĂ":"SECONDARY MISSION",
+"Premii":"Awards",
+"Premii · Fair Play":"Awards · Fair Play",
+"Premii · Best Painted":"Awards · Best Painted",
+"După fiecare meci, fiecare jucător își poate vota adversarul.":"After each match, every player can vote for their opponent.",
+"Fiecare jucător votează cea mai frumoasă armată din turneu.":"Every player votes for the best-looking army in the tournament.",
+"Rezultatele apar la finalul turneului.":"Results appear when the tournament ends."});

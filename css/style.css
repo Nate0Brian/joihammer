@@ -1199,3 +1199,29 @@ p.jh-np-f{color:#9b8f7a}
 /* câmpurile din consolă: strălucire verde și cursor verde */
 .cg input[type=text],.cg select{caret-color:#7dff9e;transition:border-color .15s,box-shadow .15s}
 .cg input[type=text]:focus,.cg select:focus{outline:none;border-color:#7dff9e;box-shadow:0 0 0 1px rgba(80,255,130,.5),0 0 14px rgba(80,255,130,.25)}
+
+/* ===== Responsive: nume lungi (nume afișate de până la 24 de caractere) și ecrane înguste =====
+   Regula generală: numele se rup pe rânduri, nu se taie cu „…”. */
+/* meniul „More” de pe telefon: Sign out pe toată lățimea, numele alături sau dedesubt, nu înghesuit într-o celulă */
+#nav .nav-more-panel #outMobile{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;text-align:left}
+#nav .nav-more-panel #outMobile .jh-me-dn{color:var(--ink);font-weight:700;overflow-wrap:anywhere}
+/* meniul lateral de pe PC: numele pe rândul lui, sub „Sign out” */
+#nav #out .jh-me-dn{display:block;color:var(--ink);font-weight:700;overflow-wrap:anywhere;white-space:normal}
+#nav #out .jh-out-dot{display:none}
+/* tabela de scor din meci: numele se rup pe rânduri în loc de „Ca…” */
+.cpx-name{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.2}
+@media(max-width:560px){
+  .cpx-sides{grid-template-columns:minmax(0,1fr) minmax(64px,.72fr) minmax(0,1fr);gap:6px}
+  .cpx-name{font-size:13px}
+  .cpx-turn{display:none} /* ▶ și chenarul auriu arată deja cine e la rând */
+  .cpx-mid{font-size:12px}
+}
+/* ecranul TV deschis pe telefon / ecran mic */
+.tv-n{overflow-wrap:anywhere;text-overflow:clip;line-height:1.2}
+@media(max-width:600px){.tv-pair{gap:8px;padding:9px 10px}}
+/* data-slate-ul din Profil */
+.cg-id b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:clamp(17px,5.6vw,22px)}
+.cg-id span{white-space:normal;text-overflow:clip}
+@media(max-width:360px){.cg-tabs button{font-size:9px;letter-spacing:0}.cg-slate{gap:10px;padding:12px}.cg-gear{width:40px;height:40px}.cg-screen{padding:6px 12px 16px}}
+/* tabele pe telefoane mici: mai mult loc pentru coloana cu nume */
+@media(max-width:420px){.tbl{font-size:13px}.tbl th,.tbl td{padding:6px 3px}.tbl td:nth-child(2){overflow-wrap:anywhere}}

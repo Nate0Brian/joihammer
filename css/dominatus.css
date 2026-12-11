@@ -333,3 +333,6 @@
 .dom-campaign-card a.primary:hover::after{transform:translateX(4px)}
 .dom-campaign-card a.primary:active{transform:translateY(1px)}
 @media(max-width:600px){.dom-campaign-card a.primary{width:100%}}
+
+/* Responsive: pe telefon, secțiunile campaniei într-o grilă 2×2 (toate vizibile, fără derulare laterală) */
+@media(max-width:520px){main .dom-top-tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible;-webkit-mask-image:none;mask-image:none}main .dom-top-tabs>*{width:100%;min-width:0;margin:0}}

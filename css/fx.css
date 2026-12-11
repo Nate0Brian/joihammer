@@ -267,3 +267,9 @@ html.fx-leave main,html.fx-leave .cpx-bar{opacity:0;transform:translateY(8px);tr
 .fx-rcard-face small{font-size:10px;letter-spacing:.2em;color:var(--fx-gold2);text-transform:uppercase}
 .fx-rcard-face b{margin-top:8px;font:800 clamp(14px,3.8vw,18px)/1.2 Cinzel,Georgia,serif;color:#f3e2b8}
 @keyframes fxRFlip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+
+/* Responsive: nume lungi în duelul de zaruri și în notificările scurte — se rup pe rânduri, nu se taie */
+.fx-duel{gap:24px}
+.fx-dl{width:128px}
+.fx-dl small{max-width:128px;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.25;text-overflow:clip}
+.fx-toast{white-space:normal;text-align:center;border-radius:18px;overflow-wrap:anywhere}

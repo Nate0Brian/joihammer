@@ -1066,3 +1066,47 @@ p.jh-np-f{color:#9b8f7a}
 @keyframes stratSealPop{0%{transform:scale(2.2) rotate(-20deg);opacity:0}70%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.strat-seal,.strat-seal.pop,.strat-seal.pop i,.strat-seal.pop b{animation:none}.strat-seal.pop i::after{display:none}}
 .core-strat-summary-main .strat-seal{align-self:flex-start;margin:2px 0 1px}
+
+/* ===== JH_SAVEFX: animația de salvare reușită (js/common.js → App.saved) ===== */
+.jh-svfx{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;font-family:Cinzel,Georgia,serif}
+.jh-sv-ok{box-shadow:0 0 0 2px #d8b25a,0 0 18px rgba(216,178,90,.75)!important;transition:box-shadow .2s}
+.jh-sv-bad{animation:jhSvShake .42s ease both;box-shadow:0 0 0 2px #c0392b!important}
+@keyframes jhSvShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* 1. servo-skull + pecete de puritate „SFINȚIT” */
+.jh-svfx-seal{width:240px;height:120px}
+.jh-svfx-seal .sk{position:absolute;top:0;left:50%;width:30px;height:26px;margin-left:-15px;border-radius:48% 48% 40% 40%;background:radial-gradient(circle at 35% 30%,#f3ead6,#b9ab8c 70%,#7c705a);box-shadow:0 2px 6px rgba(0,0,0,.6);animation:jhSkFly 2.2s cubic-bezier(.4,0,.3,1) both}
+.jh-svfx-seal .sk::before,.jh-svfx-seal .sk::after{content:"";position:absolute;top:9px;width:7px;height:6px;border-radius:50%;background:#2a1a12}
+.jh-svfx-seal .sk::before{left:6px;background:#5cff8c;box-shadow:0 0 6px 2px rgba(90,255,140,.9)}
+.jh-svfx-seal .sk::after{right:6px}
+.jh-svfx-seal .sk b{position:absolute;top:8px;left:-16px;right:-16px;height:3px;border-radius:2px;background:linear-gradient(90deg,#6b5d40,#c9b07a 20%,transparent 21%,transparent 79%,#c9b07a 80%,#6b5d40)}
+.jh-svfx-seal .beam{position:absolute;top:24px;left:50%;width:70px;height:60px;margin-left:-35px;background:linear-gradient(rgba(92,255,140,.55),rgba(92,255,140,0));clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:0;animation:jhSkBeam 2.2s ease both}
+.jh-svfx-seal .wax{position:absolute;top:56px;left:50%;width:40px;height:40px;margin-left:-20px;display:grid;place-items:center;border-radius:46% 54% 50% 50%;color:#f6c3b8;font-size:19px;background:radial-gradient(circle at 35% 30%,#e0574a,#9b1d16 60%,#5e0e0a);box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.4);animation:jhWax 2.2s cubic-bezier(.3,1.6,.5,1) both}
+.jh-svfx-seal .rib{position:absolute;top:88px;left:50%;padding:4px 14px;font-weight:800;font-size:12px;letter-spacing:.12em;color:#5b4320;background:linear-gradient(#f1e3bd,#d9c391);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:0 2px 5px rgba(0,0,0,.5);white-space:nowrap;animation:jhRib 2.2s ease both}
+@keyframes jhSkFly{0%{transform:translate(-150px,-10px) rotate(-12deg);opacity:0}18%{transform:translate(0,4px) rotate(0);opacity:1}62%{transform:translate(0,0)}100%{transform:translate(160px,-30px) rotate(10deg);opacity:0}}
+@keyframes jhSkBeam{0%,18%{opacity:0}24%,40%{opacity:1}48%,100%{opacity:0}}
+@keyframes jhWax{0%,40%{transform:scale(2.2) rotate(-25deg);opacity:0}52%{transform:scale(.9) rotate(4deg);opacity:1}60%,88%{transform:scale(1) rotate(0);opacity:1}100%{transform:scale(1);opacity:0}}
+@keyframes jhRib{0%,52%{transform:translateX(-50%) scaleX(0);opacity:0}64%,88%{transform:translateX(-50%) scaleX(1);opacity:1}100%{transform:translateX(-50%) scaleX(1) translateY(6px);opacity:0}}
+/* 2. terminal cogitator „ÎNREGISTRAT ÎN ARHIVE” */
+.jh-svfx-cog{margin-top:-10px;animation:jhCog 2.3s ease both}
+.jh-svfx-cog .scr{min-width:260px;padding:9px 12px;font:700 12px/1.55 "Share Tech Mono",Consolas,"Courier New",monospace;color:#7dff9e;text-shadow:0 0 6px rgba(80,255,130,.7);background:#04140a repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px);border:1px solid #2f8a4c;border-radius:4px;box-shadow:0 0 0 3px #1a2a1c,0 0 0 4px #6b5d40,0 6px 18px rgba(0,0,0,.7),inset 0 0 18px rgba(60,255,120,.15)}
+.jh-svfx-cog .l1{opacity:.75}
+.jh-svfx-cog em{font-style:normal;animation:jhBlink .5s steps(1) infinite}
+@keyframes jhBlink{50%{opacity:0}}
+@keyframes jhCog{0%{transform:translate(-50%,-100%) scaleY(.02);opacity:0;filter:brightness(3)}10%{transform:translate(-50%,-100%) scaleY(1);opacity:1;filter:brightness(1.6)}18%,86%{transform:translate(-50%,-100%) scaleY(1);opacity:1;filter:none}100%{transform:translate(-50%,-100%) scaleY(.02);opacity:0}}
+/* 3. aquila „AVE IMPERATOR” */
+.jh-svfx-aquila .aq{width:170px;height:85px;fill:#d8b25a;overflow:visible;filter:drop-shadow(0 0 6px rgba(255,210,120,.8)) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
+.jh-svfx-aquila .wl{transform-origin:58px 30px;animation:jhWingL 2.2s cubic-bezier(.2,.9,.3,1.2) both}
+.jh-svfx-aquila .wr{transform-origin:62px 30px;animation:jhWingR 2.2s cubic-bezier(.2,.9,.3,1.2) both}
+.jh-svfx-aquila .bd{animation:jhAqBody 2.2s ease both}
+.jh-svfx-aquila .ey{fill:#3a2a0a}
+.jh-svfx-aquila .wl,.jh-svfx-aquila .wr{stroke:#8a6a24;stroke-width:.8}
+.jh-svfx-aquila .flash{position:absolute;top:30px;left:50%;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(#fff,rgba(255,225,150,.6) 40%,transparent 70%);animation:jhFlash 2.2s ease-out both}
+.jh-svfx-aquila .txt{margin-top:2px;font-weight:900;font-size:14px;letter-spacing:.2em;color:#f3d98d;text-shadow:0 0 8px rgba(216,178,90,.9),0 2px 3px #000;white-space:nowrap;animation:jhAqTxt 2.2s ease both}
+@keyframes jhWingL{0%{transform:rotate(70deg) scaleX(0);opacity:0}30%,85%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes jhWingR{0%{transform:rotate(-70deg) scaleX(0);opacity:0}30%,85%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes jhAqBody{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
+@keyframes jhFlash{0%,20%{transform:scale(0);opacity:0}30%{transform:scale(6);opacity:1}55%{transform:scale(9);opacity:0}100%{opacity:0}}
+@keyframes jhAqTxt{0%,28%{opacity:0;letter-spacing:.6em}45%,85%{opacity:1;letter-spacing:.2em}100%{opacity:0}}
+/* setarea „animații reduse” a telefonului: doar o etichetă */
+.jh-svfx-plain .txt{padding:5px 12px;margin-top:-8px;font-weight:800;font-size:13px;color:#2b210f;background:#d8b25a;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+

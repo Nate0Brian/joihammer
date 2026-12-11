@@ -121,10 +121,10 @@ var JHAmbient=(function(){
         var streak=0;for(var k=0;k<ms.length;k++){if(ms[k].winner===ms[k]._s)streak++;else break}
         S.push("> "+T("Bătălii în arhivă")+": "+ms.length+" · "+T("victorii")+": "+w+" · "+T("remize")+": "+d);
         S.push("> "+T("Rată de victorie")+": "+Math.round(w*100/ms.length)+"%");
-        if(lastWin)S.push("> "+T("Ultima victorie")+": "+T("contra")+" "+lastWin.on+(lastWin.t?" · "+new Date(lastWin.t).toLocaleDateString(window.JH_LANG==="en"?"en-GB":"ro-RO"):""));
+        if(lastWin)S.push("> "+T("Ultima victorie")+": "+T("contra")+" "+dn(lastWin.on)+(lastWin.t?" · "+new Date(lastWin.t).toLocaleDateString(window.JH_LANG==="en"?"en-GB":"ro-RO"):""));
         var fa=Object.keys(armies).sort(function(a,b){return armies[b]-armies[a]})[0];if(fa)S.push("> "+T("Armata preferată")+": "+fa+" ("+armies[fa]+"×)");
-        var fo=Object.keys(opp).sort(function(a,b){return opp[b]-opp[a]})[0];if(fo)S.push("> "+T("Adversarul cel mai des")+": "+fo+" ("+opp[fo]+"×)");
-        if(best&&best.mg>0)S.push("> "+T("Cea mai mare victorie")+": +"+best.mg+" VP "+T("contra")+" "+best.on);
+        var fo=Object.keys(opp).sort(function(a,b){return opp[b]-opp[a]})[0];if(fo)S.push("> "+T("Adversarul cel mai des")+": "+dn(fo)+" ("+opp[fo]+"×)");
+        if(best&&best.mg>0)S.push("> "+T("Cea mai mare victorie")+": +"+best.mg+" VP "+T("contra")+" "+dn(best.on));
         if(streak>1)S.push("> "+T("Serie curentă")+": "+streak+" "+T("victorii la rând"));
         stats=S;i=0;type(stats[0]);
       });
@@ -201,10 +201,12 @@ var JHAmbient=(function(){
       var TT=window.TT,TMS=window.TMS;if(!TT||TT.status==="registration"||!window.Tourney){h.hidden=true;return}h.hidden=false;
       var n=null;
       try{if((TT.fmt||"elim")==="elim")n=TT.status==="done"?TT.winner:null;else{var st=Tourney.standings(TT,TMS);if(st[0]&&st[0].pts>0&&!(st[1]&&st[1].pts===st[0].pts&&(st[1].vf-st[1].va)===(st[0].vf-st[0].va)))n=st[0].n}}catch(e){}
-      if(n!==lead){var first=lead===null&&!h._init;lead=n;h._init=true;h.querySelector("b").textContent=n||"—";
+      if(n!==lead){var first=lead===null&&!h._init;lead=n;h._init=true;h.querySelector("b").textContent=n?dn(n):"—";
         h.querySelector("small").textContent=TT.status==="done"?T("CAMPION"):T("LIDER");
         if(!first&&!RM){h.classList.remove("glitch");void h.offsetWidth;h.classList.add("glitch");setTimeout(function(){h.classList.remove("glitch")},1600)}}
     },2500);
+    /* nume afișate schimbate: liderul curent se rescrie fără glitch */
+    document.addEventListener("jh-names",function(){if(lead)h.querySelector("b").textContent=dn(lead)});
   }
 
   function boot(){

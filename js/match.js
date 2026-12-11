@@ -186,7 +186,7 @@ function cpNativeMissionHtml(r){
  if(m.actions&&m.actions.length){h+='<h4>Acțiuni</h4>'+m.actions.map(function(x){return'<section class="cp-mission-action"><h4>'+esc(x.name)+'</h4><dl><dt>Momentul începerii</dt><dd>'+esc(x.starts||"Nespecificat")+'</dd><dt>Unitate eligibilă</dt><dd>'+esc(x.unit||"Nespecificată")+'</dd><dt>Limită</dt><dd>'+esc(x.limit||"Nespecificată")+'</dd><dt>Momentul finalizării</dt><dd>'+esc(x.completes||"Nespecificat")+'</dd><dt>Efect</dt><dd>'+esc(x.effect||"Nespecificat")+'</dd></dl></section>'}).join('')}
  h+='</article>';return h;
 }
-function cpSideSetupHtml(s){var ps=PS(s),mine=own(s),live=M.status==="active",ed=cpEditionFor(s),arr=ed?cpPatrolList(ed):[],selected=cpPatrolFor(s),other=PS(s==="a"?"b":"a"),h='<section class="side setup"><h2>'+esc(P(s).name)+(App.me===M[s]?' <small>(tu)</small>':'')+(ps.ready?' <small class="ok">✓ confirmat</small>':'')+'</h2><div class="info">Combat Patrol · '+(ed?ed+'th Edition':'ediție nealeasă')+'</div>';
+function cpSideSetupHtml(s){var ps=PS(s),mine=own(s),live=M.status==="active",ed=cpEditionFor(s),arr=ed?cpPatrolList(ed):[],selected=cpPatrolFor(s),other=PS(s==="a"?"b":"a"),h='<section class="side setup"><h2>'+esc(dn(P(s).name))+(App.me===M[s]?' <small>(tu)</small>':'')+(ps.ready?' <small class="ok">✓ confirmat</small>':'')+'</h2><div class="info">Combat Patrol · '+(ed?ed+'th Edition':'ediție nealeasă')+'</div>';
  if(mine&&live&&!ps.ready){if(M.cpLocked){h+='<div class="banner cpx-locked">Patrula ta de turneu: <b>'+esc(selected?selected.name:'—')+'</b><div class="legend">Aleasă la înscrierea în turneu și folosită în toate meciurile. Poți alege doar Enhancement-ul.</div></div>'}else{h+='<label class="opt">'+cpStep(1)+'Ediția<select data-act="cpEdition" data-s="'+s+'"><option value="">Selectează ediția…</option><option value="11"'+(ed==="11"?' selected':'')+'>11th Edition</option><option value="10"'+(ed==="10"?' selected':'')+'>10th Edition</option></select></label>';if(ed){var originals=arr.filter(function(p){return p.category==='10-original'}),newer=arr.filter(function(p){return p.category==='10-new'}),current=arr.filter(function(p){return p.category==='11-current'}),opts='';function option(p){return'<option value="'+esc(p.selectionId||p.id)+'"'+((p.selectionId===ps.cpPatrolId||p.id===ps.cpPatrolId)?' selected':'')+'>'+esc(p.name)+' · '+esc(p.sourceFaction||p.group)+(p.fallback?' · fallback 10th':'')+'</option>'}if(ed==='10'){opts+='<optgroup label="10TH EDITION — COMBAT PATROL-URI ORIGINALE">'+originals.map(option).join('')+'</optgroup><optgroup label="10TH EDITION — COMBAT PATROL-URI NOI (LANSĂRI ULTERIOARE)">'+newer.map(option).join('')+'</optgroup>'}else{opts+='<optgroup label="11TH EDITION — COMBAT PATROL-URI ACTUALE">'+current.map(option).join('')+'</optgroup><optgroup label="ALTERNATIVE DIN 10TH EDITION (FALLBACK)">'+arr.filter(function(p){return p.fallback}).map(option).join('')+'</optgroup>'}var guide="<div class=\"cp-patrol-section-guide\">";if(ed==="10"){guide+="<div class=\"cp-patrol-section cp-original\"><b>10TH EDITION</b><span>Combat Patrol-uri originale</span><em>"+originals.length+" patrule</em></div><div class=\"cp-patrol-section cp-new\"><b>10TH EDITION</b><span>Combat Patrol-uri lansate ulterior</span><em>"+newer.length+" patrule</em></div>"}else{guide+="<div class=\"cp-patrol-section cp-current\"><b>11TH EDITION</b><span>Combat Patrol-uri actuale</span><em>"+current.length+" patrule</em></div><div class=\"cp-patrol-section cp-fallback\"><b>ALTERNATIVE</b><span>Patrule din 10th Edition (fallback)</span><em>"+arr.filter(function(p){return p.fallback}).length+" patrule</em></div>"}guide+="</div>";var selectedLabel=selected?(selected.name+' · '+(selected.sourceFaction||selected.group)):'Selectează Combat Patrol-ul…';function patrolChoices(list,cls,title){if(!list.length)return'';return'<div class="cp-patrol-choice-group '+cls+'"><div class="cp-patrol-choice-heading">'+title+'</div>'+list.map(function(p){var val=p.selectionId||p.id,checked=(val===ps.cpPatrolId)?' checked':'';return'<label class="cp-patrol-choice"><input type="radio" name="cpPatrolChoice'+s+'" data-act="cpPatrol" data-s="'+s+'" value="'+esc(val)+'"'+checked+'><span>'+esc(p.name)+' <small>· '+esc(p.sourceFaction||p.group)+'</small></span></label>'}).join('')+'</div>'}var choiceGroups=ed==='10'?patrolChoices(originals,'cp-original','10TH EDITION · ORIGINALE')+patrolChoices(newer,'cp-new','10TH EDITION · LANSATE ULTERIOR'):patrolChoices(current,'cp-current','11TH EDITION · CURENTE')+patrolChoices(arr.filter(function(p){return p.fallback}),'cp-fallback','ALTERNATIVE · 10TH EDITION');h+='<div class="opt cp-patrol-picker"><span class="cp-patrol-label">'+cpStep(2)+'Combat Patrol-ul</span><details class="cp-patrol-dropdown"><summary>'+esc(selectedLabel)+'</summary><div class="cp-patrol-options"><input type="search" class="cp-patrol-q" placeholder="Caută patrula sau facțiunea…" autocomplete="off">'+choiceGroups+'</div></details></div>'}}
  if(selected){h+='<div class="cp-mission-summary"><b>'+esc(selected.name)+'</b><p class="legend">'+esc(selected.sourceFaction||selected.group)+' · '+esc(selected.category==='11-current'?'Datasheets native 11th Edition':selected.category==='10-new'?'Fallback: Combat Patrol nou din 10th Edition':selected.category==='10-original'?'Combat Patrol original din 10th Edition':'')+'</p>'+(window.JHCP&&selected.selectionId?'<button type="button" class="sm ghost" data-cp-preview="'+esc(selected.selectionId)+'">📄 Vezi fișa</button>':'')+'</div>';var selectedRec=cpRecordFor(s),enh=cpEnhancementOptions(selectedRec);if(enh.length){h+='<label class="opt">'+cpStep(3)+'Enhancement (maximum unul)<select data-act="cpEnhancement" data-s="'+s+'"><option value="">Fără Enhancement</option>'+enh.map(function(x){return'<option value="'+esc(x.name)+'"'+(ps.cpEnhancementId===x.name?' selected':'')+'>'+esc(x.name)+' · '+esc((x.characteristics||{}).Restriction||'Fără restricție listată')+'</option>'}).join('')+'</select></label>';var chosen=cpSelectedEnhancement(s,selectedRec);if(chosen)h+='<p class="legend"><b>'+esc(chosen.name)+':</b> '+esc((chosen.characteristics||{}).Effect||'')+'</p>'}h+=cpSecPickHtml(s,selectedRec)}
  h+='<div class="vpb">'+B("ready",s,M.cpLocked?"Sunt gata":"Confirmă Combat Patrol-ul",'',!selected||cpSecMissing(s))+'</div>'+(selected&&cpSecMissing(s)?'<div class="legend">Alege misiunea secundară ca să poți confirma.</div>':'')+(M.cpLocked?'':'<div class="legend">Fiecare jucător își alege independent ediția și patrula. Pot fi folosite ediții diferite (10th vs 11th).</div>');
@@ -272,7 +272,7 @@ function setupHtml(s){
   var fo=Data.fdsFor(pl.army,pl.dets),fdOk=fo.indexOf(pl.fd)>=0;
   var okFix=fdOk&&(ps.mode==="T"||(ps.mode==="F"&&ps.fixed.length===2));
   var pn=primOf(s),pr=PRI[pn];
-  var h='<section class="side setup"><h2>'+esc(pl.name)+(App.me===M[s]?' <small>(tu)</small>':'')+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+(ps.ready?' <span class="ok">✓ salvat</span>':'')+'</h2><div class="info">'+esc([pl.army,pl.det].filter(Boolean).join(" · ")||"Armata nu e aleasă")+'</div>';
+  var h='<section class="side setup"><h2>'+esc(dn(pl.name))+(App.me===M[s]?' <small>(tu)</small>':'')+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+(ps.ready?' <span class="ok">✓ salvat</span>':'')+'</h2><div class="info">'+esc([pl.army,pl.det].filter(Boolean).join(" · ")||"Armata nu e aleasă")+'</div>';
   if(mine&&live&&!ps.ready){
     if(!fo.length)h+='<div class="legend">Alege armata și detașamentul în <a href="profile.html">Profil</a>; se preiau automat aici.</div>';
     else if(cfd)h+='<div class="info">Force Disposition: <b>'+esc(cfd)+'</b> <small>(din campanie)</small></div>';
@@ -298,17 +298,17 @@ function setupHtml(s){
 /* Dominatus înainte de start: întâi ce ai de făcut, apoi adversarul și briefing-ul (închise) */
 function campaignSetupHtml(first,second,bn){
   var player=App.me===M.a||App.me===M.b,mineOk=!!PS(first).ready,oppOk=!!PS(second).ready,roleOk=!!M.atk,done=[mineOk,roleOk,oppOk].filter(Boolean).length;
-  var next=!mineOk?(player?"Alege secundarele și upgrade-urile, apoi Salvează alegerea.":"Se așteaptă alegerile lui "+P(first).name+"."):!roleOk?"Stabiliți rolurile: câștigătorul zarului alege.":!oppOk?"Se așteaptă alegerile lui "+P(second).name+".":"Totul e gata: alegeți cine începe.";
+  var next=!mineOk?(player?"Alege secundarele și upgrade-urile, apoi Salvează alegerea.":"Se așteaptă alegerile lui "+dn(P(first).name)+"."):!roleOk?"Stabiliți rolurile: câștigătorul zarului alege.":!oppOk?"Se așteaptă alegerile lui "+dn(P(second).name)+".":"Totul e gata: alegeți cine începe.";
   var ag=campaignAgendaFor(second);
   return '<div class="cm-prog"><div class="cm-prog-h"><b>Pregătire meci</b><span>'+done+' / 3</span></div><div class="cm-prog-bar">'+[mineOk,roleOk,oppOk].map(function(x){return '<i'+(x?' class="on"':'')+'></i>'}).join('')+'</div><p>'+esc(next)+'</p></div>'+
     '<div class="cm-me">'+setupHtml(first)+'</div>'+bn+
-    '<details class="cm-fold" data-k="cmopp"'+(openS.cmopp?' open':'')+'><summary><b>Adversar: '+esc(P(second).name)+'</b><span>'+esc(ag?ag.name:"")+(oppOk?' · ✓ salvat':' · alege încă')+'</span></summary>'+setupHtml(second)+'</details>'+
+    '<details class="cm-fold" data-k="cmopp"'+(openS.cmopp?' open':'')+'><summary><b>Adversar: '+esc(dn(P(second).name))+'</b><span>'+esc(ag?ag.name:"")+(oppOk?' · ✓ salvat':' · alege încă')+'</span></summary>'+setupHtml(second)+'</details>'+
     '<details class="cm-fold" data-k="cmbrief"'+(openS.cmbrief?' open':'')+'><summary><b>Briefing campanie</b><span>poveste, War Zone Rules, alianțe</span></summary>'+campaignMatchHtml(M,true)+'</details>';
 }
 var SIDE_PARTS={};
 function sideHtml(s){
   var ps=PS(s),pl=P(s),started=M.first!=null,ended=M.turn>=10,a=actS(),mine=own(s),live=M.status==="active",r=rd(),cp=cpOf(ps,s),capP={t:sums(ps,"pri")>=45,r:roundVP(ps,"pri",r)>=15},capS={t:sums(ps,"sec")>=45,r:roundVP(ps,"sec",r)>=15};
-  var h='<section class="side"><h2>'+esc(pl.name)+(App.me===M[s]?' <small>(tu)</small>':'')+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</h2><div class="info">'+esc([pl.army,pl.det].filter(Boolean).join(" · "))+'</div>';
+  var h='<section class="side"><h2>'+esc(dn(pl.name))+(App.me===M[s]?' <small>(tu)</small>':'')+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</h2><div class="info">'+esc([pl.army,pl.det].filter(Boolean).join(" · "))+'</div>';
   if(M.type==="campaign")h+=campaignUpgradesSummary(s);
   var fo=Data.fdsFor(pl.army,pl.dets),fdOk=fo.indexOf(pl.fd)>=0;
   if(!started&&mine&&live){
@@ -395,7 +395,7 @@ function cpMissionScoreButtons(record,s,enabled){
  if(record.status&&(record.status.indexOf('partial')>=0||record.status.indexOf('incomplete')>=0))out+='<p class="cp-status">Unele condiții sau fișe ale acestei patrule sunt încă în curs de verificare.</p>';
  return out;
 }
-function cpSideGameHtml(s){var ps=PS(s),pl=P(s),mine=own(s),live=M.status==="active",started=M.first!=null,ended=M.turn>=10,patrol=cpPatrolFor(s),cp=cpOf(ps,s),score=(ps.log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(a,e){return a+e.v},0),h='<section class="side"><h2>'+esc(pl.name)+(App.me===M[s]?' <small>(tu)</small>':'')+'</h2><div class="info">'+esc(patrol?patrol.name:"Combat Patrol neales")+' · '+(cpEditionFor(s)||"?")+'th Edition</div><div class="board"><div class="bt"><span>Mission VP</span><b>'+score+'</b></div><div><span>Battle Round</span><b>'+rd()+'/5</b></div></div><div class="cpbox'+(mine&&live?'':' ro')+'">'+(mine&&live?B("cp",s,"−",' data-v="-1" aria-label="Scade CP"',cp<=0):'')+'<div class="cpnum"><span>CP</span><b>'+cp+'</b></div>'+(mine&&live?B("cp",s,"+",' data-v="1" aria-label="Adaugă CP"',false):'')+'</div>';
+function cpSideGameHtml(s){var ps=PS(s),pl=P(s),mine=own(s),live=M.status==="active",started=M.first!=null,ended=M.turn>=10,patrol=cpPatrolFor(s),cp=cpOf(ps,s),score=(ps.log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(a,e){return a+e.v},0),h='<section class="side"><h2>'+esc(dn(pl.name))+(App.me===M[s]?' <small>(tu)</small>':'')+'</h2><div class="info">'+esc(patrol?patrol.name:"Combat Patrol neales")+' · '+(cpEditionFor(s)||"?")+'th Edition</div><div class="board"><div class="bt"><span>Mission VP</span><b>'+score+'</b></div><div><span>Battle Round</span><b>'+rd()+'/5</b></div></div><div class="cpbox'+(mine&&live?'':' ro')+'">'+(mine&&live?B("cp",s,"−",' data-v="-1" aria-label="Scade CP"',cp<=0):'')+'<div class="cpnum"><span>CP</span><b>'+cp+'</b></div>'+(mine&&live?B("cp",s,"+",' data-v="1" aria-label="Adaugă CP"',false):'')+'</div>';
  h+='<div class="cp-score-entry"><input type="text" maxlength="90" placeholder="Obiectiv: Primary / Secondary / Mission Rule" data-cp-reason="'+s+'" '+(!mine||!live||!started||ended?'disabled':'')+'><button type="button" data-act="cpvp" data-s="'+s+'" data-v="1" '+(!mine||!live||!started||ended?'disabled':'')+'>+1 VP</button><button type="button" class="ghost" data-act="cpvp" data-s="'+s+'" data-v="-1" '+(!mine||!live||!started||ended||score<=0?'disabled':'')+'>−1 VP</button></div>';
  h+='<div class="legend">Înregistrează separat VP pentru Primary, Secondary și reguli de misiune. Fiecare apăsare este salvată în jurnal cu runda curentă.</div>';
  if(patrol){var rec=cpRecordFor(s),chosen=cpSelectedEnhancement(s,rec);h+='<div class="cp-mission-summary"><b>Misiune · '+esc(rec&&rec.mission?rec.mission.name:patrol.name)+'</b><p class="legend">'+esc(rec&&rec.mission&&rec.mission.summary||"Misiunea patrulei selectate.")+'</p>'+cpMissionScoreButtons(rec,s,mine&&live&&started&&!ended)+'</div>';if(patrol.fallback)h+='<p class="legend">Fallback automat: nu există date native 11th pentru această facțiune; este folosită cea mai nouă patrulă disponibilă din 10th.</p>';if(chosen)h+='<div class="cp-mission-summary"><b>Enhancement ales · '+esc(chosen.name)+'</b><p>'+esc((chosen.characteristics||{}).Restriction||'')+'</p><p>'+esc((chosen.characteristics||{}).Effect||'')+'</p></div>';}
@@ -421,7 +421,7 @@ function chart(ca,cb){
     +'<text x="2" y="'+(py+4)+'" font-size="11" style="fill:var(--muted)">'+mx+'</text>'+line(ca,"var(--brass)")+line(cb,"var(--blood)")+'</svg>';
 }
 function summaryHtml(){
-  var m=M,na=esc(m.pa.name),nb=esc(m.pb.name);
+  var m=M,na=esc(dn(m.pa.name)),nb=esc(dn(m.pb.name));
   if(isCPMatch(m)){
     function csum(ps){return (ps.log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(a,e){return a+e.v},0)}
     return '<section class="summ"><h2>Combat Patrol · Rezumat</h2><div class="tblw"><table class="tbl"><tr><th>Jucător</th><th>Combat Patrol</th><th>Mission VP</th><th>CP</th></tr><tr><td>'+na+'</td><td>'+esc(cpPatrolFor("a")?cpPatrolFor("a").name:"—")+'</td><td>'+csum(m.sa)+'</td><td>'+cpOf(m.sa,"a")+'</td></tr><tr><td>'+nb+'</td><td>'+esc(cpPatrolFor("b")?cpPatrolFor("b").name:"—")+'</td><td>'+csum(m.sb)+'</td><td>'+cpOf(m.sb,"b")+'</td></tr></table></div></section>';
@@ -430,17 +430,17 @@ function summaryHtml(){
   h+='<div class="tblw"><table class="tbl"><tr><th></th><th>Jucător</th>'+[1,2,3,4,5].map(function(i){return '<th>R'+i+'</th>'}).join("")+'<th>F</th><th>+10</th><th>Total</th></tr>';
   ["a","b"].forEach(function(s){
     var ps=m["s"+s],fin=ps.log.reduce(function(a,e){return a+(e.f?e.v:0)},0);
-    h+='<tr><td>'+(m.atk?(m.atk===s?"A":"D"):"")+'</td><td>'+esc(m["p"+s].name)+'</td>'+[1,2,3,4,5].map(function(i){return '<td>'+(Math.min(15,Math.max(0,roundVP(ps,"pri",i)))+Math.min(15,Math.max(0,roundVP(ps,"sec",i))))+'</td>'}).join("")+'<td>'+fin+'</td><td>'+(ps.br?10:0)+'</td><td><b>'+totalPS(ps)+'</b></td></tr>';
+    h+='<tr><td>'+(m.atk?(m.atk===s?"A":"D"):"")+'</td><td>'+esc(dn(m["p"+s].name))+'</td>'+[1,2,3,4,5].map(function(i){return '<td>'+(Math.min(15,Math.max(0,roundVP(ps,"pri",i)))+Math.min(15,Math.max(0,roundVP(ps,"sec",i))))+'</td>'}).join("")+'<td>'+fin+'</td><td>'+(ps.br?10:0)+'</td><td><b>'+totalPS(ps)+'</b></td></tr>';
   });
   h+='</table></div>';
   ["a","b"].forEach(function(s){
     var ps=m["s"+s],gain=0,spent=0;
     ps.log.forEach(function(e){if(e.k==="cp"){if(e.v>0)gain+=e.v;else spent-=e.v}});(m.cpAuto||[]).forEach(function(e){if(e.s===s){if(e.v>0)gain+=e.v;else spent-=e.v}});
     var top=ps.log.filter(function(e){return e.k!=="cp"&&e.v>0}).sort(function(x,y){return y.v-x.v}).slice(0,3);
-    h+='<div class="info"><b>'+esc(m["p"+s].name)+'</b> · Primar '+sums(ps,"pri")+' · Secundar '+sums(ps,"sec")+' · CP câștigat '+gain+', folosit '+spent+(m.tt&&m.tt[s]?' · timp jucat '+fmtT(m.tt[s]):'')
+    h+='<div class="info"><b>'+esc(dn(m["p"+s].name))+'</b> · Primar '+sums(ps,"pri")+' · Secundar '+sums(ps,"sec")+' · CP câștigat '+gain+', folosit '+spent+(m.tt&&m.tt[s]?' · timp jucat '+fmtT(m.tt[s]):'')
       +(top.length?'<div class="wev">Cele mai mari punctaje: '+top.map(function(e){return '+'+e.v+' '+(e.k==="pri"?"Primar":"Secundar")+' (R'+e.r+')'}).join(", ")+'</div>':'')+'</div>';
   });
-  if(m.atk)h+='<div class="info">Atacator: <b>'+esc(m["p"+m.atk].name)+'</b> · Defender: <b>'+esc(m["p"+(m.atk==="a"?"b":"a")].name)+'</b></div>';
+  if(m.atk)h+='<div class="info">Atacator: <b>'+esc(dn(m["p"+m.atk].name))+'</b> · Defender: <b>'+esc(dn(m["p"+(m.atk==="a"?"b":"a")].name))+'</b></div>';
   return h+'</section>';
 }
 
@@ -471,7 +471,7 @@ function campaignOrdersHtml(){
 }
 function saveCampaignOrders(){
  if(!M||M.type!=="campaign"||!App.isAdmin||M.first!=null)return;
- var out={};["a","b"].forEach(function(side){var chosen=document.querySelector('input[name="campaign-order-'+side+'"]:checked'),id=chosen?chosen.value:"";if(!id)return;var item=jhOrderById(id),round=document.querySelector('[data-order-round="'+side+'"]');if(!item)throw new Error("Order invalid pentru "+(side==="a"?M.pa.name:M.pb.name)+".");var timing=document.querySelector('[data-order-timing="'+side+'"]');out[side]={orderId:id,round:Number(round&&round.value||1),timing:timing&&timing.value||'round-start'}});
+ var out={};["a","b"].forEach(function(side){var chosen=document.querySelector('input[name="campaign-order-'+side+'"]:checked'),id=chosen?chosen.value:"";if(!id)return;var item=jhOrderById(id),round=document.querySelector('[data-order-round="'+side+'"]');if(!item)throw new Error("Order invalid pentru "+dn(side==="a"?M.pa.name:M.pb.name)+".");var timing=document.querySelector('[data-order-timing="'+side+'"]');out[side]={orderId:id,round:Number(round&&round.value||1),timing:timing&&timing.value||'round-start'}});
  App.db.collection("matches").doc(mid).update({campaignOrders:out,campaignOrdersConfigured:true}).then(function(){campaignOrdersEditorOpen=false;render()}).catch(fail)
 }
 
@@ -549,7 +549,7 @@ function cpViewSide(){var o=cpOwnSide();return cpView||o||"a"}
 function cpCanSwitch(){var o=cpOwnSide();return App.isAdmin||!o}
 function cpRoundVP(ps,r){return (ps.log||[]).reduce(function(a,e){return a+(e.k==="cpvp"&&e.r===r?e.v:0)},0)}
 function cpRoundsHtml(ps){var cur=M.turn>=10?6:rd();return '<div class="cpx-rounds">'+[1,2,3,4,5].map(function(r){return '<span class="'+(r===cur?'cur':'')+'"><small>R'+r+'</small><b>'+cpRoundVP(ps,r)+'</b></span>'}).join("")+'</div>'}
-function cpBoardSide(s){var ps=PS(s),act=M.status==="active"&&actS()===s,cp=isCPMatch(M);return '<div class="cpx-p cpx-'+s+(act?' act':'')+'"><span class="cpx-name">'+(act?'▶ ':'')+esc(P(s).name)+(App.me===M[s]?' <small>(tu)</small>':'')+'</span><span class="cpx-vp">'+matchScore(ps)+'<small> VP</small></span><span class="cpx-cp">'+cpOf(ps,s)+' CP'+(cp?'':' · <small>P '+sums(ps,"pri")+' · S '+sums(ps,"sec")+(ps.br?' · +10':'')+'</small>')+'</span>'+(!cp&&M.atk?'<span class="cpx-role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</div>'}
+function cpBoardSide(s){var ps=PS(s),act=M.status==="active"&&actS()===s,cp=isCPMatch(M);return '<div class="cpx-p cpx-'+s+(act?' act':'')+'"><span class="cpx-name">'+(act?'▶ ':'')+esc(dn(P(s).name))+(App.me===M[s]?' <small>(tu)</small>':'')+'</span><span class="cpx-vp">'+matchScore(ps)+'<small> VP</small></span><span class="cpx-cp">'+cpOf(ps,s)+' CP'+(cp?'':' · <small>P '+sums(ps,"pri")+' · S '+sums(ps,"sec")+(ps.br?' · +10':'')+'</small>')+'</span>'+(!cp&&M.atk?'<span class="cpx-role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</div>'}
 /* turneu: numărul mesei + runda, și timer-ul rundei pornit de admin (din documentul turneului) */
 var TOUR=null,TOUR_SUB=null;
 function tourExtra(m){var tb=tableOf(m);return (tb?' · <b>Masa '+tb+'</b>':'')+(m.ri!=null?' · Runda '+(m.ri+1):'')}
@@ -570,8 +570,8 @@ function alertMe(title,body,quiet){
 function turnAlert(prev){
   if(!prev||!M)return;var me=cpOwnSide();if(!me)return;
   function act(x){if(x.status!=="active"||x.first==null||x.turn>=10)return null;return x.turn%2===0?x.first:(x.first==="a"?"b":"a")}
-  if(act(M)===me&&act(prev)!==me&&prev.turn!==M.turn)alertMe("E tura ta","Runda "+rd()+" · "+P(me==="a"?"b":"a").name+" și-a terminat tura.");
-  if(M.status==="confirm"&&prev.status!=="confirm"&&M.pBy&&M.pBy!==me)alertMe("Scor propus",P(M.pBy).name+" a propus scorul final. Confirmă sau contestă.");
+  if(act(M)===me&&act(prev)!==me&&prev.turn!==M.turn)alertMe("E tura ta","Runda "+rd()+" · "+dn(P(me==="a"?"b":"a").name)+" și-a terminat tura.");
+  if(M.status==="confirm"&&prev.status!=="confirm"&&M.pBy&&M.pBy!==me)alertMe("Scor propus",dn(P(M.pBy).name)+" a propus scorul final. Confirmă sau contestă.");
 }
 /* Stratageme folosite din listă: butonul „Folosește” de pe fiecare stratagemă (Core / Combat Patrol) plătește costul din CP-ul jucătorului.
    Se înregistrează ca intrare CP „Stratagemă: <nume>” în istoricul lui, deci se poate anula din „Ultima … Anulează” în aceeași tură. */
@@ -629,15 +629,15 @@ function useStrat(name,cost){
 function fairPlayHtml(){
   var s=cpOwnSide();if(!s||M.type!=="tournament"||M.status!=="done"||(TOUR&&TOUR.fairPlay===false))return "";
   var on=!!M["fp"+s],o=s==="a"?"b":"a";
-  return '<div class="cpx-fp"><span>🤝 '+esc(P(o).name)+' a fost un adversar fair-play?</span>'+B("fp","",on?"✓ Votat Fair Play":"Votează Fair Play","",false,on?"":"ghost")+'</div>';
+  return '<div class="cpx-fp"><span>🤝 '+esc(dn(P(o).name))+' a fost un adversar fair-play?</span>'+B("fp","",on?"✓ Votat Fair Play":"Votează Fair Play","",false,on?"":"ghost")+'</div>';
 }
 /* admin: scorul final dintr-un meci jucat pe hârtie */
 function paperHtml(){
   if(!App.isAdmin||M.status==="done")return "";
-  return '<div class="cpx-paper"><b>Scor de pe hârtie</b><div class="cpt-add"><label class="sub">'+esc(P("a").name)+' <input type="number" id="paperA" min="0" max="200" value="'+matchScore(M.sa)+'"></label><label class="sub">'+esc(P("b").name)+' <input type="number" id="paperB" min="0" max="200" value="'+matchScore(M.sb)+'"></label>'+B("paper","","Salvează scorul final","",false,"ghost")+'</div><div class="legend">Diferența față de scorul din aplicație se adaugă ca „Corecție admin”, iar meciul se încheie cu acest rezultat.</div></div>';
+  return '<div class="cpx-paper"><b>Scor de pe hârtie</b><div class="cpt-add"><label class="sub">'+esc(dn(P("a").name))+' <input type="number" id="paperA" min="0" max="200" value="'+matchScore(M.sa)+'"></label><label class="sub">'+esc(dn(P("b").name))+' <input type="number" id="paperB" min="0" max="200" value="'+matchScore(M.sb)+'"></label>'+B("paper","","Salvează scorul final","",false,"ghost")+'</div><div class="legend">Diferența față de scorul din aplicație se adaugă ca „Corecție admin”, iar meciul se încheie cu acest rezultat.</div></div>';
 }
 function cpBoardHtml(){
-  var m=M,a=actS(),mid=m.status!=="active"?(m.status==="done"?"Încheiat":"Se confirmă scorul"):(m.turn>=10?"Bătălia s-a încheiat":"Runda "+rd()+"/5<br><small>tura lui "+esc(P(a).name)+' · <span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span></small>');
+  var m=M,a=actS(),mid=m.status!=="active"?(m.status==="done"?"Încheiat":"Se confirmă scorul"):(m.turn>=10?"Bătălia s-a încheiat":"Runda "+rd()+"/5<br><small>tura lui "+esc(dn(P(a).name))+' · <span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span></small>');
   mid+=tourTimerHtml();
   var first=cpOwnSide()==="b"?"b":"a",second=first==="a"?"b":"a";
   return '<div class="cpx-board" id="cpxBoard"><button type="button" class="jh-sync" id="jhSync" aria-label="Stare salvare"><i></i><span></span></button><div class="cpx-sides">'+cpBoardSide(first)+'<div class="cpx-mid">'+mid+'</div>'+cpBoardSide(second)+'</div>'
@@ -652,7 +652,7 @@ function cpToolsHtml(){
   return h;
 }
 function cpTabList(){
-  var vs=cpViewSide(),own=cpOwnSide(),other=vs==="a"?"b":"a",oppL=own&&vs===own?"Adversar":esc(P(other).name);
+  var vs=cpViewSide(),own=cpOwnSide(),other=vs==="a"?"b":"a",oppL=own&&vs===own?"Adversar":esc(dn(P(other).name));
   if(isCPMatch(M))return [["score","Scor"],["mission","Misiune"],["opp",oppL],["log","Istoric"]];
   var t=[["pri","Primar"],["sec","Secundare"],["opp",oppL],["log","Istoric"],["info","Detalii"]];
   if(M.type==="campaign")t.push(["camp","Campanie"]);
@@ -662,7 +662,7 @@ function cpTabsHtml(){
   var vs=cpViewSide(),other=vs==="a"?"b":"a",tabs=cpTabList();
   if(!tabs.some(function(t){return t[0]===cpTab}))cpTab=tabs[0][0];
   return '<div class="cpx-tabs" role="tablist">'+tabs.map(function(t){return '<button type="button" role="tab" aria-selected="'+(cpTab===t[0])+'" class="sm'+(cpTab===t[0]?' on':' ghost')+'" data-act="cpTab" data-v="'+t[0]+'">'+t[1]+'</button>'}).join("")
-    +(cpCanSwitch()?'<button type="button" class="sm ghost cpx-switch" data-act="cpView" title="Schimbă jucătorul afișat">⇄ '+esc(P(other).name)+'</button>':'')+'</div>';
+    +(cpCanSwitch()?'<button type="button" class="sm ghost cpx-switch" data-act="cpView" title="Schimbă jucătorul afișat">⇄ '+esc(dn(P(other).name))+'</button>':'')+'</div>';
 }
 function cpVPNums(text){var t=String(text||""),nums=[],rx=/(\d+)\s*VP\b/gi,x;while((x=rx.exec(t))!==null){if(/(max(imum)?|maxim|up to|până la|total)\s*(of\s*)?$/i.test(t.slice(Math.max(0,x.index-14),x.index)))continue;if(nums.indexOf(+x[1])<0)nums.push(+x[1])}return nums.sort(function(a,b){return a-b})}
 function cpSecText(x){var c=x&&x.characteristics||{};return c.Effect||c.Description||c.Rule||""}
@@ -715,7 +715,7 @@ function cpLogHtml(s){
 }
 function cpPatrolLine(s){var p=cpPatrolFor(s),rec=cpRecordFor(s),enh=cpSelectedEnhancement(s,rec);return '<div class="info">'+esc(p?p.name:"Combat Patrol neales")+' · '+(cpEditionFor(s)||"?")+'th Edition'+(enh?' · Enhancement: <b>'+esc(enh.name)+'</b>':'')+'</div>'}
 function gOppHtml(s){
-  var ps=PS(s),pl=P(s),started=M.first!=null,h='<h3 class="cpx-h">'+esc(pl.name)+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</h3>';
+  var ps=PS(s),pl=P(s),started=M.first!=null,h='<h3 class="cpx-h">'+esc(dn(pl.name))+(M.atk?' <span class="role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</h3>';
   h+='<div class="info">'+[esc(pl.army||""),esc(pl.det||""),'FD: <b>'+esc(pl.fd||"—")+'</b>'].filter(Boolean).join(" · ")+'</div>';
   h+='<div class="cpx-stats"><span><small>Total</small><b>'+totalPS(ps)+'</b></span><span><small>Primar</small><b>'+sums(ps,"pri")+'</b></span><span><small>Secundar</small><b>'+sums(ps,"sec")+'</b></span><span><small>CP</small><b>'+cpOf(ps,s)+'</b></span></div>';
   h+='<div class="info">Primar: <b>'+esc(M.type==="campaign"&&campaignAgendaFor(s)?campaignAgendaFor(s).name:primOf(s))+'</b></div>';
@@ -727,7 +727,7 @@ function gTabBody(){
   var s=cpViewSide(),other=s==="a"?"b":"a",h="";
   sideHtml("a");sideHtml("b");
   var parts=SIDE_PARTS[s];
-  if(cpCanSwitch()&&cpTab!=="opp"&&cpTab!=="camp")h+='<div class="legend">Afișat: <b>'+esc(P(s).name)+'</b></div>';
+  if(cpCanSwitch()&&cpTab!=="opp"&&cpTab!=="camp")h+='<div class="legend">Afișat: <b>'+esc(dn(P(s).name))+'</b></div>';
   if(cpTab==="pri"){
     h+=cpLastHtml(s);
     if(M.type==="campaign"&&campaignAgendaFor(s))h+=campaignPrimaryHtml(s,false)+'<details class="cpx-more-info"><summary>Misiunea primară Chapter Approved</summary>'+parts.pri+'</details>';
@@ -743,7 +743,7 @@ function cpTabBody(){
   if(!isCPMatch(M))return gTabBody();
   var s=cpViewSide(),other=s==="a"?"b":"a",ps=PS(s),live=M.status==="active",started=M.first!=null,ended=M.turn>=10,can=own(s)&&live&&started&&!ended,rec=cpRecordFor(s),h="";
   if(cpTab==="score"){
-    if(cpCanSwitch())h+='<div class="legend">Afișat: <b>'+esc(P(s).name)+'</b></div>';
+    if(cpCanSwitch())h+='<div class="legend">Afișat: <b>'+esc(dn(P(s).name))+'</b></div>';
     h+=cpRoundsHtml(ps)+cpLastHtml(s);
     h+=rec?cpScoreLines(rec,s,can):'<p class="legend">Alege mai întâi Combat Patrol-ul.</p>';
     h+='<div class="cp-score-entry cpx-manual"><input type="text" maxlength="90" placeholder="Alt motiv (ex: Mission Rule)" data-cp-reason="'+s+'" '+(can?'':'disabled')+'><button type="button" class="sm" data-act="cpvp" data-s="'+s+'" data-v="1" '+(can?'':'disabled')+'>+1 VP</button><button type="button" class="sm ghost" data-act="cpvp" data-s="'+s+'" data-v="-1" '+(can&&cpVP(ps)>0?'':'disabled')+'>−1 VP</button></div>';
@@ -754,9 +754,9 @@ function cpTabBody(){
     h+='<div class="vpb"><button type="button" class="sm ghost" data-act="tool-data">▤ Fișe și reguli de armată</button></div>';
   }else if(cpTab==="opp"){
     var ops=PS(other);
-    h+='<h3 class="cpx-h">'+esc(P(other).name)+'</h3>'+cpPatrolLine(other)+'<div class="cpx-stats"><span><small>VP</small><b>'+cpVP(ops)+'</b></span><span><small>CP</small><b>'+cpOf(ops,other)+'</b></span></div>'+cpRoundsHtml(ops)+cpLastHtml(other);
-    var orec=cpRecordFor(other);if(orec&&orec.mission)h+='<details class="cpx-more-info"><summary>Misiunea lui '+esc(P(other).name)+'</summary>'+cpMissionScoreButtons(orec,other,false)+'</details>';
-    h+='<details class="cpx-more-info"><summary>Istoricul lui '+esc(P(other).name)+'</summary>'+cpLogHtml(other)+'</details>';
+    h+='<h3 class="cpx-h">'+esc(dn(P(other).name))+'</h3>'+cpPatrolLine(other)+'<div class="cpx-stats"><span><small>VP</small><b>'+cpVP(ops)+'</b></span><span><small>CP</small><b>'+cpOf(ops,other)+'</b></span></div>'+cpRoundsHtml(ops)+cpLastHtml(other);
+    var orec=cpRecordFor(other);if(orec&&orec.mission)h+='<details class="cpx-more-info"><summary>Misiunea lui '+esc(dn(P(other).name))+'</summary>'+cpMissionScoreButtons(orec,other,false)+'</details>';
+    h+='<details class="cpx-more-info"><summary>Istoricul lui '+esc(dn(P(other).name))+'</summary>'+cpLogHtml(other)+'</details>';
   }else{
     h+=cpLogHtml(s);
   }
@@ -774,9 +774,9 @@ function cpBarHtml(){
 }
 function cpStatusHtml(){
   var m=M,h="";
-  if(m.status==="done")h='Câștigător: <b>'+(m.winner==="draw"?'remiză':esc(m.winner==="a"?m.pa.name:m.pb.name))+'</b>'+(m.wo?(m.retired?' (retragere)':' (neprezentare)'):'')+(m.early?' (încheiat anticipat)':'')+(App.isAdmin?'<div class="vpb" style="justify-content:center">'+B("reopen","","Redeschide meciul","",false,"ghost")+'</div>':'');
+  if(m.status==="done")h='Câștigător: <b>'+(m.winner==="draw"?'remiză':esc(dn(m.winner==="a"?m.pa.name:m.pb.name)))+'</b>'+(m.wo?(m.retired?' (retragere)':' (neprezentare)'):'')+(m.early?' (încheiat anticipat)':'')+(App.isAdmin?'<div class="vpb" style="justify-content:center">'+B("reopen","","Redeschide meciul","",false,"ghost")+'</div>':'');
   else if(m.status==="confirm"){
-    var pn=esc(m["p"+m.pBy].name),res=m.pw==="draw"?'remiză':'câștigă <b>'+esc(m["p"+m.pw].name)+'</b>',other=m.pBy==="a"?"b":"a";
+    var pn=esc(dn(m["p"+m.pBy].name)),res=m.pw==="draw"?'remiză':'câștigă <b>'+esc(dn(m["p"+m.pw].name))+'</b>',other=m.pBy==="a"?"b":"a";
     h='<div>'+pn+' propune '+(m.early?'încheierea anticipată cu scorul':'scorul final')+' <b>'+m.pta+' – '+m.ptb+'</b>, '+res+'.</div>';
     if(App.isAdmin||App.me===m[other])h+='<div class="vpb" style="justify-content:center">'+B("confirm","","Confirmă scorul")+B("contest","","Contestă","",false,"ghost")+'</div>';
     else h+='<div class="legend">Se așteaptă confirmarea adversarului.</div><div class="vpb" style="justify-content:center">'+B("withdraw","","Retrage propunerea","",false,"ghost")+'</div>';
@@ -798,7 +798,7 @@ function cpGameHtml(){
 function render(){
   var m=M,started=m.first!=null,ended=m.turn>=10,a=actS(),live=m.status==="active";
   ["sa","sb"].forEach(function(k){m[k]=Object.assign(newPS(),m[k])});
-  var rdy=!!(m.sa.ready&&m.sb.ready),roleOk=!!m.atk,na=esc(m.pa.name),nb=esc(m.pb.name);
+  var rdy=!!(m.sa.ready&&m.sb.ready),roleOk=!!m.atk,na=esc(dn(m.pa.name)),nb=esc(dn(m.pb.name));
   var h='<h1>'+na+' <span class="vs">vs</span> '+nb+'</h1>';
   var isCP=isCPMatch(m),cpPlay=started&&m.status!=="invited"&&m.status!=="declined"&&m.status!=="cancelled";
   if(cpPlay&&!isCP)h='<h1 class="cpx-title">'+na+' <span class="vs">vs</span> '+nb+'</h1>';
@@ -807,7 +807,7 @@ function render(){
   else h+='<div class="depbar"><div class="info">'+(m.type==="tournament"?"Meci de turneu"+tourExtra(m):m.type==="campaign"?"Dominatus · Phase "+esc(m.campaignPhase||"—")+(m.campaignLocationName?" · "+esc(m.campaignLocationName):""):"Meci amical")+(m.deploy?' · Deployment: <b>'+esc(m.deploy)+'</b>'+(DEPNOTE[m.deploy]?'<br><small>'+esc(DEPNOTE[m.deploy])+'</small>':''):'')+(m.twist?' · Twist: <b>'+esc(m.twist)+'</b> – '+esc(TWISTS[m.twist]):'')+'</div>'+(m.deploy?Data.depImg(m.deploy):'')+'</div>';
   if(m.type==="campaign"&&!cpPlay&&!(m.status==="active"&&!started))h+=campaignMatchHtml(m);
   if(m.status==="invited"){
-    h+='<div class="banner">'+(isCP?"Invitație Combat Patrol în așteptare.":"Invitație în așteptare.")+(App.me===m.b?'<div class="vpb" style="justify-content:center">'+B("acc","","Acceptă","")+B("dec","","Refuză","",false,"ghost")+'</div>':' Așteaptă răspunsul lui '+esc(m.b)+'.'+(App.me===m.a?'<div class="vpb" style="justify-content:center">'+B("dec","","Anulează invitația","",false,"ghost")+'</div>':''))+'</div>';
+    h+='<div class="banner">'+(isCP?"Invitație Combat Patrol în așteptare.":"Invitație în așteptare.")+(App.me===m.b?'<div class="vpb" style="justify-content:center">'+B("acc","","Acceptă","")+B("dec","","Refuză","",false,"ghost")+'</div>':' Așteaptă răspunsul lui '+esc(dn(m.b))+'.'+(App.me===m.a?'<div class="vpb" style="justify-content:center">'+B("dec","","Anulează invitația","",false,"ghost")+'</div>':''))+'</div>';
     $("box").innerHTML=h;return;
   }
   if(m.status==="declined"||m.status==="cancelled"){$("box").innerHTML=h+'<div class="banner">'+(m.status==="cancelled"?"Meciul a fost anulat.":"Invitația a fost refuzată sau anulată.")+'</div>';return}
@@ -816,22 +816,22 @@ function render(){
   if(cpPlay){cpRender(head);return}
   h='<div class="banner">'+(started||m.status!=="active"?'<div class="bigsc">'+matchScore(m.sa)+' – '+matchScore(m.sb)+'</div>':'');
   if(m.status==="done"){
-    h+=(m.winner==="draw"?'Remiză':'Câștigător: <b>'+esc(m.winner==="a"?m.pa.name:m.pb.name)+'</b>'+(m.wo?(m.retired?' (retragere)':' (neprezentare)'):'')+(m.early?' (încheiat anticipat)':''))+(App.isAdmin?'<div class="vpb" style="justify-content:center">'+B("reopen","","Redeschide meciul","",false,"ghost")+'</div>':'');
+    h+=(m.winner==="draw"?'Remiză':'Câștigător: <b>'+esc(dn(m.winner==="a"?m.pa.name:m.pb.name))+'</b>'+(m.wo?(m.retired?' (retragere)':' (neprezentare)'):'')+(m.early?' (încheiat anticipat)':''))+(App.isAdmin?'<div class="vpb" style="justify-content:center">'+B("reopen","","Redeschide meciul","",false,"ghost")+'</div>':'');
   }else if(m.status==="confirm"){
-    var pn=esc(m["p"+m.pBy].name),res=m.pw==="draw"?'remiză':'câștigă <b>'+esc(m["p"+m.pw].name)+'</b>',other=m.pBy==="a"?"b":"a";
+    var pn=esc(dn(m["p"+m.pBy].name)),res=m.pw==="draw"?'remiză':'câștigă <b>'+esc(dn(m["p"+m.pw].name))+'</b>',other=m.pBy==="a"?"b":"a";
     h+='<div>'+pn+' propune '+(m.early?'încheierea anticipată cu scorul':'scorul final')+' <b>'+m.pta+' – '+m.ptb+'</b>, '+res+'.</div>';
     if(App.isAdmin||App.me===m[other])h+='<div class="vpb" style="justify-content:center">'+B("confirm","","Confirmă scorul")+B("contest","","Contestă","",false,"ghost")+'</div>';
     else h+='<div class="legend">Se așteaptă confirmarea adversarului.</div><div class="vpb" style="justify-content:center">'+B("withdraw","","Retrage propunerea","",false,"ghost")+'</div>';
   }else if(!started){
     var oth=m.atk==="a"?"b":"a";
     h+='<div class="steps"><div><b>1. Rolul</b> (câștigătorul zarului alege)<div class="vpb">'
-      +(m.atk?'Atacator: <b>'+esc(m["p"+m.atk].name)+'</b> · Defender: <b>'+esc(m["p"+oth].name)+'</b> '+B("atk","","Inversează",' data-v="'+oth+'"',false,"ghost"):B("atk","",na+" atacator",' data-v="a"')+B("atk","",nb+" atacator",' data-v="b"'))
+      +(m.atk?'Atacator: <b>'+esc(dn(m["p"+m.atk].name))+'</b> · Defender: <b>'+esc(dn(m["p"+oth].name))+'</b> '+B("atk","","Inversează",' data-v="'+oth+'"',false,"ghost"):B("atk","",na+" atacator",' data-v="a"')+B("atk","",nb+" atacator",' data-v="b"'))
       +'</div>'+(m.atk?'<div class="legend">Defender-ul își așază primul unitățile, iar Atacatorul începe redeployment-ul.</div>':'')+'</div>'
       +'<div><b>2. Alegerile</b> (salvate de fiecare jucător în cardul lui): '+na+(m.sa.ready?' ✓':' …')+' · '+nb+(m.sb.ready?' ✓':' …')+'</div>'
       +'<div><b>3. Cine joacă prima tură</b> (zar, câștigătorul decide)<div class="vpb">'+B("first","",na,' data-v="a"',!(rdy&&roleOk))+B("first","",nb,' data-v="b"',!(rdy&&roleOk))+B("first","","Zar random",' data-v="rand"',!(rdy&&roleOk),"ghost")+'</div></div></div>';
   }else if(!ended){
     var an=m[a];
-    h+='Runda <b>'+rd()+'</b> din 5 · Tura lui <b>'+esc(P(a).name)+'</b> · <span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span><div class="vpb" style="justify-content:center">'+B("end","","Termină tura",'',!(App.isAdmin||App.me===an))+B("back","","Undo End Turn","",!m.turnUndo,"ghost")+'</div>';
+    h+='Runda <b>'+rd()+'</b> din 5 · Tura lui <b>'+esc(dn(P(a).name))+'</b> · <span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span><div class="vpb" style="justify-content:center">'+B("end","","Termină tura",'',!(App.isAdmin||App.me===an))+B("back","","Undo End Turn","",!m.turnUndo,"ghost")+'</div>';
   }else{
     h+=(m.type==="combat-patrol"?"Bătălia Combat Patrol s-a încheiat. Propune scorul final.":"Bătălia s-a încheiat. Adaugă punctele „Final bătălie” (F), apoi propune scorul final.")+'<div class="vpb" style="justify-content:center">'+((App.me===m.a||App.me===m.b)?B("propose","","Propune scorul final",""):'')+(App.isAdmin?B("finish","","Încheie direct (admin)","",false,"ghost"):'')+B("back","","Undo End Turn","",!m.turnUndo,"ghost")+'</div>';
   }
@@ -861,7 +861,7 @@ function fxNotify(){if(!window.JHFX||!M||!M.pa||!M.pb)return;try{JHFX.match(fxSt
 function fxState(){var m=M,st=m.first!=null;function side(s){var ps=PS(s),lg=ps.log||[],pri=null;
     if(isCPMatch(m)){try{var rec=cpRecordFor(s),mi=rec&&rec.mission;if(mi)pri={name:mi.name||"",lines:(Array.isArray(mi.scoring)?mi.scoring:[]).map(function(x){return String(x||"").slice(0,60)})}}catch(e){}}
     return {vp:matchScore(ps),cp:cpOf(ps,s),hand:(ps.hand||[]).slice(),logN:lg.length,last:lg[lg.length-1]||null,pri:pri}}
-  return {id:m.id,first:m.first,roll:m.roll||null,turn:m.turn||0,status:m.status,winner:m.winner,round:st?rd():0,act:st&&m.turn<10?actS():null,me:App.me,ids:{a:m.a,b:m.b},names:{a:m.pa.name,b:m.pb.name},a:side("a"),b:side("b"),
+  return {id:m.id,first:m.first,roll:m.roll||null,turn:m.turn||0,status:m.status,winner:m.winner,round:st?rd():0,act:st&&m.turn<10?actS():null,me:App.me,ids:{a:m.a,b:m.b},names:{a:dn(m.pa.name),b:dn(m.pb.name)},a:side("a"),b:side("b"),
     cardInfo:function(n){var c=cardOf(n);return c&&c.r&&c.r.length?c.r[0]:""}}}
 /* randare compactă pentru Combat Patrol după start; păstrează textul scris în câmpul de motiv */
 function cpRender(head){
@@ -890,7 +890,7 @@ function syncProfile(){
 function afterDone(){if(M.type==="tournament"&&M.tid)Tourney.tryAdvance(M.tid).catch(fail)}
 function verdict(){
   var ta=matchScore(M.sa),tb=matchScore(M.sb),w=ta>tb?"a":(tb>ta?"b":"draw");
-  if(w==="draw"&&M.type==="tournament"&&(M.fmt||"elim")==="elim")w=confirm("Egalitate "+ta+"–"+tb+". "+M.pa.name+" trece mai departe? OK = "+M.pa.name+", Anulează = "+M.pb.name)?"a":"b";
+  if(w==="draw"&&M.type==="tournament"&&(M.fmt||"elim")==="elim")w=confirm("Egalitate "+ta+"–"+tb+". "+dn(M.pa.name)+" trece mai departe? OK = "+dn(M.pa.name)+", Anulează = "+dn(M.pb.name))?"a":"b";
   return {ta:ta,tb:tb,w:w};
 }
 
@@ -909,7 +909,7 @@ function go(a,el){
     var va=parseInt(($("paperA")||{}).value,10),vb=parseInt(($("paperB")||{}).value,10);
     if(isNaN(va)||isNaN(vb)||va<0||vb<0){alert("Introdu scorul ambilor jucători.");return}
     var w=va>vb?"a":vb>va?"b":"draw";
-    if(w==="draw"&&M.type==="tournament"&&(M.fmt||"elim")==="elim")w=confirm("Egalitate "+va+"–"+vb+". "+M.pa.name+" trece mai departe? OK = "+M.pa.name+", Anulează = "+M.pb.name)?"a":"b";
+    if(w==="draw"&&M.type==="tournament"&&(M.fmt||"elim")==="elim")w=confirm("Egalitate "+va+"–"+vb+". "+dn(M.pa.name)+" trece mai departe? OK = "+dn(M.pa.name)+", Anulează = "+dn(M.pb.name))?"a":"b";
     if(!confirm("Închei meciul cu scorul "+va+" – "+vb+"?"))return;
     var kk=isCPMatch(M)?"cpvp":"pri",pa=JSON.parse(JSON.stringify(PS("a"))),pb=JSON.parse(JSON.stringify(PS("b")));
     [[pa,va],[pb,vb]].forEach(function(x){var d=x[1]-matchScore(x[0]);if(d)x[0].log.push({k:kk,v:d,l:"Corecție admin · scor de pe hârtie",r:rd(),f:false,t:M.turn||0})});
@@ -1008,6 +1008,7 @@ App.start(function(){
   stratSearch.addEventListener("input",function(){if(isCPMatch(M)){var ed=cpOwnSide()?cpEditionFor(cpOwnSide()):"";if(ed==="11")renderCoreStratagems(stratList,stratSearch.value,CORE_STRATAGEMS.filter(function(x){return ["Explosives","Crushing Impact","Rapid Ingress"].indexOf(x.name)<0}));}else renderCoreStratagems(stratList,stratSearch.value)});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeStratagems();cpModalClose("campaignOrdersModal");cpModalClose("patrolDatasheetModal");cpModalClose("patrolMissionModal")}});
   App.onPlayers=syncProfile;
+  document.addEventListener("jh-names",function(){if(M)try{render()}catch(e){showErr(e)}});
 
   setInterval(function(){var e=$("tmr");if(e){var ts=+e.getAttribute("data-ts");e.textContent=ts?fmtT(Date.now()-ts):""}var rt=$("cpxRt");if(rt){var l=+rt.getAttribute("data-end")-Date.now();rt.textContent="⏱ "+fmtLeftM(l);rt.classList.toggle("warn",l>0&&l<15*60000);rt.classList.toggle("over",l<=0)}},1000);
   fetch("data/combat-patrol.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("Nu pot încărca biblioteca Combat Patrol.");return r.json()}).catch(function(e){console.warn(e);CPMATCH={factions:[],patrols11_extra:[],sources:{}}}).then(function(data){if(data)CPMATCH=data;App.db.collection("matches").doc(mid).onSnapshot(function(d){

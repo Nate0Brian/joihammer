@@ -8,20 +8,20 @@ function tvRound(){
   var ri=TT.rounds.length-1,r=TT.rounds[ri];if(!r)return '<p class="sub">Turneul nu a pornit încă.</p>';
   var enter=TV_ROUND!==ri;TV_ROUND=ri;
   return '<h2>'+esc(r.name)+'</h2><div class="tv-pairs'+(enter?' tv-enter':'')+'">'+r.ents.map(function(e,i){
-    if(e.bye)return '<div class="tv-pair bye"><span class="tv-tbl">—</span><span class="tv-n">'+esc(e.bye)+'</span><span class="tv-s">liber</span><span class="tv-n"></span></div>';
+    if(e.bye)return '<div class="tv-pair bye"><span class="tv-tbl">—</span><span class="tv-n">'+esc(dn(e.bye))+'</span><span class="tv-s">liber</span><span class="tv-n"></span></div>';
     var m=TMS[e.m];if(!m)return "";
     var done=m.status==="done",sa=matchVP(m,"a"),sb=matchVP(m,"b"),st=done?(m.winner==="draw"?"remiză":"încheiat"):m.status==="confirm"?"se confirmă":m.first==null?"pregătire":"runda "+(m.turn>=10?5:Math.floor(m.turn/2)+1);
     var live=!done&&m.status==="active"&&m.first!=null,fl=TV_FLASH[m.id]&&Date.now()-TV_FLASH[m.id]<2600,jd=TV_DONE[m.id]&&Date.now()-TV_DONE[m.id]<3200;
-    return '<div class="tv-pair'+(done?' done':'')+(jd?' tv-just-done':'')+(live?' is-live':'')+'" style="--i:'+i+'"><span class="tv-tbl">Masa '+tableOf(m)+(done?' ✓':'')+(live?'<i class="tv-live">● LIVE</i>':'')+'</span><span class="tv-n'+(done&&m.winner==="a"?' win':'')+'">'+esc(m.a)+(TT.game==="cp"?'<small>'+esc(tvPick(m.a))+'</small>':'')+'</span><span class="tv-s"><b'+(fl?' class="tv-flash"':'')+'>'+sa+' – '+sb+'</b><small>'+esc(st)+'</small></span><span class="tv-n r'+(done&&m.winner==="b"?' win':'')+'">'+esc(m.b)+(TT.game==="cp"?'<small>'+esc(tvPick(m.b))+'</small>':'')+'</span></div>';
+    return '<div class="tv-pair'+(done?' done':'')+(jd?' tv-just-done':'')+(live?' is-live':'')+'" style="--i:'+i+'"><span class="tv-tbl">Masa '+tableOf(m)+(done?' ✓':'')+(live?'<i class="tv-live">● LIVE</i>':'')+'</span><span class="tv-n'+(done&&m.winner==="a"?' win':'')+'">'+esc(dn(m.a))+(TT.game==="cp"?'<small>'+esc(tvPick(m.a))+'</small>':'')+'</span><span class="tv-s"><b'+(fl?' class="tv-flash"':'')+'>'+sa+' – '+sb+'</b><small>'+esc(st)+'</small></span><span class="tv-n r'+(done&&m.winner==="b"?' win':'')+'">'+esc(dn(m.b))+(TT.game==="cp"?'<small>'+esc(tvPick(m.b))+'</small>':'')+'</span></div>';
   }).join("")+'</div>';
 }
 function tvStandings(){
   if((TT.fmt||"elim")==="elim"){
     var prev=(TT.status==="done"?TT.rounds:TT.rounds.slice(0,-1)).slice().reverse();if(!prev.length)return "";
-    return '<h2>Rezultate</h2>'+prev.map(function(r){return '<div class="tv-res"><b>'+esc(r.name)+'</b>'+r.ents.map(function(e){if(e.bye)return '<div>'+esc(e.bye)+' — liber</div>';var m=TMS[e.m];return m?'<div>'+esc(m.a)+' <b>'+matchVP(m,"a")+' – '+matchVP(m,"b")+'</b> '+esc(m.b)+'</div>':''}).join("")+'</div>'}).join("");
+    return '<h2>Rezultate</h2>'+prev.map(function(r){return '<div class="tv-res"><b>'+esc(r.name)+'</b>'+r.ents.map(function(e){if(e.bye)return '<div>'+esc(dn(e.bye))+' — liber</div>';var m=TMS[e.m];return m?'<div>'+esc(dn(m.a))+' <b>'+matchVP(m,"a")+' – '+matchVP(m,"b")+'</b> '+esc(dn(m.b))+'</div>':''}).join("")+'</div>'}).join("");
   }
   var st=Tourney.standings(TT,TMS),sw=TT.fmt==="swiss";
-  return '<h2>Clasament</h2><div class="tblw"><table class="tbl tv-st"><tr><th>#</th><th>Jucător</th><th>Pct</th><th>V-E-Î</th>'+(sw?'<th>Adv.</th>':'')+'<th>VP ±</th></tr>'+st.map(function(x,i){var out=TT.out&&TT.out.indexOf(x.n)>=0;var cls=(out?'out ':'')+(i===0&&x.pts>0?'lead ':'')+(TV_PTS_FLASH[x.n]&&Date.now()-TV_PTS_FLASH[x.n]<2600?'tv-row-flash':'');return '<tr class="'+cls+'" data-n="'+esc(x.n)+'"><td>'+(i===0&&x.pts>0?'♛':(i+1))+'</td><td>'+esc(x.n)+(TT.game==="cp"?' <small>'+esc(tvPick(x.n))+'</small>':'')+(out?' <small>(retras)</small>':'')+'</td><td><b>'+x.pts+'</b></td><td>'+x.w+'-'+x.d+'-'+x.l+'</td>'+(sw?'<td>'+x.sos+'</td>':'')+'<td>'+(x.vf-x.va>0?"+":"")+(x.vf-x.va)+'</td></tr>'}).join("")+'</table></div>';
+  return '<h2>Clasament</h2><div class="tblw"><table class="tbl tv-st"><tr><th>#</th><th>Jucător</th><th>Pct</th><th>V-E-Î</th>'+(sw?'<th>Adv.</th>':'')+'<th>VP ±</th></tr>'+st.map(function(x,i){var out=TT.out&&TT.out.indexOf(x.n)>=0;var cls=(out?'out ':'')+(i===0&&x.pts>0?'lead ':'')+(TV_PTS_FLASH[x.n]&&Date.now()-TV_PTS_FLASH[x.n]<2600?'tv-row-flash':'');return '<tr class="'+cls+'" data-n="'+esc(x.n)+'"><td>'+(i===0&&x.pts>0?'♛':(i+1))+'</td><td>'+esc(dn(x.n))+(TT.game==="cp"?' <small>'+esc(tvPick(x.n))+'</small>':'')+(out?' <small>(retras)</small>':'')+'</td><td><b>'+x.pts+'</b></td><td>'+x.w+'-'+x.d+'-'+x.l+'</td>'+(sw?'<td>'+x.sos+'</td>':'')+'<td>'+(x.vf-x.va>0?"+":"")+(x.vf-x.va)+'</td></tr>'}).join("")+'</table></div>';
 }
 function tvRender(){
   if(!TT){$("tv").innerHTML='<p class="err">Turneul nu există.</p>';return}
@@ -30,9 +30,9 @@ function tvRender(){
     +'<button class="sm ghost tv-fs" id="tvFs" type="button">⛶ Ecran complet</button></header>';
   if(TT.status==="registration"){
     var picks=TT.cpPicks||{};
-    h+='<h2>Înscriere</h2><div class="tv-pairs">'+TT.players.map(function(n){return '<div class="tv-pair reg"><span class="tv-n">'+esc(n)+'</span><span class="tv-s">'+(picks[n]?'✓ '+esc(picks[n].patrolName||""):'încă nu a ales')+'</span></div>'}).join("")+'</div>';
+    h+='<h2>Înscriere</h2><div class="tv-pairs">'+TT.players.map(function(n){return '<div class="tv-pair reg"><span class="tv-n">'+esc(dn(n))+'</span><span class="tv-s">'+(picks[n]?'✓ '+esc(picks[n].patrolName||""):'încă nu a ales')+'</span></div>'}).join("")+'</div>';
   }else{
-    if(TT.status==="done"){var aw=Tourney.awards(TT,TMS);h+='<div class="tv-win">🏆 Câștigător: <b>'+esc(TT.winner)+'</b>'+(aw.fair.who.length?'<span>🤝 Fair Play: '+esc(aw.fair.who.join(", "))+'</span>':'')+(aw.paint.who.length?'<span>🎨 Best Painted: '+esc(aw.paint.who.join(", "))+'</span>':'')+'</div>'}
+    if(TT.status==="done"){var aw=Tourney.awards(TT,TMS);h+='<div class="tv-win">🏆 Câștigător: <b>'+esc(dn(TT.winner))+'</b>'+(aw.fair.who.length?'<span>🤝 Fair Play: '+esc(dnList(aw.fair.who))+'</span>':'')+(aw.paint.who.length?'<span>🎨 Best Painted: '+esc(dnList(aw.paint.who))+'</span>':'')+'</div>'}
     h+='<div class="tv-grid"><section>'+(TT.status==="done"?'':tvRound())+'</section><section>'+tvStandings()+'</section></div>';
   }
   var before={};[].forEach.call(document.querySelectorAll(".tv-st tr[data-n]"),function(r){before[r.getAttribute("data-n")]=r.getBoundingClientRect().top});
@@ -52,12 +52,12 @@ function tvDiff(){
   Object.keys(TMS).forEach(function(id){
     var m=TMS[id],p=TV_PREV[id],sa=matchVP(m,"a"),sb=matchVP(m,"b"),t=tableOf(m),cur={sa:sa,sb:sb,st:m.status,la:((m.sa||{}).log||[]).length,lb:((m.sb||{}).log||[]).length,first:m.first};
     if(p){
-      if(sa>p.sa)tvNews('▲ '+m.a+' +'+(sa-p.sa)+' VP · Masa '+t);
-      if(sb>p.sb)tvNews('▲ '+m.b+' +'+(sb-p.sb)+' VP · Masa '+t);
+      if(sa>p.sa)tvNews('▲ '+dn(m.a)+' +'+(sa-p.sa)+' VP · Masa '+t);
+      if(sb>p.sb)tvNews('▲ '+dn(m.b)+' +'+(sb-p.sb)+' VP · Masa '+t);
       if(sa!==p.sa||sb!==p.sb)TV_FLASH[id]=Date.now();
-      if(p.first==null&&m.first!=null)tvNews('⚔ Masa '+t+': '+m.a+' vs '+m.b+' a început');
+      if(p.first==null&&m.first!=null)tvNews('⚔ Masa '+t+': '+dn(m.a)+' vs '+dn(m.b)+' a început');
       if(m.status==="done"&&p.st!=="done")TV_DONE[id]=Date.now();
-      if(m.status==="done"&&p.st!=="done")tvNews('✓ Masa '+t+' încheiată: '+(m.winner==="draw"?'remiză '+sa+'–'+sb:(m.winner==="a"?m.a:m.b)+' câștigă '+Math.max(sa,sb)+'–'+Math.min(sa,sb)));
+      if(m.status==="done"&&p.st!=="done")tvNews('✓ Masa '+t+' încheiată: '+(m.winner==="draw"?'remiză '+sa+'–'+sb:dn(m.winner==="a"?m.a:m.b)+' câștigă '+Math.max(sa,sb)+'–'+Math.min(sa,sb)));
       [["a","la"],["b","lb"]].forEach(function(k){var lg=(m["s"+k[0]]||{}).log||[];for(var i=p[k[1]];i<lg.length;i++){var l=String(lg[i].l||"");if(/^Stratagemă: /.test(l))tvNews('⚔ '+m[k[0]]+' a folosit '+l.replace(/^Stratagemă: /,''))}});
     }
     TV_PREV[id]=cur;
@@ -86,11 +86,11 @@ function tvFxCheck(){
   var cur={r:TT.rounds.length,done:TT.status==="done"},p=TV_LAST;
   if(p&&cur.done&&!p.done){
     var top;
-    if((TT.fmt||"elim")==="elim"){top=[{n:TT.winner,sub:"Câștigător"}];var fin=TT.rounds[TT.rounds.length-1],m=fin&&fin.ents[0]&&TMS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==TT.winner)top.push({n:lo,sub:"Finalist"})}}
-    else top=Tourney.standings(TT,TMS).slice(0,3).map(function(s){return {n:s.n,sub:s.pts+" p"}});
+    if((TT.fmt||"elim")==="elim"){top=[{n:dn(TT.winner),sub:"Câștigător"}];var fin=TT.rounds[TT.rounds.length-1],m=fin&&fin.ents[0]&&TMS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==TT.winner)top.push({n:dn(lo),sub:"Finalist"})}}
+    else top=Tourney.standings(TT,TMS).slice(0,3).map(function(s){return {n:dn(s.n),sub:s.pts+" p"}});
     var aw=Tourney.awards(TT,TMS),extra=[];
-    if(aw.paint.who.length)extra.push('🎨 Best Painted: <b>'+esc(aw.paint.who.join(", "))+'</b>');
-    if(aw.fair.who.length)extra.push('🤝 Fair Play: <b>'+esc(aw.fair.who.join(", "))+'</b>');
+    if(aw.paint.who.length)extra.push('🎨 Best Painted: <b>'+esc(dnList(aw.paint.who))+'</b>');
+    if(aw.fair.who.length)extra.push('🤝 Fair Play: <b>'+esc(dnList(aw.fair.who))+'</b>');
     JHFX.podium(TT.name,top,extra);
   }else if(p&&!cur.done&&cur.r>p.r){
     var r=TT.rounds[cur.r-1],L=[];
@@ -103,6 +103,8 @@ function tvFxCheck(){
 setInterval(function(){var c=$("tvClock");if(!c||!c.getAttribute("data-end"))return;var left=+c.getAttribute("data-end")-Date.now();c.textContent=Tourney.fmtLeft(left);c.classList.toggle("warn",left>0&&left<15*60000);c.classList.toggle("over",left<=0)},1000);
 App.start(function(){
   if(!TID){tvList();return}
+  /* nume afișate schimbate: se redesenează (doar după ce a venit turneul) */
+  document.addEventListener("jh-names",function(){if(TT)tvRender()});
   App.db.collection("tournaments").doc(TID).onSnapshot(function(d){TT=d.exists?Object.assign({id:d.id},d.data()):null;tvRender()},fail);
   App.db.collection("matches").where("tid","==",TID).onSnapshot(function(s){TMS={};s.docs.forEach(function(d){TMS[d.id]=Object.assign({id:d.id},d.data())});tvDiff();if(TT)tvRender()},fail);
 });

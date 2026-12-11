@@ -1,5 +1,6 @@
 /* EN — texte compuse. JH_EN_RX: șir întreg; JH_EN_RXI: în interiorul textului, după dicționar */
 JH_EN_RX([
+  [/^Salvat. Ceilalți te văd acum ca „(.+)”.$/, "Saved. Others now see you as “$1”."],
   [/^Runda (\d+) din (\d+)$/i, "Round $1 of $2"],
   [/^Runda (\d+)$/i, "Round $1"],
   [/^Tura (\d+)$/i, "Turn $1"],

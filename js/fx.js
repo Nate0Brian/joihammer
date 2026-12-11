@@ -127,7 +127,7 @@ var JHFX=(function(){
   function pairings(title,list,me){
     var n=list.length,h='<div class="fx-kicker">'+tl(title)+'</div><div class="fx-pairs">'+list.map(function(p,i){
       var mine=me&&(p.a===me||p.b===me||p.bye===me);
-      var face=p.bye?'<b>'+esc(p.bye)+'</b><small>liber</small>':'<small>Masa '+p.table+'</small><b>'+esc(p.a)+'</b><i>vs</i><b>'+esc(p.b)+'</b>';
+      var face=p.bye?'<b>'+esc(dn(p.bye))+'</b><small>liber</small>':'<small>Masa '+p.table+'</small><b>'+esc(dn(p.a))+'</b><i>vs</i><b>'+esc(dn(p.b))+'</b>';
       return '<div class="fx-pair'+(mine?' mine':'')+'" style="animation-delay:'+(0.5+i*0.32).toFixed(2)+'s"><div class="fx-pair-in">'+face+'</div></div>';
     }).join("")+'</div>';
     return overlay(h,"pairs",Math.min(12000,3200+n*450));

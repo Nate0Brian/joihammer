@@ -795,4 +795,12 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Premii · Best Painted":"Awards · Best Painted",
 "După fiecare meci, fiecare jucător își poate vota adversarul.":"After each match, every player can vote for their opponent.",
 "Fiecare jucător votează cea mai frumoasă armată din turneu.":"Every player votes for the best-looking army in the tournament.",
-"Rezultatele apar la finalul turneului.":"Results appear when the tournament ends."});
+"Rezultatele apar la finalul turneului.":"Results appear when the tournament ends.",
+"Nume afișat":"Display name",
+"Așa te văd ceilalți peste tot în aplicație. Te autentifici în continuare cu username-ul":"This is how others see you everywhere in the app. You still sign in with the username",
+"Lasă gol ca să se afișeze username-ul.":"Leave empty to show your username.",
+"Numele trebuie să aibă cel puțin 2 caractere.":"The name must have at least 2 characters.",
+"Numele nu poate conține < sau >.":"The name cannot contain < or >.",
+"Numele ăsta e deja folosit de alt jucător.":"That name is already used by another player.",
+"Salvat. Se afișează username-ul.":"Saved. Your username is shown.",
+"username:":"username:"});

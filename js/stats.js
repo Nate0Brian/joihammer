@@ -35,15 +35,15 @@ function h2h(){
 function render(){
   var rs=rows();var cpMode=flt==="cp";var title=$("statsModeTitle");if(title)title.textContent=cpMode?"Clasament Combat Patrol":flt==="40k"?"Clasament Warhammer 40K":flt==="all"?"Clasament – toate formatele":flt==="t"?"Clasament turnee Warhammer 40K":"Clasament amicale";
   $("lb").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th>#</th><th>Jucător</th><th>J</th><th>V</th><th>E</th><th>Î</th><th>V%</th><th>VP med.</th><th>Titluri</th></tr>'+rs.map(function(r,i){
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(r.n)+'<br><small class="sub">'+esc(fav(r))+'</small></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vp/r.g).toFixed(1)+'</td><td>'+(r.ti||"")+'</td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td>'+esc(dn(r.n))+'<br><small class="sub">'+esc(fav(r))+'</small></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vp/r.g).toFixed(1)+'</td><td>'+(r.ti||"")+'</td></tr>';
   }).join("")+'</table></div>':'<p class="empty">Nu există încă meciuri încheiate.</p>';
   if($("rolesH"))$("rolesH").hidden=!rs.length;
   $("roles").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th></th><th>Jucător</th><th>Atacator</th><th>Defender</th></tr>'+rs.map(function(r){
-    return '<tr><td></td><td>'+esc(r.n)+'</td><td>'+r.atk.w+'/'+r.atk.g+' ('+pct(r.atk.w,r.atk.g)+')</td><td>'+r.def.w+'/'+r.def.g+' ('+pct(r.def.w,r.def.g)+')</td></tr>';
+    return '<tr><td></td><td>'+esc(dn(r.n))+'</td><td>'+r.atk.w+'/'+r.atk.g+' ('+pct(r.atk.w,r.atk.g)+')</td><td>'+r.def.w+'/'+r.def.g+' ('+pct(r.def.w,r.def.g)+')</td></tr>';
   }).join("")+'</table></div><div class="legend">Victorii / meciuri pe rolul avut. Rolul se înregistrează doar la meciurile în care a fost ales.</div>':'';
   var hh=h2h();
   $("h2h").innerHTML=hh.length?'<div class="tblw"><table class="tbl"><tr><th></th><th>Adversar</th><th>J</th><th>V</th><th>E</th><th>Î</th><th>VP +/−</th></tr>'+hh.map(function(r){
-    return '<tr><td></td><td>'+esc(r.n)+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.vf+'–'+r.va+'</td></tr>';
+    return '<tr><td></td><td>'+esc(dn(r.n))+'</td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.vf+'–'+r.va+'</td></tr>';
   }).join("")+'</table></div>':'<p class="empty">Nu ai încă meciuri încheiate.</p>';
   [].forEach.call(document.querySelectorAll("#flt button"),function(b){b.classList.toggle("on",b.getAttribute("data-f")===flt)});
 }
@@ -51,4 +51,6 @@ App.start(function(){
   $("flt").addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(b){flt=b.getAttribute("data-f");render()}});
   App.db.collection("matches").where("status","==","done").onSnapshot(function(s){D=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});render()},fail);
   App.db.collection("tournaments").onSnapshot(function(s){TS=s.docs.map(function(d){return d.data()});render()},fail);
+  /* nume afișate schimbate: redesenează clasamentele (doar după ce au venit meciurile) */
+  document.addEventListener("jh-names",function(){if(D.length)render()});
 });

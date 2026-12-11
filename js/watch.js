@@ -7,7 +7,7 @@ function status(m){
   if(m.status==="confirm")return "Se confirmă scorul final";
   if(m.first==null)return "Pregătire";
   if(m.turn>=10)return "Bătălie încheiată · punctele finale";
-  var a=actSide(m);return "Runda "+curRound(m)+"/5 · tura lui "+esc(m["p"+a].name);
+  var a=actSide(m);return "Runda "+curRound(m)+"/5 · tura lui "+esc(dn(m["p"+a].name));
 }
 function baseP(m,s){
   var me=m["p"+s],op=m["p"+(s==="a"?"b":"a")];
@@ -34,8 +34,8 @@ function events(m){
 }
 function side(m,s,lead){
   var ps=m["s"+s],pl=m["p"+s],started=m.first!=null,a=actSide(m);
-  if(isCPMatch(m))return '<div class="ws'+(lead?' lead':'')+'"><div class="pn">'+(a===s?'▶ ':'')+esc(pl.name)+'</div><small>'+esc([m.atk?(m.atk===s?"Atacator":"Defender"):"",ps.cpPatrolId?cpPatrolLabel(ps.cpPatrolId):""].filter(Boolean).join(" · "))+'</small><div class="num">'+cpVP(ps)+'</div><div class="st">CP <b>'+cpOf(ps,s,m.cpAuto)+'</b></div></div>';
-  return '<div class="ws'+(lead?' lead':'')+'"><div class="pn">'+(a===s?'▶ ':'')+esc(pl.name)+'</div><small>'+esc([m.atk?(m.atk===s?"Atacator":"Defender"):"",pl.army,pl.fd].filter(Boolean).join(" · "))+'</small>'
+  if(isCPMatch(m))return '<div class="ws'+(lead?' lead':'')+'"><div class="pn">'+(a===s?'▶ ':'')+esc(dn(pl.name))+'</div><small>'+esc([m.atk?(m.atk===s?"Atacator":"Defender"):"",ps.cpPatrolId?cpPatrolLabel(ps.cpPatrolId):""].filter(Boolean).join(" · "))+'</small><div class="num">'+cpVP(ps)+'</div><div class="st">CP <b>'+cpOf(ps,s,m.cpAuto)+'</b></div></div>';
+  return '<div class="ws'+(lead?' lead':'')+'"><div class="pn">'+(a===s?'▶ ':'')+esc(dn(pl.name))+'</div><small>'+esc([m.atk?(m.atk===s?"Atacator":"Defender"):"",pl.army,pl.fd].filter(Boolean).join(" · "))+'</small>'
     +'<div class="num">'+totalPS(ps)+'</div>'
     +'<div class="st">CP <b>'+cpOf(ps,s,m.cpAuto)+'</b> · Primar <b>'+sums(ps,"pri")+'</b> · Secundar <b>'+sums(ps,"sec")+'</b>'+(ps.br?' · Pictată +10':'')+'</div>'
     +(started?'<div class="st">'+esc(primName(m,s))+'</div>':'')
@@ -51,18 +51,18 @@ function card(m){
   h+='<div class="wsides">'+side(m,"a",ta>tb)+side(m,"b",tb>ta)+'</div>';
   if(started&&isCPMatch(m)){
     h+='<table class="wt"><tr><th></th>'+[1,2,3,4,5].map(function(i){return '<th'+(i===r&&m.turn<10?' class="cur"':'')+'>R'+i+'</th>'}).join("")+'</tr>';
-    [["a",m.sa],["b",m.sb]].forEach(function(x){h+='<tr><th>'+esc(m["p"+x[0]].name.slice(0,8))+'</th>'+[1,2,3,4,5].map(function(i){return '<td'+(i===r&&m.turn<10?' class="cur"':'')+'>'+cpRoundVPw(x[1],i)+'</td>'}).join("")+'</tr>'});
+    [["a",m.sa],["b",m.sb]].forEach(function(x){h+='<tr><th>'+esc(dn(m["p"+x[0]].name).slice(0,8))+'</th>'+[1,2,3,4,5].map(function(i){return '<td'+(i===r&&m.turn<10?' class="cur"':'')+'>'+cpRoundVPw(x[1],i)+'</td>'}).join("")+'</tr>'});
     h+='</table>';
   }
   if(started&&!isCPMatch(m)){
     h+='<table class="wt"><tr><th></th>'+[1,2,3,4,5].map(function(i){return '<th'+(i===r&&m.turn<10?' class="cur"':'')+'>R'+i+'</th>'}).join("")+'<th>F</th></tr>';
     [["a",m.sa],["b",m.sb]].forEach(function(x){
-      h+='<tr><th>'+esc(m["p"+x[0]].name.slice(0,8))+'</th>'+[1,2,3,4,5].map(function(i){return '<td'+(i===r&&m.turn<10?' class="cur"':'')+'>'+cell(x[1],i)+'</td>'}).join("")+'<td>'+finVP(x[1])+'</td></tr>';
+      h+='<tr><th>'+esc(dn(m["p"+x[0]].name).slice(0,8))+'</th>'+[1,2,3,4,5].map(function(i){return '<td'+(i===r&&m.turn<10?' class="cur"':'')+'>'+cell(x[1],i)+'</td>'}).join("")+'<td>'+finVP(x[1])+'</td></tr>';
     });
     h+='</table>';
     var ev=events(m);
     if(ev.length)h+='<div class="wev">'+ev.map(function(x){
-      var e=x.e,nm=esc(m["p"+x.s].name),kind=e.k==="cp"?"CP":e.k==="pri"?"Primar":"Secundar";
+      var e=x.e,nm=esc(dn(m["p"+x.s].name)),kind=e.k==="cp"?"CP":e.k==="pri"?"Primar":"Secundar";
       return '<div>R'+e.r+' · <b>'+nm+'</b> '+(e.v>0?"+":"")+e.v+' '+kind+(e.k==="cp"?"":" · "+esc(e.l.slice(0,38)))+(e.k==="cp"&&e.l?" · "+esc(e.l.slice(0,30)):"")+'</div>';
     }).join("")+'</div>';
   }
@@ -87,4 +87,6 @@ App.start(function(){
     MS=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return y.n-x.n});
     render();
   },fail);
+  /* nume afișate schimbate: redesenează meciurile live */
+  document.addEventListener("jh-names",function(){if(MS.length)render()});
 });

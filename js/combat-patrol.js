@@ -54,8 +54,8 @@ function cpLibClick(ev){
   if(t.closest("[data-back]")){cpGo("");return}
   var tb=t.closest("[data-cps-tab]");if(tb){var rt=cpRoute();history.replaceState(null,"","#p="+encodeURIComponent(rt.p)+"&t="+tb.getAttribute("data-cps-tab"));cpRender();return}
 }
-function cpDrawOpponents(){var s=$('cpOpponent');if(!s)return;var cur=s.value;s.innerHTML=App.players.filter(function(p){return p.name!==App.me}).map(function(p){return'<option value="'+cpEsc(p.name)+'">'+cpEsc(p.name)+'</option>'}).join('');if(cur)s.value=cur;if(!s.options.length)s.innerHTML='<option value="">Nu există alți jucători</option>'}
-function cpDrawInvites(ms){CPMATCHES=ms.filter(function(m){return m.type==='combat-patrol'&&m.status==='invited'});var host=$('cpInvites');if(!host)return;host.innerHTML=CPMATCHES.length?CPMATCHES.map(function(m){var incoming=m.b===App.me;return'<article class="card"><b>'+cpEsc(incoming?m.a:m.b)+'</b> · Combat Patrol · '+(incoming?'te-a invitat':'invitație trimisă')+'<div class="cp-actions">'+(incoming?'<button type="button" data-cp-invite="accept" data-id="'+m.id+'">Acceptă</button><button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Refuză</button>':'<button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Anulează</button>')+'</div></article>'}).join(''):'<p class="empty">Nicio invitație Combat Patrol în așteptare.</p>'}
+function cpDrawOpponents(){var s=$('cpOpponent');if(!s)return;var cur=s.value;s.innerHTML=App.players.filter(function(p){return p.name!==App.me}).sort(function(x,y){return dn(x.name).localeCompare(dn(y.name),'ro',{sensitivity:'base'})}).map(function(p){return'<option value="'+cpEsc(p.name)+'">'+cpEsc(dn(p.name))+'</option>'}).join('');if(cur)s.value=cur;if(!s.options.length)s.innerHTML='<option value="">Nu există alți jucători</option>'}
+function cpDrawInvites(ms){CPMATCHES=ms.filter(function(m){return m.type==='combat-patrol'&&m.status==='invited'});var host=$('cpInvites');if(!host)return;host.innerHTML=CPMATCHES.length?CPMATCHES.map(function(m){var incoming=m.b===App.me;return'<article class="card"><b>'+cpEsc(dn(incoming?m.a:m.b))+'</b> · Combat Patrol · '+(incoming?'te-a invitat':'invitație trimisă')+'<div class="cp-actions">'+(incoming?'<button type="button" data-cp-invite="accept" data-id="'+m.id+'">Acceptă</button><button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Refuză</button>':'<button type="button" class="ghost" data-cp-invite="decline" data-id="'+m.id+'">Anulează</button>')+'</div></article>'}).join(''):'<p class="empty">Nicio invitație Combat Patrol în așteptare.</p>'}
 function cpSendInvite(){
  var opp=$('cpOpponent').value,status=$('cpInviteStatus');
  if(App.isAdmin){status.textContent='Adminii nu joacă meciuri.';return}
@@ -64,7 +64,7 @@ function cpSendInvite(){
  if(opp===App.me){status.textContent='Nu poți trimite o invitație către tine.';return}
  var m=App.newMatch({type:'combat-patrol',a:App.me,b:opp,status:'invited',pa:App.snap(App.me),pb:App.snap(opp),sa:newPS(),sb:newPS()});
  $('cpSendInvite').disabled=true;status.textContent='Se creează invitația…';
- App.db.collection('matches').add(m).then(function(){status.textContent='Invitație Combat Patrol trimisă lui '+opp+'.'}).catch(function(e){
+ App.db.collection('matches').add(m).then(function(){status.textContent='Invitație Combat Patrol trimisă lui '+dn(opp)+'.'}).catch(function(e){
   console.error(e);
   status.textContent=(e&&e.code==='permission-denied')?'Firebase a respins crearea meciului (permission-denied). Contul este autentificat, dar regulile Firestore pentru colecția matches nu permit jucătorilor să creeze invitații Combat Patrol. Trebuie actualizate regulile Firestore; vezi firestore.rules din arhivă.':'Nu s-a putut crea invitația: '+((e&&(e.message||e.code))||e);
  }).finally(function(){$('cpSendInvite').disabled=false})
@@ -72,6 +72,8 @@ function cpSendInvite(){
 function cpInviteClick(e){var b=e.target.closest('[data-cp-invite]');if(!b)return;var m=CPMATCHES.filter(function(x){return x.id===b.getAttribute('data-id')})[0];if(!m)return;var ref=App.db.collection('matches').doc(m.id),act=b.getAttribute('data-cp-invite');if(act==='accept')ref.update({status:'active',pa:App.snapOr(m.a,m.pa),pb:App.snapOr(m.b,m.pb)}).then(function(){location.href='match.html?id='+m.id}).catch(fail);else ref.update({status:act==='decline'?'declined':'cancelled'}).catch(fail)}
 App.start(function(){
   App.onPlayers=cpDrawOpponents;cpDrawOpponents();App.watchMatches(cpDrawInvites);
+  /* nume afișate schimbate: redesenează adversarii și invitațiile (filtrul din cpDrawInvites e idempotent pe CPMATCHES) */
+  document.addEventListener("jh-names",function(){cpDrawOpponents();if(CPMATCHES.length)cpDrawInvites(CPMATCHES)});
   if($('cpSendInvite'))$('cpSendInvite').onclick=cpSendInvite;if($('cpInvites'))$('cpInvites').addEventListener('click',cpInviteClick);
   $("cpLibrary").addEventListener("click",cpLibClick);
   window.addEventListener("hashchange",function(){cpRender();window.scrollTo(0,0)});

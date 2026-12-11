@@ -29,7 +29,7 @@ var DN_BRIEF_RO={
 function dnPhaseName(n){return DN_PHASE_RO[Number(n)]||("Faza "+n)}
 function dnBrief(alliance,phase){var b=dBriefing(alliance,phase)||{},t=DN_BRIEF_RO[alliance+"_briefing_phase_"+phase]||[];return {summary:t[0]||b.narrativeSummary||"",objective:t[1]||b.strategicObjective||"",outcome:b.narrativeOutcome||null}}
 function dnAlly(a){return '<span class="dn-ally dn-'+dEsc(a)+'">'+dEsc(dAllianceName(a))+'</span>'}
-function dnWho(c,id){return '<b>'+dEsc(id)+'</b> '+dnAlly(dPlayer(c,id).alliance)}
+function dnWho(c,id){return '<b>'+dEsc(dn(id))+'</b> '+dnAlly(dPlayer(c,id).alliance)}
 function dnSentences(t,n){var s=String(t||"").match(/[^.!?]+[.!?]+/g)||[String(t||"")];return s.slice(0,n||2).join(" ").trim()}
 function dnLocName(id){var l=dById(DOM_DATA.locations,id);return l?l.name:""}
 /* în frază: „La Mannheim Gap”, nu „La The Mannheim Gap” */
@@ -89,15 +89,15 @@ function dnBattleStory(c,b){
   var w=b.winner===b.b?b.b:b.a,l=w===b.a?b.b:b.a,ws=w===b.a?sa:sb,ls=w===b.a?sb:sa,d=ws-ls;
   var verb=d>=30?dnPick(["a zdrobit forțele lui","a măturat de pe câmp armata lui","a nimicit trupele lui"],b.id):d>=10?dnPick(["a înfrânt forțele lui","a respins atacul lui","a învins trupele lui"],b.id):dnPick(["a smuls victoria, la limită, în fața lui","a câștigat la mustață împotriva lui","a rezistat și l-a învins, la limită, pe"],b.id);
   t=at+dnWho(c,w)+" "+verb+" "+dnWho(c,l)+", <b>"+ws+"–"+ls+"</b>.";
-  if(Number(b.phase)===3)t+=" "+dnPick(["Steagul lui "+dEsc(w)+" flutură peste ruine.","Ecoul acestei victorii se aude pe tot Armageddon-ul."],b.id+"f");
+  if(Number(b.phase)===3)t+=" "+dnPick(["Steagul lui "+dEsc(dn(w))+" flutură peste ruine.","Ecoul acestei victorii se aude pe tot Armageddon-ul."],b.id+"f");
  }
  var ach=b.agendaAchieved||{};
- [[b.a,b.agendaA],[b.b,b.agendaB]].forEach(function(x){if(ach[x[0]]){var ag=dAgenda(x[1]);t+=" <b>"+dEsc(x[0])+"</b> și-a îndeplinit Agenda"+(ag?" „"+dEsc(ag.name)+"”":"")+"."}});
+ [[b.a,b.agendaA],[b.b,b.agendaB]].forEach(function(x){if(ach[x[0]]){var ag=dAgenda(x[1]);t+=" <b>"+dEsc(dn(x[0]))+"</b> și-a îndeplinit Agenda"+(ag?" „"+dEsc(ag.name)+"”":"")+"."}});
  return t;
 }
 function dnRewardLine(r){
  var card=dRewardCardById(r.category,r.selectedCardId)||{},name=r.selectedCardName||card.name||r.selectedCardId;
- return '<li><b>'+dEsc(r.playerId)+'</b> primește '+dEsc(r.category)+' <b>„'+dEsc(name)+'”</b>'+(card.loreTextRo?' – <i>'+dEsc(dnSentences(card.loreTextRo,1))+'</i>':'')+'</li>';
+ return '<li><b>'+dEsc(dn(r.playerId))+'</b> primește '+dEsc(r.category)+' <b>„'+dEsc(name)+'”</b>'+(card.loreTextRo?' – <i>'+dEsc(dnSentences(card.loreTextRo,1))+'</i>':'')+'</li>';
 }
 
 /* ---------- Cronica ---------- */
@@ -105,14 +105,14 @@ function dnChronicleEntries(c){
  var out=[],hist=c.phaseHistory||[],cur=Number(c.phase||1),battles=c.battles||[];
  var kept=(DOM_REWARDS||[]).filter(function(r){return r.status==="selected"});
  var allies=dnAlliances(c);
- out.push({kind:"start",kicker:"ÎNCEPUTUL RĂZBOIULUI",title:c.name||"Războiul pentru Armageddon",html:'<p>Pe Armageddon se adună '+allies.map(dnAlly).join(", ")+'. '+(c.players||[]).length+' comandanți intră în luptă: '+(c.players||[]).map(function(p){return '<b>'+dEsc(p.id)+'</b>'+(p.army?' ('+dEsc(p.army)+')':'')}).join(", ")+'.</p>'});
+ out.push({kind:"start",kicker:"ÎNCEPUTUL RĂZBOIULUI",title:c.name||"Războiul pentru Armageddon",html:'<p>Pe Armageddon se adună '+allies.map(dnAlly).join(", ")+'. '+(c.players||[]).length+' comandanți intră în luptă: '+(c.players||[]).map(function(p){return '<b>'+dEsc(dn(p.id))+'</b>'+(p.army?' ('+dEsc(p.army)+')':'')}).join(", ")+'.</p>'});
  for(var ph=1;ph<=Math.min(3,cur);ph++){
   var rec=hist.filter(function(h){return Number(h.phase)===ph})[0],locId=rec?rec.locationId:(ph===cur?c.locationId:""),loc=dById(DOM_DATA.locations,locId);
   if(ph===cur&&!rec&&c.phaseStatus==="setup"){out.push({kind:"phase",kicker:"FAZA "+ph+" · "+dnPhaseName(ph).toUpperCase(),title:"Warmaster-ul pregătește următoarea fază",html:'<p>Teatrul de război și Agendele sunt în curs de stabilire.</p>'});break}
   out.push({kind:"phase",kicker:"FAZA "+ph+" · "+dnPhaseName(ph).toUpperCase(),title:loc?loc.name:"Teatru necunoscut",html:(loc?'<p class="dn-lore">'+dEsc(dnSentences(loc.loreTextRo,2))+'</p>':'')+'<ul class="dn-missions">'+allies.map(function(a){return '<li>'+dnAlly(a)+' '+dEsc(dnBrief(a,ph).summary)+'</li>'}).join("")+'</ul>'});
   battles.filter(function(b){return Number(b.phase)===ph&&b.status==="completed"}).sort(function(x,y){return (x.completedAt||0)-(y.completedAt||0)}).forEach(function(b){
    var rw=kept.filter(function(r){return r.battleId===b.id});
-   out.push({kind:"battle",kicker:"FAZA "+ph+(b.round?" · RUNDA "+b.round:"")+" · BĂTĂLIE",title:dEsc(b.a)+" vs "+dEsc(b.b),html:'<p>'+dnBattleStory(c,b)+'</p>'+(rw.length?'<ul class="dn-rewards">'+rw.map(dnRewardLine).join("")+'</ul>':'')});
+   out.push({kind:"battle",kicker:"FAZA "+ph+(b.round?" · RUNDA "+b.round:"")+" · BĂTĂLIE",title:dEsc(dn(b.a))+" vs "+dEsc(dn(b.b)),html:'<p>'+dnBattleStory(c,b)+'</p>'+(rw.length?'<ul class="dn-rewards">'+rw.map(dnRewardLine).join("")+'</ul>':'')});
   });
   if(rec){
    var relics=kept.filter(function(r){return !r.battleId&&Number(r.phase)===ph});
@@ -126,7 +126,7 @@ function dnChronicleEntries(c){
   out.push({kind:"finale",kicker:"EPILOG",title:f.winner?"Victorie: "+dAllianceName(f.winner):f.method,html:'<p>'+(f.winner?dnAlly(f.winner)+' iese învingătoare din războiul pentru Armageddon ('+dEsc(f.method)+').':dEsc(f.method)+'.')+'</p><div class="dn-outcomes">'+Object.keys(last.outcomes||{}).map(function(a){return '<blockquote>'+dnAlly(a)+' <small>'+dnPts((f.totalPoints||{})[a]||0)+' în campanie</small><p>'+dEsc(last.outcomes[a]||"")+'</p></blockquote>'}).join("")+'</div>'});
  }else if(c.phaseStatus==="active"){
   var left=battles.filter(function(b){return Number(b.phase)===cur&&b.status!=="completed"});
-  if(left.length)out.push({kind:"next",kicker:"URMEAZĂ",title:left.length+(left.length===1?" bătălie":" bătălii")+" până la sfârșitul fazei",html:'<p>'+left.slice(0,4).map(function(b){return dEsc(b.a)+' vs '+dEsc(b.b)}).join(" · ")+(left.length>4?' …':'')+'</p>'});
+  if(left.length)out.push({kind:"next",kicker:"URMEAZĂ",title:left.length+(left.length===1?" bătălie":" bătălii")+" până la sfârșitul fazei",html:'<p>'+left.slice(0,4).map(function(b){return dEsc(dn(b.a))+' vs '+dEsc(dn(b.b))}).join(" · ")+(left.length>4?' …':'')+'</p>'});
  }
  return out;
 }
@@ -155,7 +155,7 @@ function dnOrdersHtml(c){
   if(c.phaseStatus==="setup")next='<p class="dom-muted">Warmaster-ul pregătește faza. Bătăliile apar după aprobare.</p>';
   else if(nb){var opp=nb.a===me.id?nb.b:nb.a;next='<h4>vs '+dnWho(c,opp)+'</h4><p>'+(nb.round?'Runda '+dEsc(nb.round)+' · ':'')+dEsc(dnLocName(nb.locationId||c.locationId))+' · '+dEsc(nb.battleSize||"Strike Force")+'</p>'+'<button class="primary dn-btn" data-dom-start-match="'+dEsc(nb.id)+'">'+(nb.matchId?'Deschide meciul ↗':'⚔ Pornește / deschide meciul')+'</button>'}
   else next='<p class="dom-muted">Nu mai ai bătălii în faza aceasta.</p>';
-  h+='<section class="dom-panel dn-orders" data-dom-tab-panel="overview"><span class="dom-kicker">ORDINELE TALE · FAZA '+ph+' · '+dEsc(dnPhaseName(ph).toUpperCase())+'</span><h3>Comandant '+dEsc(me.id)+' '+dnAlly(me.alliance)+'</h3>'+
+  h+='<section class="dom-panel dn-orders" data-dom-tab-panel="overview"><span class="dom-kicker">ORDINELE TALE · FAZA '+ph+' · '+dEsc(dnPhaseName(ph).toUpperCase())+'</span><h3>Comandant '+dEsc(dn(me.id))+' '+dnAlly(me.alliance)+'</h3>'+
    '<p class="dn-brief">„'+dEsc(br.summary)+'”</p><p class="dn-objective"><b>Obiectiv:</b> '+dEsc(br.objective)+'</p>'+
    '<div class="dn-orders-grid"><article><span class="dom-kicker">AGENDA TA</span>'+(ag?'<h4>'+dEsc(ag.name)+'</h4><p>'+dEsc(dnSentences(ag.loreTextRo,2))+'</p><small>Îndeplinită dacă: '+dEsc(((ag.agendaAchieved||[])[0]||{any:[]}).any.join(" SAU "))+'</small>':'<h4>Fără Agenda</h4><p class="dom-muted">Joci după misiunile Chapter Approved.</p>')+'<div class="dn-pips">'+[0,1,2].map(function(i){return '<i class="'+(i<ach?'on':'')+'"></i>'}).join("")+'<span>'+ach+'/3 Agenda Achieved</span></div></article>'+
    '<article><span class="dom-kicker">URMĂTOAREA BĂTĂLIE</span>'+next+'</article></div>'+

@@ -75,7 +75,7 @@ function drawAdmins(){
 }
 function draw(){
   $("plist").innerHTML=App.players.map(function(p){
-    return '<div class="pl"><div style="flex:1"><b>'+esc(p.name)+'</b><small>'+esc([p.army,p.det,p.fd].filter(Boolean).join(" · "))+'</small></div><div class="row"><button class="ghost sm" data-act="rpw" data-p="'+esc(p.name)+'">Resetează parola</button><button class="ghost sm" data-act="rmp" data-p="'+esc(p.name)+'">Șterge</button></div></div>';
+    var d=(App.DN||{})[p.name];return '<div class="pl"><div style="flex:1"><b>'+esc(d||p.name)+'</b>'+(d?'<span class="adm-user">username: '+esc(p.name)+'</span>':'')+'<small>'+esc([p.army,p.det,p.fd].filter(Boolean).join(" · "))+'</small></div><div class="row"><button class="ghost sm" data-act="rpw" data-p="'+esc(p.name)+'">Resetează parola</button><button class="ghost sm" data-act="rmp" data-p="'+esc(p.name)+'">Șterge</button></div></div>';
   }).join("")||'<p class="empty">Niciun jucător.</p>';
 }
 App.start(function(){

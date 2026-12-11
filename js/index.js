@@ -19,7 +19,7 @@ function drawResume(ms){
   var tour=function(x){return x.type==="tournament"};
   var m=(urgent.filter(tour)[0]||live.filter(tour)[0]||urgent[0]||live[0]),tb=tableOf(m),opp=m.a===App.me?m.b:m.a;
   var head=tour(m)?'▶ Meciul tău de turneu'+(m.ri!=null?' · Runda '+(m.ri+1):'')+(tb?' · Masa '+tb:''):'▶ Continuă meciul'+(tb?' · Masa '+tb:'');
-  $("resume").innerHTML='<a class="resume-card'+(tour(m)?' is-tour':'')+'" href="match.html?id='+m.id+'"><span class="resume-k">'+head+'</span><b>'+(tour(m)?'vs '+esc(opp):esc(m.a)+' vs '+esc(m.b))+'</b><span>'+todo(m)+' · '+App.score(m)+'</span></a>'+(live.length>1?'<p class="legend">Mai ai '+(live.length-1)+' meci'+(live.length>2?'uri':'')+' în desfășurare, mai jos.</p>':'');
+  $("resume").innerHTML='<a class="resume-card'+(tour(m)?' is-tour':'')+'" href="match.html?id='+m.id+'"><span class="resume-k">'+head+'</span><b>'+(tour(m)?'vs '+esc(dn(opp)):esc(dn(m.a))+' vs '+esc(dn(m.b)))+'</b><span>'+todo(m)+' · '+App.score(m)+'</span></a>'+(live.length>1?'<p class="legend">Mai ai '+(live.length-1)+' meci'+(live.length>2?'uri':'')+' în desfășurare, mai jos.</p>':'');
 }
 /* Secțiunea „Combat Patrol tournament”: înscrieri în care jucătorul trebuie să-și aleagă patrula + meciurile lui de turneu CP */
 function drawCPT(){
@@ -62,8 +62,8 @@ function draw(ms){
   var act=regular.filter(function(m){return m.status==="active"||m.status==="confirm"});
   var done=regular.filter(function(m){return m.status==="done"}).slice(0,8);
   $("inv").innerHTML=inv.length?inv.map(function(m){
-    if(m.b===App.me)return '<div class="card"><b>'+esc(m.a)+'</b> te invită la un meci '+(m.type==='combat-patrol'?'Combat Patrol':'amical')+'.<div class="vpb"><button class="sm" data-act="acc" data-id="'+m.id+'">Acceptă</button><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Refuză</button></div></div>';
-    if(m.a===App.me)return '<div class="card">Invitație trimisă lui <b>'+esc(m.b)+'</b> · în așteptare.<div class="vpb"><button class="sm ghost" data-act="cancel" data-id="'+m.id+'">Anulează invitația</button></div></div>';
+    if(m.b===App.me)return '<div class="card"><b>'+esc(dn(m.a))+'</b> te invită la un meci '+(m.type==='combat-patrol'?'Combat Patrol':'amical')+'.<div class="vpb"><button class="sm" data-act="acc" data-id="'+m.id+'">Acceptă</button><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Refuză</button></div></div>';
+    if(m.a===App.me)return '<div class="card">Invitație trimisă lui <b>'+esc(dn(m.b))+'</b> · în așteptare.<div class="vpb"><button class="sm ghost" data-act="cancel" data-id="'+m.id+'">Anulează invitația</button></div></div>';
     return '';
   }).join(""):'';
   /* invitațiile apar sus, sub „Continuă meciul”, doar când există */
@@ -87,6 +87,8 @@ App.start(function(){
   $("login").classList.add("hidden");$("dash").classList.remove("hidden");
   if(window.JHServo)JHServo.init();
   App.watchMatches(draw);
+  /* nume afișate schimbate: redesenează Home */
+  document.addEventListener("jh-names",function(){if(MS.length)draw(MS)});
   App.db.collection("tournaments").where("players","array-contains",App.me).onSnapshot(function(s){
     CPT_TOURS=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(t){return t.game==="cp"});drawCPT();
   },function(){CPT_TOURS=[];drawCPT()});

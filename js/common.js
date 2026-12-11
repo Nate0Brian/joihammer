@@ -61,9 +61,12 @@ App.start=function(cb,onOut){
     }
     if($("nav")){App.nav();App.navAuto();App.watchInvites();App.watchNotifs()}
     App.db.collection("players").onSnapshot(function(s){
+      var nm={};s.docs.forEach(function(d){var v=String((d.data()||{}).displayName||"").replace(/\s+/g," ").trim();if(v)nm[d.id]=v});
+      var namesChanged=JSON.stringify(nm)!==JSON.stringify(App.DN);App.DN=nm;try{localStorage.setItem("jh-dn",JSON.stringify(nm))}catch(x){}
       /* adminii nu joacă: un eventual profil „admin” rămas din versiunile vechi nu apare în liste */
       App.players=s.docs.filter(function(d){return d.id!=="admin"}).map(function(d){var x=d.data();return {name:d.id,army:x.army||"",det:x.det||"",dets:x.dets||[],fd:x.fd||FDS[0],warlordName:x.warlordName||"",warlordExtraCP:!!x.warlordExtraCP}}).sort(function(a,b){return a.name<b.name?-1:1});
       App.onPlayers();
+      if(namesChanged)document.dispatchEvent(new Event("jh-names"));
     },function(e){failAt("players — ascultare listă jucători",e)});
     try{cb();}finally{hideLoading()}
   })}).catch(function(e){hideLoading();document.body.insertAdjacentHTML("afterbegin",'<p class="err" style="padding:16px">Nu pot citi fișierele din folderul data/ ('+esc(e.message||e)+')</p>')});
@@ -130,12 +133,12 @@ App.nav=function(){
     '<div class="nav-desktop-links">'+primary.map(function(x){return link(x,'nav-primary')}).join('')+
       '<div class="nav-group-label">COMMAND ARCHIVE</div>'+secondary.map(function(x){return link(x,'nav-secondary')}).join('')+
       (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
-      '<button class="nav-logout" id="out" type="button"><span class="nav-glyph">⇥</span><span>Sign out · '+esc(App.me)+'</span></button></div>'+
+      '<button class="nav-logout" id="out" type="button"><span class="nav-glyph">⇥</span><span>Sign out · <span class="jh-me-dn">'+esc(dn(App.me))+'</span></span></button></div>'+
     '<div class="nav-mobile-links">'+primary.map(function(x){return link(x,'nav-mobile-primary')}).join('')+
       '<button type="button" id="moreNav" class="nav-more" aria-expanded="false" aria-controls="moreNavPanel"><span class="nav-glyph">☷</span><span class="nav-label">More</span></button></div>'+
     '<div class="nav-more-panel" id="moreNavPanel" hidden>'+secondary.map(function(x){return link(x,'nav-more-link')}).join('')+
       (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
-      '<button class="nav-logout" id="outMobile" type="button">⇥ Sign out · '+esc(App.me)+'</button></div>';
+      '<button class="nav-logout" id="outMobile" type="button">⇥ Sign out · <span class="jh-me-dn">'+esc(dn(App.me))+'</span></button></div>';
   function signOut(e){if(e)e.preventDefault();App.sessSet(null);App.auth.signOut().then(function(){location.href="index.html"})}
   $("out").onclick=signOut;
   $("outMobile").onclick=signOut;
@@ -147,9 +150,18 @@ App.nav=function(){
   if(!App._navEventsBound){
     document.addEventListener("click",function(e){var p=$("moreNavPanel"),m=$("moreNav");if(p&&!p.hidden&&!p.contains(e.target)&&e.target!==m&&!m.contains(e.target)){p.hidden=true;m.setAttribute("aria-expanded","false");m.classList.remove("on")}});
     document.addEventListener("keydown",function(e){if(e.key==="Escape"){var p=$("moreNavPanel"),m=$("moreNav");if(p&&m){p.hidden=true;m.setAttribute("aria-expanded","false");m.classList.remove("on")}}});
+    /* numele afișat al utilizatorului se actualizează în meniu când se schimbă */
+    document.addEventListener("jh-names",function(){document.querySelectorAll("#nav .jh-me-dn").forEach(function(e){e.textContent=dn(App.me)})});
     App._navEventsBound=true;
   }
 };
+/* Nume afișat: username-ul rămâne identitatea jucătorului (login, meciuri, turnee, voturi); oriunde apare un jucător
+   pe ecran se afișează dn(username). Numele vin din players/{username}.displayName, cache în localStorage („jh-dn”)
+   ca prima randare să le aibă deja; la orice schimbare se emite evenimentul „jh-names” pe document, iar paginile se redesenează. */
+App.DN=(function(){try{return JSON.parse(localStorage.getItem("jh-dn")||"{}")||{}}catch(e){return {}}})();
+function dn(u){if(u==null)return "";u=String(u);return (App.DN&&App.DN[u])||u}
+function dnList(a){return (a||[]).map(dn).join(", ")}
+App.dn=dn;
 App.snap=function(n){
   var p=App.players.filter(function(x){return x.name===n})[0]||{name:n,army:"",det:"",dets:[],fd:FDS[0],warlordName:"",warlordExtraCP:false};
   return {name:p.name,army:p.army,det:p.det,dets:p.dets||[],fd:p.fd,warlordName:p.warlordName||"",warlordExtraCP:!!p.warlordExtraCP};
@@ -171,9 +183,9 @@ App.watchMatches=function(cb){
 App.score=function(m){return matchVP(m,"a")+" – "+matchVP(m,"b")};
 App.matchRow=function(m){
   var st={invited:"Invitație",declined:"Refuzat",cancelled:"Anulat",active:"În desfășurare",confirm:"Așteaptă confirmarea scorului",done:"Încheiat"}[m.status]||m.status;
-  var res=m.status==="done"&&m.winner?" · "+(m.winner==="draw"?"remiză":"câștigă "+esc(m.winner==="a"?m.a:m.b)+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):"")):"";
+  var res=m.status==="done"&&m.winner?" · "+(m.winner==="draw"?"remiză":"câștigă "+esc(dn(m.winner==="a"?m.a:m.b))+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):"")):"";
   var tb=tableOf(m);
-  return '<a class="card rowlink" href="match.html?id='+m.id+'"><b>'+(tb&&m.status!=="done"?'<span class="tbl-no">Masa '+tb+'</span> ':'')+(m.type==="tournament"?(isCPMatch(m)?"Turneu Combat Patrol":"Turneu"):m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus · <span>Faza "+Number(m.campaignPhase||1)+"</span> · <span>Runda "+Number(m.campaignRound||1)+"</span>":"Amical")+' · '+esc(m.a)+' vs '+esc(m.b)+'</b><span>'+st+(m.status==="invited"||m.status==="declined"||m.status==="cancelled"?"":" · "+App.score(m))+res+'</span></a>';
+  return '<a class="card rowlink" href="match.html?id='+m.id+'"><b>'+(tb&&m.status!=="done"?'<span class="tbl-no">Masa '+tb+'</span> ':'')+(m.type==="tournament"?(isCPMatch(m)?"Turneu Combat Patrol":"Turneu"):m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus · <span>Faza "+Number(m.campaignPhase||1)+"</span> · <span>Runda "+Number(m.campaignRound||1)+"</span>":"Amical")+' · '+esc(dn(m.a))+' vs '+esc(dn(m.b))+'</b><span>'+st+(m.status==="invited"||m.status==="declined"||m.status==="cancelled"?"":" · "+App.score(m))+res+'</span></a>';
 };
 
 /* notificare: număr de invitații pe meniu + notificare de browser (cât timp aplicația e deschisă) */
@@ -248,15 +260,15 @@ App.watchNotifs=function(){
   function act(x){if(x.status!=="active"||x.first==null||(x.turn||0)>=10)return null;return (x.turn||0)%2===0?x.first:(x.first==="a"?"b":"a")}
   function seen(m){
     var me=m.a===App.me?"a":m.b===App.me?"b":null;if(!me)return;
-    var op=me==="a"?m.b:m.a,p=ST.m[m.id],u="match.html?id="+m.id,cur={st:m.status,act:act(m),pBy:m.pBy||null,turn:m.turn||0};
+    var op=dn(me==="a"?m.b:m.a),vs=dn(m.a)+" vs "+dn(m.b),p=ST.m[m.id],u="match.html?id="+m.id,cur={st:m.status,act:act(m),pBy:m.pBy||null,turn:m.turn||0};
     var kind=m.type==="tournament"?"Turneu":m.type==="combat-patrol"?"Combat Patrol":m.type==="campaign"?"Dominatus":"Amical";
     var quiet=onMatch&&here===m.id; // pe pagina meciului alertele le face deja meciul
     if(!fresh){
       if(!p){if(m.status==="invited"&&me==="b")App.pushNotif({id:m.id+":inv",ic:"✉",t:"Invitație de la "+op,b:kind+" · deschide ca să accepți",u:u});}
       else{
-        if(p.st==="invited"&&m.status==="active"&&me==="a")App.pushNotif({id:m.id+":acc",ic:"⚔",t:op+" a acceptat invitația",b:kind+" · "+m.a+" vs "+m.b,u:u},quiet);
+        if(p.st==="invited"&&m.status==="active"&&me==="a")App.pushNotif({id:m.id+":acc",ic:"⚔",t:op+" a acceptat invitația",b:kind+" · "+vs,u:u},quiet);
         if(p.st==="invited"&&m.status==="declined"&&me==="a")App.pushNotif({id:m.id+":dec",ic:"✕",t:op+" a refuzat invitația",b:kind,u:u},quiet);
-        if(cur.act===me&&p.act!==me&&cur.turn!==p.turn)App.pushNotif({id:m.id+":t"+cur.turn,ic:"▶",t:"E rândul tău",b:m.a+" vs "+m.b+" · Runda "+(Math.floor(cur.turn/2)+1),u:u},quiet);
+        if(cur.act===me&&p.act!==me&&cur.turn!==p.turn)App.pushNotif({id:m.id+":t"+cur.turn,ic:"▶",t:"E rândul tău",b:vs+" · Runda "+(Math.floor(cur.turn/2)+1),u:u},quiet);
         if(m.status==="confirm"&&p.st!=="confirm"&&m.pBy&&m.pBy!==me)App.pushNotif({id:m.id+":c"+Date.now(),ic:"✓",t:op+" a propus scorul final",b:"Confirmă sau contestă",u:u},quiet);
         if(m.status==="done"&&p.st!=="done"){var va=matchVP(m,me),vo=matchVP(m,me==="a"?"b":"a");
           App.pushNotif({id:m.id+":done",ic:m.winner===me?"♛":"✠",t:m.winner==="draw"?"Remiză cu "+op:m.winner===me?"Ai câștigat vs "+op:"Ai pierdut vs "+op,b:va+"–"+vo+" · "+kind,u:u},quiet)}
@@ -275,7 +287,7 @@ App.watchNotifs=function(){
     s.docs.forEach(function(d){var t=d.data(),id=d.id,p=ST.t[id],r=(t.rounds||[]).length,u="tournaments.html";
       if(p&&!first){
         if(r>p.r&&r>0)App.pushNotif({id:id+":r"+r,ic:"♜",t:"Runda "+r+" a început",b:t.name||"Turneu",u:u});
-        if(t.winner&&!p.w)App.pushNotif({id:id+":w",ic:"♛",t:"Turneul "+(t.name||"")+" s-a încheiat",b:t.winner===App.me?"Ai câștigat turneul!":"Câștigă "+t.winner,u:u});
+        if(t.winner&&!p.w)App.pushNotif({id:id+":w",ic:"♛",t:"Turneul "+(t.name||"")+" s-a încheiat",b:t.winner===App.me?"Ai câștigat turneul!":"Câștigă "+dn(t.winner),u:u});
       }
       ST.t[id]={r:r,w:t.winner||null};
     });

@@ -1,7 +1,7 @@
 var MS=[];
 function drawForm(){
   var cur=$("opp").value;
-  $("opp").innerHTML='<option value="">Alege adversarul…</option>'+App.players.filter(function(p){return p.name!==App.me}).map(function(p){return '<option>'+esc(p.name)+'</option>'}).join("");
+  $("opp").innerHTML='<option value="">Alege adversarul…</option>'+App.players.filter(function(p){return p.name!==App.me}).sort(function(x,y){return dn(x.name).localeCompare(dn(y.name),"ro",{sensitivity:"base"})}).map(function(p){return '<option value="'+esc(p.name)+'">'+esc(dn(p.name))+'</option>'}).join("");
   if(cur)$("opp").value=cur;
 }
 function drawList(ms){
@@ -9,8 +9,8 @@ function drawList(ms){
   var inv=ms.filter(function(m){return m.status==="invited"});
   $("list").innerHTML=inv.length?inv.map(function(m){
     return m.b===App.me
-      ?'<div class="card"><b>'+esc(m.a)+'</b> te invită la un meci '+(m.type==="combat-patrol"?'Combat Patrol':'Warhammer 40K')+'.<div class="vpb"><button class="sm" data-act="acc" data-id="'+m.id+'">Acceptă</button><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Refuză</button></div></div>'
-      :'<div class="card">Invitație '+(m.type==="combat-patrol"?'Combat Patrol ':'')+'trimisă lui <b>'+esc(m.b)+'</b>, în așteptare.<div class="vpb"><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Anulează</button></div></div>';
+      ?'<div class="card"><b>'+esc(dn(m.a))+'</b> te invită la un meci '+(m.type==="combat-patrol"?'Combat Patrol':'Warhammer 40K')+'.<div class="vpb"><button class="sm" data-act="acc" data-id="'+m.id+'">Acceptă</button><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Refuză</button></div></div>'
+      :'<div class="card">Invitație '+(m.type==="combat-patrol"?'Combat Patrol ':'')+'trimisă lui <b>'+esc(dn(m.b))+'</b>, în așteptare.<div class="vpb"><button class="sm ghost" data-act="dec" data-id="'+m.id+'">Anulează</button></div></div>';
   }).join(""):'<p class="empty">Nicio invitație în așteptare.</p>';
 }
 function send(){
@@ -21,12 +21,14 @@ function send(){
   var m=cp?App.newMatch({type:"combat-patrol",a:App.me,b:opp,status:"invited",pa:App.snap(App.me),pb:App.snap(opp),sa:newPS(),sb:newPS()})
          :App.newMatch({type:"friendly",a:App.me,b:opp,status:"invited",pa:App.snap(App.me),pb:App.snap(opp)});
   if(!cp&&$("tw").checked)m.twist=pick(Object.keys(TWISTS));
-  App.db.collection("matches").add(m).then(function(){$("st").textContent="Invitație "+(cp?"Combat Patrol ":"")+"trimisă lui "+opp+"."}).catch(fail);
+  App.db.collection("matches").add(m).then(function(){$("st").textContent="Invitație "+(cp?"Combat Patrol ":"")+"trimisă lui "+dn(opp)+"."}).catch(fail);
 }
 App.start(function(){
   /* adminii nu joacă: văd doar invitațiile, nu pot trimite */
   if(App.isAdmin){$("fform").style.display="none";$("fsub").textContent="Ești admin: nu joci meciuri. Aici vezi doar invitațiile în așteptare.";}
   App.onPlayers=drawForm;App.watchMatches(drawList);
+  /* nume afișate schimbate: redesenează lista de adversari și invitațiile */
+  document.addEventListener("jh-names",function(){drawForm();if(MS.length)drawList(MS)});
   $("send").onclick=send;
   [].forEach.call(document.querySelectorAll('input[name="fg"]'),function(r){r.onchange=function(){$("twl").hidden=this.value==="cp";$("send").textContent=this.value==="cp"?"Trimite invitația Combat Patrol":"Trimite invitația"}});
   $("list").addEventListener("click",function(e){

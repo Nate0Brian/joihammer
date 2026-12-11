@@ -96,14 +96,36 @@ function drawMyStats(ms){
   var st=Object.keys(STR).map(function(k){return STR[k]}).sort(function(a,b){return b.c-a.c}).slice(0,5);
   if(st.length)h+='<h3 class="pst-h">Stratagemele folosite cel mai des</h3><div class="pst-chips">'+st.map(function(x){return '<span>'+esc(x.n)+' <b>×'+x.c+'</b></span>'}).join("")+'</div>';
   var opp=Object.keys(OPP).map(function(k){return OPP[k]}).filter(function(x){return x.g>=2}).sort(function(a,b){return (a.w/a.g)-(b.w/b.g)||b.l-a.l})[0];
-  if(opp&&opp.l>0)h+='<p class="pst-opp">Cel mai greu adversar: <b>'+esc(opp.n)+'</b> · '+opp.w+'-'+opp.d+'-'+opp.l+' (V-E-Î)</p>';
+  if(opp&&opp.l>0)h+='<p class="pst-opp">Cel mai greu adversar: <b>'+esc(dn(opp.n))+'</b> · '+opp.w+'-'+opp.d+'-'+opp.l+' (V-E-Î)</p>';
   var fac=Object.keys(FAC).map(function(k){return FAC[k]}).sort(function(a,b){return b.g-a.g||(b.w/b.g)-(a.w/a.g)});
   if(fac.length)h+='<h3 class="pst-h">Contra facțiunilor</h3><div class="tblw"><table class="tbl"><tr><th>Facțiunea adversă</th><th>J</th><th>V-E-Î</th><th>V%</th></tr>'+fac.map(function(x){return '<tr><td>'+esc(x.n)+'</td><td>'+x.g+'</td><td>'+x.w+'-'+x.d+'-'+x.l+'</td><td>'+Math.round(x.w*100/x.g)+'%</td></tr>'}).join("")+'</table></div>';
   h+='<div class="legend">Din meciurile încheiate, toate tipurile. VP pe rundă nu include meciurile cu scor corectat de pe hârtie.</div>';
   $("pst").innerHTML=h;
 }
+/* nume afișat: 2–24 caractere, unic (nu poate fi numele altcuiva, nici username-ul altui jucător); gol = username */
+function dnInit(){
+  if(App.isAdmin)return;
+  var box=$("dnBox"),inp=$("dnIn"),st=$("dnSt");box.hidden=false;$("dnUser").textContent=App.me;
+  var touched=false;inp.addEventListener("input",function(){touched=true;st.textContent=""});
+  function fill(){if(!touched)inp.value=(App.DN||{})[App.me]||""}
+  fill();document.addEventListener("jh-names",fill);
+  async function save(){
+    var v=inp.value.replace(/\s+/g," ").trim(),k=v.toLowerCase();
+    if(v&&v.length<2){st.textContent="Numele trebuie să aibă cel puțin 2 caractere.";return}
+    if(v&&/[<>]/.test(v)){st.textContent="Numele nu poate conține < sau >.";return}
+    var taken=v&&(App.players||[]).some(function(p){return p.name!==App.me&&(p.name.toLowerCase()===k||String((App.DN||{})[p.name]||"").toLowerCase()===k)});
+    if(taken){st.textContent="Numele ăsta e deja folosit de alt jucător.";return}
+    $("dnSave").disabled=true;
+    try{await App.db.collection("players").doc(App.me).update({displayName:v});touched=false;inp.value=v;st.textContent=v?"Salvat. Ceilalți te văd acum ca „"+v+"”.":"Salvat. Se afișează username-ul."}
+    catch(e){st.textContent=nice(e)}finally{$("dnSave").disabled=false}
+  }
+  $("dnSave").onclick=save;inp.addEventListener("keydown",function(e){if(e.key==="Enter")save()});
+}
 App.start(function(){
+  dnInit();
   App.onPlayers=draw;
+  /* nume afișate schimbate: redesenează statisticile (numele adversarilor) */
+  document.addEventListener("jh-names",function(){if(LAST_MS&&!App.isAdmin)drawMyStats(LAST_MS)});
   if(!App.isAdmin)App.watchMatches(function(ms){drawMyStats(ms);drawCPHistory(ms)});else{$("pst").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';}if(App.isAdmin)$("pcp").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';
   $("pf").addEventListener("change",function(e){
     var t=e.target;

@@ -63,11 +63,11 @@ function registrationHtml(t){
   h+='<div class="cpt-list">'+ap.map(function(n){
     var p=pickOf(t,n);
     var rm=App.isAdmin?'<button class="sm ghost cpt-rm" data-act="reg-leave" data-id="'+t.id+'" data-p="'+esc(n)+'">Scoate</button>':n===App.me?'<button class="sm ghost cpt-rm" data-act="reg-leave" data-id="'+t.id+'" data-p="'+esc(n)+'">Mă retrag</button>':'';
-    return '<div class="cpt-row'+(n===App.me?' mine':'')+'"><div class="cpt-who"><b>'+esc(n)+'</b>'+(n===App.me?' <small>(tu)</small>':'')+'<small class="'+(p?'ok':'sub')+'">'+(p?'✓ '+esc(pickLabel(p)):'încă nu a ales')+'</small>'+rm+'</div>'+(canEditPick(t,n)?pickEditor(t,n):'')+'</div>';
+    return '<div class="cpt-row'+(n===App.me?' mine':'')+'"><div class="cpt-who"><b>'+esc(dn(n))+'</b>'+(n===App.me?' <small>(tu)</small>':'')+'<small class="'+(p?'ok':'sub')+'">'+(p?'✓ '+esc(pickLabel(p)):'încă nu a ales')+'</small>'+rm+'</div>'+(canEditPick(t,n)?pickEditor(t,n):'')+'</div>';
   }).join("")+'</div>';
   if(App.isAdmin){
     var free=App.players.map(function(x){return x.name}).filter(function(x){return t.players.indexOf(x)<0});
-    if(free.length)h+='<div class="cpt-add"><select data-k="add-'+t.id+'" aria-label="Jucător nou">'+free.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'</select><button class="sm ghost" data-act="reg-add" data-id="'+t.id+'">Adaugă jucător</button></div>';
+    if(free.length)h+='<div class="cpt-add"><select data-k="add-'+t.id+'" aria-label="Jucător nou">'+free.map(function(x){return '<option value="'+esc(x)+'">'+esc(dn(x))+'</option>'}).join("")+'</select><button class="sm ghost" data-act="reg-add" data-id="'+t.id+'">Adaugă jucător</button></div>';
   }
   if(App.isAdmin)h+='<div class="vpb"><button class="sm" data-act="cpt-start" data-id="'+t.id+'"'+(allPicked(t)?'':' disabled')+'>Pornește turneul</button></div>'+(allPicked(t)?'':'<div class="legend">Turneul poate porni după ce toți jucătorii și-au ales patrula.</div>');
   return h;
@@ -96,7 +96,7 @@ async function startCP(t){
 /* ---------- Retragere din turneu ---------- */
 /* înscriere: jucătorul iese din listă și alegerea lui de patrulă se șterge */
 async function regLeave(t,n){
-  if(!confirm(n===App.me?"Te retragi din turneu?":"Scoți pe "+n+" din turneu?"))return;
+  if(!confirm(n===App.me?"Te retragi din turneu?":"Scoți pe "+dn(n)+" din turneu?"))return;
   var tref=App.db.collection("tournaments").doc(t.id);
   try{await App.db.runTransaction(async function(tx){
     var cur=(await tx.get(tref)).data();if(!cur||cur.status!=="registration")return;
@@ -116,13 +116,13 @@ async function regAdd(t){
 function withdrawHtml(t){
   var ap=activePlayers(t),h="";
   if(ap.indexOf(App.me)>=0&&!App.isAdmin)h+='<div class="vpb"><button class="sm ghost" data-act="t-leave" data-id="'+t.id+'" data-p="'+esc(App.me)+'">Mă retrag din turneu</button></div>';
-  if(App.isAdmin&&ap.length)h+='<details class="cpt-wd"><summary>Retrage un jucător</summary><div class="cpt-add"><select data-k="wd-'+t.id+'" aria-label="Jucător">'+ap.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join("")+'</select><button class="sm ghost" data-act="t-leave" data-id="'+t.id+'">Retrage</button></div><div class="legend">Meciurile lui nejucate se închid ca pierdute prin retragere; adversarii primesc victoria. Rezultatele deja jucate rămân în clasament.</div></details>';
+  if(App.isAdmin&&ap.length)h+='<details class="cpt-wd"><summary>Retrage un jucător</summary><div class="cpt-add"><select data-k="wd-'+t.id+'" aria-label="Jucător">'+ap.map(function(x){return '<option value="'+esc(x)+'">'+esc(dn(x))+'</option>'}).join("")+'</select><button class="sm ghost" data-act="t-leave" data-id="'+t.id+'">Retrage</button></div><div class="legend">Meciurile lui nejucate se închid ca pierdute prin retragere; adversarii primesc victoria. Rezultatele deja jucate rămân în clasament.</div></details>';
   return h;
 }
 async function tLeave(t,n){
   if(!n)return;
   var open=Object.keys(MS).map(function(k){return MS[k]}).filter(function(m){return m.tid===t.id&&(m.a===n||m.b===n)&&m.status!=="done"&&m.status!=="cancelled"});
-  if(!confirm((n===App.me?"Te retragi din turneu?":"Retragi pe "+n+" din turneu?")+"\n\n"+(open.length?open.length+" meci(uri) nejucat(e) se vor închide ca pierdute prin retragere. ":"")+"Nu mai poți reveni în acest turneu."))return;
+  if(!confirm((n===App.me?"Te retragi din turneu?":"Retragi pe "+dn(n)+" din turneu?")+"\n\n"+(open.length?open.length+" meci(uri) nejucat(e) se vor închide ca pierdute prin retragere. ":"")+"Nu mai poți reveni în acest turneu."))return;
   var b=App.db.batch();
   open.forEach(function(m){b.update(App.db.collection("matches").doc(m.id),{status:"done",winner:m.a===n?"b":"a",wo:true,retired:true,pw:null,pBy:null})});
   b.update(App.db.collection("tournaments").doc(t.id),{out:firebase.firestore.FieldValue.arrayUnion(n)});
@@ -132,7 +132,7 @@ async function tLeave(t,n){
 function standTable(t){
   var st=Tourney.standings(t,MS),cp=Tourney.isCP(t),sw=(t.fmt||"elim")==="swiss";
   return '<div class="tblw"><table class="tbl"><tr><th>#</th><th>Jucător</th><th>Pct</th><th>V</th><th>E</th><th>Î</th>'+(sw?'<th title="Puterea adversarilor: suma punctelor adversarilor întâlniți">Adv.</th>':'')+'<th>VP +/−</th></tr>'+st.map(function(x,i){
-    return '<tr'+(x.n===App.me?' class="mine"':'')+'><td>'+(i+1)+'</td><td>'+esc(x.n)+(t.out&&t.out.indexOf(x.n)>=0?' <small class="sub">(retras)</small>':'')+(cp&&pickOf(t,x.n)?'<br><small class="sub">'+esc(pickLabel(pickOf(t,x.n)))+'</small>':'')+'</td><td><b>'+x.pts+'</b></td><td>'+x.w+'</td><td>'+x.d+'</td><td>'+x.l+'</td>'+(sw?'<td>'+x.sos+'</td>':'')+'<td>'+(x.vf-x.va>0?"+":"")+(x.vf-x.va)+'</td></tr>';
+    return '<tr'+(x.n===App.me?' class="mine"':'')+'><td>'+(i+1)+'</td><td>'+esc(dn(x.n))+(t.out&&t.out.indexOf(x.n)>=0?' <small class="sub">(retras)</small>':'')+(cp&&pickOf(t,x.n)?'<br><small class="sub">'+esc(pickLabel(pickOf(t,x.n)))+'</small>':'')+'</td><td><b>'+x.pts+'</b></td><td>'+x.w+'</td><td>'+x.d+'</td><td>'+x.l+'</td>'+(sw?'<td>'+x.sos+'</td>':'')+'<td>'+(x.vf-x.va>0?"+":"")+(x.vf-x.va)+'</td></tr>';
   }).join("")+'</table></div><div class="legend">Victorie 3 puncte, remiză 1, liber 3'+byeNote(t)+'. La egalitate: '+(sw?'puterea adversarilor, apoi ':'')+'diferența de VP, apoi VP marcate.</div>';
 }
 function byeNote(t){var b=t.byeVP;return b==="avg"?' (VP pentru liber: media VP-urilor proprii)':(Number(b)?' ('+Number(b)+' VP pentru liber)':'')}
@@ -166,7 +166,7 @@ function roundPlayers(t){
 }
 function swapHtml(t){
   if(!App.isAdmin||t.status!=="active"||!t.rounds.length)return "";
-  var ps=roundPlayers(t),opt=ps.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+'</option>'}).join("");
+  var ps=roundPlayers(t),opt=ps.map(function(n){return '<option value="'+esc(n)+'">'+esc(dn(n))+'</option>'}).join("");
   return '<details class="cpt-wd"><summary>Schimbă perechi în runda curentă</summary><div class="cpt-add"><select data-k="sx-'+t.id+'" aria-label="Primul jucător">'+opt+'</select><span>⇄</span><select data-k="sy-'+t.id+'" aria-label="Al doilea jucător">'+opt+'</select><button class="sm ghost" data-act="swap" data-id="'+t.id+'">Schimbă</button></div><div class="legend">Cei doi jucători își schimbă locurile (adversar sau „liber”). Merge doar la meciurile care n-au început bătălia; setup-ul acelor meciuri se resetează.</div></details>';
 }
 async function swapPlayers(t){
@@ -178,8 +178,8 @@ async function swapPlayers(t){
   if(!fx||!fy){alert("Jucătorul nu e în runda curentă.");return}
   if(fx.k===fy.k){alert("Cei doi joacă deja unul cu altul.");return}
   var bad=[fx.m,fy.m].filter(function(m){return m&&(m.first!=null||m.status!=="active"||((m.sa||{}).log||[]).length||((m.sb||{}).log||[]).length)});
-  if(bad.length){alert("Meciul "+bad[0].a+" vs "+bad[0].b+" a început deja – nu se mai poate schimba.");return}
-  if(!confirm("Schimbi locurile lui "+x+" și "+y+"?"))return;
+  if(bad.length){alert("Meciul "+dn(bad[0].a)+" vs "+dn(bad[0].b)+" a început deja – nu se mai poate schimba.");return}
+  if(!confirm("Schimbi locurile lui "+dn(x)+" și "+dn(y)+"?"))return;
   function sub(n){return n===x?y:n===y?x:n}
   var b=App.db.batch();
   [fx,fy].forEach(function(f){
@@ -197,11 +197,11 @@ function awardsHtml(t){
   if(t.status==="registration")return "";
   var fpOn=Tourney.fpOn(t),bpOn=Tourney.bpOn(t);if(!fpOn&&!bpOn)return "";
   var aw=Tourney.awards(t,MS),me=t.players.indexOf(App.me)>=0,mine=(t.paintVotes||{})[App.me]||"",h='<details class="cpt-wd cpt-awards"'+(t.status==="done"?' open':'')+'><summary>'+(fpOn&&bpOn?'Premii · Fair Play și Best Painted':fpOn?'Premii · Fair Play':'Premii · Best Painted')+'</summary>';
-  if(bpOn&&me&&t.status!=="done")h+='<div class="cpt-add"><label class="sub" for="pv-'+t.id+'">Votul tău Best Painted:</label><select id="pv-'+t.id+'" data-act="paint" data-id="'+t.id+'"><option value="">— alege armata cea mai frumoasă —</option>'+t.players.filter(function(n){return n!==App.me}).map(function(n){return '<option value="'+esc(n)+'"'+(n===mine?' selected':'')+'>'+esc(n)+(Tourney.isCP(t)&&pickOf(t,n)?' · '+esc(pickOf(t,n).patrolName||""):'')+'</option>'}).join("")+'</select></div>';
+  if(bpOn&&me&&t.status!=="done")h+='<div class="cpt-add"><label class="sub" for="pv-'+t.id+'">Votul tău Best Painted:</label><select id="pv-'+t.id+'" data-act="paint" data-id="'+t.id+'"><option value="">— alege armata cea mai frumoasă —</option>'+t.players.filter(function(n){return n!==App.me}).map(function(n){return '<option value="'+esc(n)+'"'+(n===mine?' selected':'')+'>'+esc(dn(n))+(Tourney.isCP(t)&&pickOf(t,n)?' · '+esc(pickOf(t,n).patrolName||""):'')+'</option>'}).join("")+'</select></div>';
   var show=t.status==="done"||App.isAdmin;
   if(show){
-    if(fpOn)h+='<div class="ln">🤝 Fair Play: <b>'+(aw.fair.who.length?esc(aw.fair.who.join(", "))+'</b> ('+aw.fair.n+' vot'+(aw.fair.n===1?'':'uri')+')':'—</b>')+'</div>';
-    if(bpOn)h+='<div class="ln">🎨 Best Painted: <b>'+(aw.paint.who.length?esc(aw.paint.who.join(", "))+'</b> ('+aw.paint.n+' vot'+(aw.paint.n===1?'':'uri')+')':'—</b>')+'</div>';
+    if(fpOn)h+='<div class="ln">🤝 Fair Play: <b>'+(aw.fair.who.length?esc(dnList(aw.fair.who))+'</b> ('+aw.fair.n+' vot'+(aw.fair.n===1?'':'uri')+')':'—</b>')+'</div>';
+    if(bpOn)h+='<div class="ln">🎨 Best Painted: <b>'+(aw.paint.who.length?esc(dnList(aw.paint.who))+'</b> ('+aw.paint.n+' vot'+(aw.paint.n===1?'':'uri')+')':'—</b>')+'</div>';
     if(bpOn&&App.isAdmin)h+='<div class="legend">Voturi Best Painted: '+Object.keys(t.paintVotes||{}).length+' din '+t.players.length+'.'+(t.status!=="done"?' Jucătorii văd rezultatele la finalul turneului.':'')+'</div>';
   }else h+='<div class="legend">'+(fpOn?'Fair Play se votează la finalul fiecărui meci (pe pagina meciului). Rezultatele apar la finalul turneului.':'Rezultatele apar la finalul turneului.')+'</div>';
   return h+'</details>';
@@ -214,24 +214,24 @@ async function paintVote(t,n){
 function resultsText(t){
   var cp=Tourney.isCP(t),L=[];
   L.push("🏆 "+t.name+" — "+(cp?"Combat Patrol":"Warhammer 40K")+" · "+FMT[t.fmt||"elim"]);
-  if(t.status==="done")L.push("Câștigător: "+t.winner);
+  if(t.status==="done")L.push("Câștigător: "+dn(t.winner));
   else L.push("Runda "+t.rounds.length+(t.totalRounds?" din "+t.totalRounds:"")+" (în desfășurare)");
   if((t.fmt||"elim")!=="elim"){
     L.push("");L.push("Clasament:");
-    Tourney.standings(t,MS).forEach(function(x,i){var p=cp&&pickOf(t,x.n);L.push((i+1)+". "+x.n+" — "+x.pts+" pct ("+x.w+"V "+x.d+"E "+x.l+"Î) · VP "+(x.vf-x.va>0?"+":"")+(x.vf-x.va)+(p?" · "+(p.patrolName||""):"")+(t.out&&t.out.indexOf(x.n)>=0?" (retras)":""))});
+    Tourney.standings(t,MS).forEach(function(x,i){var p=cp&&pickOf(t,x.n);L.push((i+1)+". "+dn(x.n)+" — "+x.pts+" pct ("+x.w+"V "+x.d+"E "+x.l+"Î) · VP "+(x.vf-x.va>0?"+":"")+(x.vf-x.va)+(p?" · "+(p.patrolName||""):"")+(t.out&&t.out.indexOf(x.n)>=0?" (retras)":""))});
   }
   t.rounds.forEach(function(r){
     L.push("");L.push(r.name+":");
-    r.ents.forEach(function(e){if(e.bye){L.push("  "+e.bye+" — liber");return}var m=MS[e.m];if(!m)return;L.push("  "+m.a+" vs "+m.b+": "+(m.status==="done"?matchVP(m,"a")+" – "+matchVP(m,"b")+(m.winner==="draw"?" (remiză)":"")+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):""):"în desfășurare"))});
+    r.ents.forEach(function(e){if(e.bye){L.push("  "+dn(e.bye)+" — liber");return}var m=MS[e.m];if(!m)return;L.push("  "+dn(m.a)+" vs "+dn(m.b)+": "+(m.status==="done"?matchVP(m,"a")+" – "+matchVP(m,"b")+(m.winner==="draw"?" (remiză)":"")+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):""):"în desfășurare"))});
   });
   var aw=Tourney.awards(t,MS);
-  if(t.status==="done"&&(aw.fair.who.length||aw.paint.who.length)){L.push("");if(aw.fair.who.length)L.push("🤝 Fair Play: "+aw.fair.who.join(", "));if(aw.paint.who.length)L.push("🎨 Best Painted: "+aw.paint.who.join(", "))}
+  if(t.status==="done"&&(aw.fair.who.length||aw.paint.who.length)){L.push("");if(aw.fair.who.length)L.push("🤝 Fair Play: "+dnList(aw.fair.who));if(aw.paint.who.length)L.push("🎨 Best Painted: "+dnList(aw.paint.who))}
   return L.join("\n");
 }
 function csvOf(t){
   var cp=Tourney.isCP(t),q=function(v){v=String(v==null?"":v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var rows=[["Loc","Jucător","Puncte","V","E","Î","VP marcate","VP primite","Puterea adversarilor"].concat(cp?["Patrula"]:[])];
-  Tourney.standings(t,MS).forEach(function(x,i){var p=cp&&pickOf(t,x.n);rows.push([i+1,x.n,x.pts,x.w,x.d,x.l,x.vf,x.va,x.sos].concat(cp?[p?p.patrolName||"":""]:[]))});
+  Tourney.standings(t,MS).forEach(function(x,i){var p=cp&&pickOf(t,x.n);rows.push([i+1,dn(x.n),x.pts,x.w,x.d,x.l,x.vf,x.va,x.sos].concat(cp?[p?p.patrolName||"":""]:[]))});
   return "\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\r\n");
 }
 async function exportAct(t,a){
@@ -247,10 +247,10 @@ async function exportAct(t,a){
 function roundHtml(t,r,ri,cur){
   var n=r.ents.filter(function(e){return !e.bye}).length,done=r.ents.filter(function(e){return e.bye||(MS[e.m]&&MS[e.m].status==="done")}).length;
   var body=r.ents.map(function(e){
-    if(e.bye)return '<div class="ln">'+esc(e.bye)+' — liber</div>';
+    if(e.bye)return '<div class="ln">'+esc(dn(e.bye))+' — liber</div>';
     var m=MS[e.m];if(!m)return '<div class="ln">…</div>';
-    var mine=m.a===App.me||m.b===App.me,res=m.status==="done"?(m.winner==="draw"?"remiză":(m.winner==="a"?esc(m.a):esc(m.b))+" a câștigat"+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):""))+' ('+App.score(m)+')':(m.status==="confirm"?'se confirmă scorul':m.first==null?'în pregătire':'în desfășurare')+' ('+App.score(m)+')';
-    return '<div class="ln'+(mine?' mine':'')+'"><span class="tbl-no">Masa '+tableOf(m)+'</span> <b>'+esc(m.a)+' vs '+esc(m.b)+'</b> · '+res+' · <a href="match.html?id='+m.id+'">'+(mine&&m.status!=="done"?"Joacă":"Vezi")+'</a></div>';
+    var mine=m.a===App.me||m.b===App.me,res=m.status==="done"?(m.winner==="draw"?"remiză":(m.winner==="a"?esc(dn(m.a)):esc(dn(m.b)))+" a câștigat"+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):""))+' ('+App.score(m)+')':(m.status==="confirm"?'se confirmă scorul':m.first==null?'în pregătire':'în desfășurare')+' ('+App.score(m)+')';
+    return '<div class="ln'+(mine?' mine':'')+'"><span class="tbl-no">Masa '+tableOf(m)+'</span> <b>'+esc(dn(m.a))+' vs '+esc(dn(m.b))+'</b> · '+res+' · <a href="match.html?id='+m.id+'">'+(mine&&m.status!=="done"?"Joacă":"Vezi")+'</a></div>';
   }).join("");
   if(cur)return '<h3>'+esc(r.name)+' <small class="sub">'+done+'/'+r.ents.length+' încheiate</small></h3>'+body;
   return '<details class="tt-round"><summary>'+esc(r.name)+' <small class="sub">· '+n+' meci'+(n===1?'':'uri')+'</small></summary>'+body+'</details>';
@@ -259,12 +259,12 @@ function card(t){
   var fmt=t.fmt||"elim",cp=Tourney.isCP(t);
   var h='<div class="card"><h2 style="margin-top:0">'+esc(t.name)+' <span class="role">'+FMT[fmt]+'</span>'+(cp?' <span class="role cpt-badge">Combat Patrol</span>':'')+'</h2>';
   if(t.status==="registration")return h+registrationHtml(t)+(App.isAdmin?'<div class="vpb"><button class="sm ghost" data-act="deltour" data-id="'+t.id+'">Șterge turneul</button></div>':'')+'</div>';
-  if(t.status==="done")h+='<div class="banner">Câștigător: <b>'+esc(t.winner)+'</b></div>';
+  if(t.status==="done")h+='<div class="banner">Câștigător: <b>'+esc(dn(t.winner))+'</b></div>';
   else if(t.totalRounds)h+='<div class="legend">Runda '+t.rounds.length+' din '+t.totalRounds+'</div>';
   if(t.status==="active")h+=timerHtml(t);
   h+='<div class="tt-links"><a class="button sm ghost" href="tv.html?id='+encodeURIComponent(t.id)+'" target="_blank" rel="noopener">📺 Ecran de proiecție</a><button class="sm ghost" data-act="exp-copy" data-id="'+t.id+'">⧉ Copiază rezultatele</button><button class="sm ghost" data-act="exp-csv" data-id="'+t.id+'">⇩ CSV</button>'+(t.status==="done"?'<button class="sm ghost" data-act="fx-podium" data-id="'+t.id+'">🏆 Podium</button>':t.rounds.length?'<button class="sm ghost" data-act="fx-pairs" data-id="'+t.id+'">🎴 Perechile rundei</button>':'')+'</div>';
   if(fmt!=="elim")h+=standTable(t);
-  else if(cp)h+='<details class="cpt-patrols"><summary>Patrulele jucătorilor</summary>'+t.players.map(function(n){return '<div class="ln"><b>'+esc(n)+'</b> · '+esc(pickLabel(pickOf(t,n))||"—")+'</div>'}).join("")+'</details>';
+  else if(cp)h+='<details class="cpt-patrols"><summary>Patrulele jucătorilor</summary>'+t.players.map(function(n){return '<div class="ln"><b>'+esc(dn(n))+'</b> · '+esc(pickLabel(pickOf(t,n))||"—")+'</div>'}).join("")+'</details>';
   var last=t.rounds.length-1;
   for(var ri=last;ri>=0;ri--)h+=roundHtml(t,t.rounds[ri],ri,ri===last&&t.status!=="done");
   if(t.status!=="done")h+='<div class="legend">Runda următoare apare automat când se încheie toate meciurile rundei curente.</div>';
@@ -276,7 +276,7 @@ function card(t){
 function drawForm(){
   if(!App.isAdmin)return;
   var checked={};[].forEach.call(document.querySelectorAll("#tp input"),function(x){checked[x.value]=x.checked});
-  $("tp").innerHTML=App.players.map(function(p){return '<label class="opt"><input type="checkbox" value="'+esc(p.name)+'"'+(checked[p.name]===false?'':' checked')+'> '+esc(p.name)+'</label>'}).join("");
+  $("tp").innerHTML=App.players.map(function(p){return '<label class="opt"><input type="checkbox" value="'+esc(p.name)+'"'+(checked[p.name]===false?'':' checked')+'> '+esc(dn(p.name))+'</label>'}).join("");
   tfUpdate();
 }
 function render(){
@@ -301,11 +301,11 @@ function tShowPairs(t){if(!window.JHFX||!t.rounds.length)return;var ri=t.rounds.
 function tShowPodium(t){
   if(!window.JHFX)return;
   var top;
-  if((t.fmt||"elim")==="elim"){top=[{n:t.winner,sub:"Câștigător"}];var fin=t.rounds[t.rounds.length-1],m=fin&&fin.ents[0]&&MS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==t.winner)top.push({n:lo,sub:"Finalist"})}}
-  else top=Tourney.standings(t,MS).slice(0,3).map(function(s){return {n:s.n,sub:s.pts+" p · "+(s.vf-s.va>=0?"+":"")+(s.vf-s.va)+" VP"}});
+  if((t.fmt||"elim")==="elim"){top=[{n:dn(t.winner),sub:"Câștigător"}];var fin=t.rounds[t.rounds.length-1],m=fin&&fin.ents[0]&&MS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==t.winner)top.push({n:dn(lo),sub:"Finalist"})}}
+  else top=Tourney.standings(t,MS).slice(0,3).map(function(s){return {n:dn(s.n),sub:s.pts+" p · "+(s.vf-s.va>=0?"+":"")+(s.vf-s.va)+" VP"}});
   var aw=Tourney.awards(t,MS),extra=[];
-  if(aw.paint.who.length)extra.push('🎨 Best Painted: <b>'+esc(aw.paint.who.join(", "))+'</b>');
-  if(aw.fair.who.length)extra.push('🤝 Fair Play: <b>'+esc(aw.fair.who.join(", "))+'</b>');
+  if(aw.paint.who.length)extra.push('🎨 Best Painted: <b>'+esc(dnList(aw.paint.who))+'</b>');
+  if(aw.fair.who.length)extra.push('🤝 Fair Play: <b>'+esc(dnList(aw.fair.who))+'</b>');
   JHFX.podium(t.name,top,extra);
 }
 function tourFx(){
@@ -328,6 +328,8 @@ App.start(function(){
   adm.addEventListener("click",function(e){var t=e.target.closest("[data-tp]");if(!t)return;var on=t.getAttribute("data-tp")==="all";[].forEach.call(document.querySelectorAll("#tp input"),function(x){x.checked=on});tfUpdate()});
   tfUpdate();
   App.onPlayers=drawForm;
+  /* nume afișate schimbate: se redesenează (doar după ce au venit datele) */
+  document.addEventListener("jh-names",function(){if(App.players&&App.players.length)drawForm();if(T.length)render()});
   App.db.collection("tournaments").orderBy("n","desc").onSnapshot(function(s){T=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});render()},fail);
   App.db.collection("matches").where("type","==","tournament").onSnapshot(function(s){MS={};s.docs.forEach(function(d){MS[d.id]=Object.assign({id:d.id},d.data())});render()},fail);
   $("tb").onclick=create;

@@ -637,7 +637,7 @@ function paperHtml(){
   return '<div class="cpx-paper"><b>Scor de pe hârtie</b><div class="cpt-add"><label class="sub">'+esc(dn(P("a").name))+' <input type="number" id="paperA" min="0" max="200" value="'+matchScore(M.sa)+'"></label><label class="sub">'+esc(dn(P("b").name))+' <input type="number" id="paperB" min="0" max="200" value="'+matchScore(M.sb)+'"></label>'+B("paper","","Salvează scorul final","",false,"ghost")+'</div><div class="legend">Diferența față de scorul din aplicație se adaugă ca „Corecție admin”, iar meciul se încheie cu acest rezultat.</div></div>';
 }
 function cpBoardHtml(){
-  var m=M,a=actS(),mid=m.status!=="active"?(m.status==="done"?"Încheiat":"Se confirmă scorul"):(m.turn>=10?"Bătălia s-a încheiat":"Runda "+rd()+"/5<br><small>tura lui "+esc(dn(P(a).name))+' · <span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span></small>');
+  var m=M,a=actS(),mid=m.status!=="active"?(m.status==="done"?"Încheiat":"Se confirmă scorul"):(m.turn>=10?"Bătălia s-a încheiat":"Runda "+rd()+"/5<br><small><span class=\"cpx-turn\">tura lui "+esc(dn(P(a).name))+' · </span><span class="timer" id="tmr" data-ts="'+(m.ts||0)+'"></span></small>');
   mid+=tourTimerHtml();
   var first=cpOwnSide()==="b"?"b":"a",second=first==="a"?"b":"a";
   return '<div class="cpx-board" id="cpxBoard"><button type="button" class="jh-sync" id="jhSync" aria-label="Stare salvare"><i></i><span></span></button><div class="cpx-sides">'+cpBoardSide(first)+'<div class="cpx-mid">'+mid+'</div>'+cpBoardSide(second)+'</div>'

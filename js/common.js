@@ -133,12 +133,12 @@ App.nav=function(){
     '<div class="nav-desktop-links">'+primary.map(function(x){return link(x,'nav-primary')}).join('')+
       '<div class="nav-group-label">COMMAND ARCHIVE</div>'+secondary.map(function(x){return link(x,'nav-secondary')}).join('')+
       (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
-      '<button class="nav-logout" id="out" type="button"><span class="nav-glyph">⇥</span><span>Sign out · <span class="jh-me-dn">'+esc(dn(App.me))+'</span></span></button></div>'+
+      '<button class="nav-logout" id="out" type="button"><span class="nav-glyph">⇥</span><span>Sign out<span class="jh-out-dot"> · </span><span class="jh-me-dn">'+esc(dn(App.me))+'</span></span></button></div>'+
     '<div class="nav-mobile-links">'+primary.map(function(x){return link(x,'nav-mobile-primary')}).join('')+
       '<button type="button" id="moreNav" class="nav-more" aria-expanded="false" aria-controls="moreNavPanel"><span class="nav-glyph">☷</span><span class="nav-label">More</span></button></div>'+
     '<div class="nav-more-panel" id="moreNavPanel" hidden>'+secondary.map(function(x){return link(x,'nav-more-link')}).join('')+
       (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
-      '<button class="nav-logout" id="outMobile" type="button">⇥ Sign out · <span class="jh-me-dn">'+esc(dn(App.me))+'</span></button></div>';
+      '<button class="nav-logout" id="outMobile" type="button"><span>⇥ Sign out</span><span class="jh-me-dn">'+esc(dn(App.me))+'</span></button></div>';
   function signOut(e){if(e)e.preventDefault();App.sessSet(null);App.auth.signOut().then(function(){location.href="index.html"})}
   $("out").onclick=signOut;
   $("outMobile").onclick=signOut;
@@ -180,7 +180,8 @@ App.watchMatches=function(cb){
   q.where("a","==",App.me).onSnapshot(function(s){A=map(s);out()},function(e){failAt("matches — interogare a = utilizator",e)});
   q.where("b","==",App.me).onSnapshot(function(s){B=map(s);out()},function(e){failAt("matches — interogare b = utilizator",e)});
 };
-App.score=function(m){return matchVP(m,"a")+" – "+matchVP(m,"b")};
+/* scorul „12 – 8” nu se rupe niciodată pe două rânduri (spații care nu se rup) */
+App.score=function(m){return matchVP(m,"a")+"\u00a0\u2013\u00a0"+matchVP(m,"b")};
 App.matchRow=function(m){
   var st={invited:"Invitație",declined:"Refuzat",cancelled:"Anulat",active:"În desfășurare",confirm:"Așteaptă confirmarea scorului",done:"Încheiat"}[m.status]||m.status;
   var res=m.status==="done"&&m.winner?" · "+(m.winner==="draw"?"remiză":"câștigă "+esc(dn(m.winner==="a"?m.a:m.b))+(m.wo?(m.retired?" (retragere)":" (neprezentare)"):"")):"";

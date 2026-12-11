@@ -1,7 +1,7 @@
 /* Elemente „vii” pe pagini, în spiritul servo-skull-ului de pe Home. Fiecare stă pe pagina lui și se poate atinge:
    - Login: două lumânări votive; flacăra se clatină la atingere și se înalță când apeși „Intră”.
    - Meci: un tech-priest apare la începutul fiecărei ture cu o binecuvântare; atins, tămâiază zarurile (fără efect în joc).
-   - Misiuni (arhiva): un cogitator scrie literă cu literă statistici din meciurile tale; atins, trece la următoarea.
+   - Profil › Arhive: un cogitator scrie literă cu literă statistici din meciurile tale; atins, trece la următoarea.
    - Reguli: un servo-heruvim cu pergament; atins, desfășoară un „Știai că…” cu o regulă aleasă la întâmplare.
    - Home: din când în când, un crucișător imperial trece pe cer în spatele titlului.
    - TV: o aquila holografică se rotește lângă clasament; când se schimbă liderul, pâlpâie și arată noul nume.
@@ -101,12 +101,13 @@ var JHAmbient=(function(){
   function cogitator(){
     var main=document.querySelector("main");if(!main||document.querySelector(".amb-cogi"))return;
     var box=mk("button","amb-cogi",'<span class="amb-cogi-head">COGITATOR · ARHIVA TACTICĂ</span><span class="amb-cogi-scr"><span class="amb-cogi-txt"></span><b class="amb-cur">█</b></span>');box.type="button";
-    var anchor=main.querySelector(".sub")||main.querySelector("h1");if(anchor)anchor.after(box);else main.prepend(box);
+    var arh=document.querySelector('.cg-mod[data-mod="arhive"]');if(arh)arh.prepend(box);else{var anchor=main.querySelector(".sub")||main.querySelector("h1");if(anchor)anchor.after(box);else main.prepend(box)}
     var txt=box.querySelector(".amb-cogi-txt"),stats=[T("Interoghez arhiva…")],i=0,typing=0;
     function type(s){clearInterval(typing);var k=0;txt.textContent="";if(RM){txt.textContent=s;return}typing=setInterval(function(){txt.textContent=s.slice(0,++k);if(k>=s.length)clearInterval(typing)},28)}
     type(stats[0]);
     box.addEventListener("click",function(){i=(i+1)%stats.length;type(stats[i])});
     whenMe(function(){
+      if(App.isAdmin){box.remove();return}
       myDone(function(ms){
         var me=App.me,S=[];
         if(!ms.length){stats=["> "+T("Nicio bătălie încheiată în arhivă. Datele așteaptă primul tău sânge.")];i=0;type(stats[0]);return}
@@ -212,7 +213,7 @@ var JHAmbient=(function(){
   function boot(){
     candles();
     if(PAGE==="match.html")techPriest();
-    if(PAGE==="missions.html")cogitator();
+    if(PAGE==="profile.html")cogitator();
     if(PAGE==="rules.html")cherub();
     if(PAGE==="index.html"||PAGE==="")ship();
     if(PAGE==="tv.html")tvHolo();

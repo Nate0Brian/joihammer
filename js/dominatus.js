@@ -115,7 +115,7 @@ async function dSaveBattleLoadout(c,battleId){
   selected[i]=Object.assign(snap,{unit:item.unit,conditions:conditions});
  }
  var ref=App.db.collection(DOM_COLL).doc(c.id).collection("loadouts").doc(battleId+"_"+App.me);
- try{await ref.set({battleId:battleId,playerId:App.me,selections:selected,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});alert('Upgrade-urile au fost salvate pentru această bătălie.');}
+ try{await ref.set({battleId:battleId,playerId:App.me,selections:selected,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});if(App.saved)App.saved();}
  catch(e){fail(e)}
 }
 function dRenderRewardDecks(c){
@@ -626,7 +626,7 @@ async function dSaveBattle(c){
  if(!a||!b||a===b){alert("Alege doi jucători diferiți.");return}
  var battles=(c.battles||[]).slice(),id="battle_"+Date.now();
  battles.push({id:id,phase:Number(c.phase||1),a:a,b:b,agendaA:document.getElementById("domAgendaA").value||"",agendaB:document.getElementById("domAgendaB").value||"",locationId:c.locationId||"",battleSize:document.getElementById("domBattleSize").value||"Strike Force",orders:(function(){var out={};["A","B"].forEach(function(side){var id=document.getElementById("domOrderId"+side).value;if(id){var type=document.getElementById("domOrderType"+side).value,item=(window.JH_ORDERS||[]).filter(function(x){return x.id===id})[0];if(!item||item.type!==type)throw new Error("Categoria Order invalidă pentru Player "+side);out[side.toLowerCase()]={orderId:id,round:Number(document.getElementById("domOrderRound"+side).value)}}});return out})(),status:"scheduled",createdAt:Date.now()});
- await dUpdateCampaign(c,{battles:battles});
+ if(await dUpdateCampaign(c,{battles:battles})&&App.saved)App.saved();
 }
 async function dRollLocation(c){
  var r=dRandomLocation(c.phase||1);if(!r.location){alert("Nu există locații definite pentru faza curentă.");return}
@@ -665,7 +665,7 @@ async function dAdvancePhase(c){
  await dUpdateCampaign(c,{phase:next,phaseStatus:"setup",status:"setup",locationId:r.location?r.location.id:"",locationRoll:r.roll,agendaSelections:agendaSelections,forceDispositions:forceDispositions,phaseHistory:hist,agendaAchieved:{}});
 }
 async function dUpdateCampaign(c,patch){
- try{await App.db.collection(DOM_COLL).doc(c.id).update(Object.assign(patch,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}))}catch(e){fail(e)}
+ try{await App.db.collection(DOM_COLL).doc(c.id).update(Object.assign(patch,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));return true}catch(e){fail(e);return false}
 }
 /* Jucătorul vede pe cardul bătăliei că raportul lui a plecat; raportul nu se poate retrimite (regulile permit doar crearea lui). */
 async function dMarkMyReports(c){
@@ -747,7 +747,7 @@ async function dSaveUpgrade(c){
  if(unit&&(dSelectedUnitUsed(c,who,unit,"")||arr.some(function(x){return String(x.unit||"").trim().toLowerCase()===unit.trim().toLowerCase()}))){alert("Această unitate are deja un Upgrade.");return}
  if(card.who&&card.who.indexOf("Campaign card")<0&&!unit){alert("Introdu unitatea/modelul care primește Upgrade-ul.");return}
  arr.push({id:id,name:card.name,type:type,effect:card.effectRo||card.effect||"",unit:unit,phase:Number(c.phase||1),grantedAt:Date.now(),grantedBy:App.me});ups[who]=arr;
- try{await dUpdateCampaign(c,{upgrades:ups});document.getElementById("domUpgradeUnit").value="";alert("Upgrade acordat.")}catch(e){fail(e)}
+ try{if(await dUpdateCampaign(c,{upgrades:ups})){document.getElementById("domUpgradeUnit").value="";if(App.saved)App.saved()}}catch(e){fail(e)}
 }
 function dBindReports(c){
  var q=App.db.collection(DOM_COLL).doc(c.id).collection("reports");

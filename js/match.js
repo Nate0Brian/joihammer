@@ -926,7 +926,7 @@ function go(a,el){
   }
   if(a==="acc"){upd({status:"active",pa:App.snapOr(M.a,M.pa),pb:App.snapOr(M.b,M.pb)});return}
   if(a==="dec"){upd({status:"declined"});return}
-  if(a==="ready"){if(isCPMatch(M)&&(!PS(s).cpEdition||!PS(s).cpPatrolId||cpSecMissing(s)))return;if(M.type==="campaign"){var lo;try{lo=campaignCollectLoadout(s)}catch(e){alert(e.message||e);return}var co={};co[s==="a"?"campaignLoadoutA":"campaignLoadoutB"]=lo;var cf=campaignFdFor(s);if(cf)co[s==="a"?"pa":"pb"]=Object.assign({},P(s),{fd:cf});upd(co)}mut(s,function(ps){ps.ready=true});return}
+  if(a==="ready"){if(isCPMatch(M)&&(!PS(s).cpEdition||!PS(s).cpPatrolId||cpSecMissing(s)))return;if(M.type==="campaign"){var lo;try{lo=campaignCollectLoadout(s)}catch(e){alert(e.message||e);return}var co={};co[s==="a"?"campaignLoadoutA":"campaignLoadoutB"]=lo;var cf=campaignFdFor(s);if(cf)co[s==="a"?"pa":"pb"]=Object.assign({},P(s),{fd:cf});upd(co)}mut(s,function(ps){ps.ready=true});if(App.saved)App.saved();return}
   if(a==="unready"){mut(s,function(ps){ps.ready=false});return}
   if(a==="cpvp"){var reason=document.querySelector('[data-cp-reason="'+s+'"]'),label=n||reason&&reason.value.trim()||"Punctaj misiune";if(v<0){var bal=(PS(s).log||[]).filter(function(e){return e.k==="cpvp"}).reduce(function(t,e){return t+e.v},0);if(bal<=0)return}mut(s,function(ps){logAdd(ps,"cpvp",v,label)});return}
   if(a==="atk"){upd({atk:el.getAttribute("data-v")});return}

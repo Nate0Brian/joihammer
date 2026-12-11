@@ -338,3 +338,41 @@ if("serviceWorker" in navigator)window.addEventListener("load",function(){naviga
   setTimeout(function(){cssOk=true;go()},4000); /* plasă de siguranță dacă evenimentul de încărcare nu vine */
   if(!domOk)document.addEventListener("DOMContentLoaded",function(){domOk=true;go()});else go();
 })();
+
+/* ===== JH_SAVEFX: confirmarea vizuală a unei salvări reușite (App.saved) =====
+   Trei variante 40k, pe rând la fiecare salvare: servo-skull cu pecete „SFINȚIT”,
+   terminal cogitator „ÎNREGISTRAT ÎN ARHIVE”, aquila „AVE IMPERATOR”.
+   Se ancorează pe ultimul buton apăsat (poziția e reținută la click, pentru că butonul
+   poate dispărea la redesenare); fără buton recent, apare sus pe centrul ecranului. */
+(function(){
+  var last=null;
+  document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button,[role=button],input[type=submit]");if(b){var r=b.getBoundingClientRect();last={el:b,x:r.left+r.width/2,y:r.top,t:Date.now()}}},true);
+  function T(s){return window.JH_t?JH_t(s):s}
+  function reduced(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches}
+  var KINDS=["seal","cog","aquila"];
+  function next(){var i=0;try{i=(+localStorage.getItem("jh-svfx")||0)%3;localStorage.setItem("jh-svfx",String(i+1))}catch(e){}return KINDS[i]}
+  function anchor(){
+    var a=last&&Date.now()-last.t<15000?last:null,x,y,el=a&&a.el&&a.el.isConnected?a.el:null;
+    if(el){var r=el.getBoundingClientRect();if(r.width){x=r.left+r.width/2;y=r.top}}
+    if(x==null&&a){x=a.x;y=a.y}
+    if(x==null){x=innerWidth/2;y=Math.min(innerHeight*.35,260)}
+    return {x:x,y:y,el:el};
+  }
+  function glow(el,cls){if(!el)return;el.classList.remove("jh-sv-ok","jh-sv-bad");void el.offsetWidth;el.classList.add(cls);setTimeout(function(){el.classList.remove(cls)},1400)}
+  function saved(){
+    var p=anchor(),k=reduced()?"plain":next(),w=document.createElement("div");
+    w.className="jh-svfx jh-svfx-"+k;w.setAttribute("aria-hidden","true");
+    var half=k==="cog"?150:120;w.style.left=Math.max(half+6,Math.min(innerWidth-half-6,p.x))+"px";w.style.top=Math.max(k==="seal"?124:100,p.y)+"px";
+    if(k==="seal")w.innerHTML='<i class="sk"><b></b></i><i class="beam"></i><span class="wax">✠</span><span class="rib">+ '+T("SFINȚIT")+' +</span>';
+    else if(k==="cog")w.innerHTML='<div class="scr"><div class="l1">&gt; +++ '+T("TRANSMISIE CONFIRMATĂ")+' +++</div><div class="l2">&gt; <span></span><em>_</em></div></div>';
+    else if(k==="aquila")w.innerHTML='<svg viewBox="0 0 120 60" class="aq"><path class="wl" d="M58 30 C44 14 22 10 2 14 C14 18 20 22 24 26 C14 26 8 30 4 34 C16 33 26 34 34 38 C26 40 22 44 20 48 C34 44 46 40 56 36Z"/><path class="wr" d="M62 30 C76 14 98 10 118 14 C106 18 100 22 96 26 C106 26 112 30 116 34 C104 33 94 34 86 38 C94 40 98 44 100 48 C86 44 74 40 64 36Z"/><circle class="bd" cx="52" cy="17" r="5"/><circle class="bd" cx="68" cy="17" r="5"/><path class="bd" d="M48 15l-8 3 8 3z M72 15l8 3-8 3z"/><path class="bd" d="M53 22h14l-2 16h-10z"/><path class="bd" d="M55 38h10l4 12-9-4-9 4z"/><circle class="bd ey" cx="50" cy="16" r="1.2"/><circle class="bd ey" cx="70" cy="16" r="1.2"/></svg><span class="flash"></span><span class="txt">'+T("AVE IMPERATOR")+'</span>';
+    else w.innerHTML='<span class="txt">✓ '+T("Salvat")+'</span>';
+    document.body.appendChild(w);
+    if(k==="cog"){var s=T("ÎNREGISTRAT ÎN ARHIVE"),sp=w.querySelector(".l2 span"),i=0;setTimeout(function tick(){if(!w.isConnected)return;sp.textContent=s.slice(0,++i);if(i<s.length)setTimeout(tick,38)},380)}
+    glow(p.el,"jh-sv-ok");
+    setTimeout(function(){w.remove()},k==="plain"?1400:2300);
+  }
+  function failed(){glow(anchor().el,"jh-sv-bad")}
+  window.App=window.App||{};App.saved=saved;App.saveFailed=failed;
+})();
+

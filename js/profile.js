@@ -103,12 +103,15 @@ function drawMyStats(ms){
   $("pst").innerHTML=h;
 }
 /* nume afișat: 2–24 caractere, unic (nu poate fi numele altcuiva, nici username-ul altui jucător); gol = username */
+/* exemplul din câmpul „Nume afișat”, după armata jucătorului */
+var DN_EX={"Adepta Sororitas":"Canoness Seraphine","Adeptus Custodes":"Shield-Captain Aurex","Adeptus Mechanicus":"Magos Vex-Theta","Aeldari":"Farseer Ithrenil","Astra Militarum":"Commissar Vorne","Black Templars":"Castellan Ulric","Blood Angels":"Brother Sanguinor","Chaos Daemons":"Herald of Ruin","Chaos Knights":"Tyrant Malgrax","Chaos Space Marines":"Lord Vashtorr","Dark Angels":"Interrogator Azrel","Death Guard":"Plague Lord Morbus","Deathwatch":"Watch Captain Kael","Drukhari":"Archon Vyrael","Emperor's Children":"Lord Exquisite","Genestealer Cults":"Magus Xyrrath","Grey Knights":"Brother-Captain Aldric","Imperial Agents":"Inquisitor Hale","Imperial Knights":"Baron Valoran","Leagues of Votann":"Kâhl Grimbrak","Necrons":"Overlord Szarekh-Ra","Orks":"Warboss Grukk","Space Marines":"Brother-Sergeant Kael","Space Wolves":"Wolf Lord Ragnvald","T'au Empire":"Shas'O Vior'la","Thousand Sons":"Sorcerer Ahzeret","Tyranids":"Hive Mind Omega","World Eaters":"Skullhunter Khorvak","Iron Hands":"Iron Father Kardan","Imperial Fists":"Captain Dornas","Raven Guard":"Shadow Captain Corvan","Salamanders":"Brother Vulkhar","Ultramarines":"Captain Severus","White Scars":"Khan Jubal","Adeptus Titanicus":"Princeps Varn","Titanicus Traitoris":"Princeps Malveth"};
+function dnEx(a){var p=(App.players||[]).filter(function(x){return x.name===App.me})[0];a=a||(p&&p.army)||"";var i=document.getElementById("dnIn");if(i)i.placeholder="ex: "+(DN_EX[a]||"Brother-Sergeant Kael")}
 function dnInit(){
   if(App.isAdmin)return;
   var box=$("dnBox"),inp=$("dnIn"),st=$("dnSt");box.hidden=false;$("dnUser").textContent=App.me;
   var touched=false;inp.addEventListener("input",function(){touched=true;st.textContent=""});
   function fill(){if(!touched)inp.value=(App.DN||{})[App.me]||""}
-  fill();document.addEventListener("jh-names",fill);
+  fill();dnEx();document.addEventListener("jh-names",fill);
   async function save(){
     var v=inp.value.replace(/\s+/g," ").trim(),k=v.toLowerCase();
     if(v&&v.length<2){st.textContent="Numele trebuie să aibă cel puțin 2 caractere.";return}
@@ -116,14 +119,14 @@ function dnInit(){
     var taken=v&&(App.players||[]).some(function(p){return p.name!==App.me&&(p.name.toLowerCase()===k||String((App.DN||{})[p.name]||"").toLowerCase()===k)});
     if(taken){st.textContent="Numele ăsta e deja folosit de alt jucător.";return}
     $("dnSave").disabled=true;
-    try{await App.db.collection("players").doc(App.me).update({displayName:v});touched=false;inp.value=v;st.textContent=v?"Salvat. Ceilalți te văd acum ca „"+v+"”.":"Salvat. Se afișează username-ul."}
-    catch(e){st.textContent=nice(e)}finally{$("dnSave").disabled=false}
+    try{await App.db.collection("players").doc(App.me).update({displayName:v});if(App.saved)App.saved();touched=false;inp.value=v;st.textContent=v?"Salvat. Ceilalți te văd acum ca „"+v+"”.":"Salvat. Se afișează username-ul."}
+    catch(e){st.textContent=nice(e);if(App.saveFailed)App.saveFailed()}finally{$("dnSave").disabled=false}
   }
   $("dnSave").onclick=save;inp.addEventListener("keydown",function(e){if(e.key==="Enter")save()});
 }
 App.start(function(){
   dnInit();
-  App.onPlayers=draw;
+  App.onPlayers=function(){draw.apply(this,arguments);if(!App.isAdmin)dnEx()};
   /* nume afișate schimbate: redesenează statisticile (numele adversarilor) */
   document.addEventListener("jh-names",function(){if(LAST_MS&&!App.isAdmin)drawMyStats(LAST_MS)});
   if(!App.isAdmin)App.watchMatches(function(ms){drawMyStats(ms);drawCPHistory(ms)});else{$("pst").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';}if(App.isAdmin)$("pcp").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';
@@ -142,7 +145,7 @@ App.start(function(){
     var allowed=Data.fdsFor(cur.army,cur.dets);
     if(!cur.army||!cur.dets.length||allowed.indexOf(cur.fd)<0){$("st").textContent="Alege armata, cel puțin un detașament și un Force Disposition permis de ele.";return}
     App.db.collection("players").doc(App.me).update({army:cur.army,dets:cur.dets,det:cur.dets.join(", "),fd:cur.fd,warlordName:cur.warlordName||"",warlordExtraCP:!!cur.warlordExtraCP})
-      .then(function(){$("st").textContent="Salvat.";cur=null}).catch(fail);
+      .then(function(){$("st").textContent="Salvat.";cur=null;if(App.saved)App.saved();}).catch(function(e){if(App.saveFailed)App.saveFailed();fail(e)});
   });
   $("chp").onclick=async function(){
     var c=prompt("Parola actuală:");if(!c)return;

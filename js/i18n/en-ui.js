@@ -803,4 +803,7 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Numele nu poate conține < sau >.":"The name cannot contain < or >.",
 "Numele ăsta e deja folosit de alt jucător.":"That name is already used by another player.",
 "Salvat. Se afișează username-ul.":"Saved. Your username is shown.",
-"username:":"username:"});
+"username:":"username:",
+"SFINȚIT":"SANCTIFIED",
+"ÎNREGISTRAT ÎN ARHIVE":"LOGGED IN THE ARCHIVES",
+"TRANSMISIE CONFIRMATĂ":"TRANSMISSION CONFIRMED"});

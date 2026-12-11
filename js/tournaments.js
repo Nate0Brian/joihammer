@@ -39,7 +39,7 @@ async function create(){
   }
   b.set(tref,doc);
   $("tb").disabled=true;
-  try{await b.commit();$("tn").value="";$("st").classList.add("ok");$("st").textContent="Turneul „"+name+"” a fost creat"+(game==="cp"?" – înscrierea e deschisă.":".");if($("tlist"))$("tlist").scrollIntoView({behavior:"smooth"})}catch(e){alert(nice(e))}
+  try{await b.commit();if(App.saved)App.saved();$("tn").value="";$("st").classList.add("ok");$("st").textContent="Turneul „"+name+"” a fost creat"+(game==="cp"?" – înscrierea e deschisă.":".");if($("tlist"))$("tlist").scrollIntoView({behavior:"smooth"})}catch(e){alert(nice(e))}
   tfUpdate();
 }
 

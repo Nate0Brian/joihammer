@@ -9,8 +9,9 @@ function paint(){
   if(fdo.length&&fdo.indexOf(cur.fd)<0)cur.fd=fdo[0];
   var h='<label class="tf-l" for="army">Armata</label><div class="grid"><select id="army" class="full"><option value="">— alege armata —</option>'+Data.armies().map(function(a){return '<option'+(a===cur.army?' selected':'')+'>'+esc(a)+'</option>'}).join("")+'</select></div>';
   if(cur.army){
-    h+='<h3>Detașamente</h3><div class="dets">'+dets.map(function(d){
-      return '<label class="opt dl"><input type="checkbox" data-d="'+esc(d.n)+'"'+(cur.dets.indexOf(d.n)>=0?' checked':'')+'> <span>'+esc(d.n)+'<small>'+(d.fd?esc(d.fd):'Force Disposition neconfirmat')+' · '+d.dp+' DP'+(d.src!==cur.army?' · '+esc(d.src):'')+'</small></span></label>';
+    h+='<h3>Detașamente</h3><div class="cg-chips">'+dets.map(function(d){
+      var pz=CG_PULSE&&CG_PULSE.n===d.n?' cg-pulse '+(CG_PULSE.on?'on':'off'):'';
+      return '<label class="cg-chip'+pz+'"'+(pz?' data-dp="'+(CG_PULSE.on?'+':'−')+d.dp+' DP"':'')+'><input type="checkbox" data-d="'+esc(d.n)+'"'+(cur.dets.indexOf(d.n)>=0?' checked':'')+'><span><b>'+esc(d.n)+'</b><small>'+(d.fd?esc(d.fd):'FD neconfirmat')+(d.src!==cur.army?' · '+esc(d.src):'')+'</small></span><i>'+d.dp+' DP</i></label>';
     }).join("")+'</div>';
     var dp=dpOf(cur.army,cur.dets);
     h+='<div class="legend">Total detașamente: <b>'+dp+' DP</b> (2 DP la 1000 puncte, 3 DP la 2000 puncte).</div>';
@@ -19,7 +20,7 @@ function paint(){
   }
   h+='<h3>Warlord</h3><label class="tf-l" for="warlordName">Numele Warlord-ului</label><input id="warlordName" type="text" maxlength="80" value="'+esc(cur.warlordName||'')+'" placeholder="ex: Captain Titus"><label class="opt"><input id="warlordExtraCP" type="checkbox"'+(cur.warlordExtraCP?' checked':'')+'> Warlord-ul meu acordă +1 CP la începutul Battle Round-ului</label>';
   h+='<p><button id="save">Salvează</button></p>';
-  $("pf").innerHTML=h;
+  $("pf").innerHTML=h;CG_PULSE=null;
   if(!fdo.length){$("pm").innerHTML='<p class="empty">Alege un detașament ca să vezi misiunile tale.</p>';return}
   var rows=FDS.map(function(opp,i){return '<tr><td>'+esc(opp)+'</td><td><b>'+esc(FDM[cur.fd][i])+'</b></td></tr>'}).join("");
   $("pm").innerHTML='<div class="tblw"><table class="tbl"><tr><th>Dacă adversarul are</th><th>Misiunea ta primară</th></tr>'+rows+'</table></div><div class="legend">Regulile fiecărei misiuni sunt în pagina <a href="missions.html">Misiuni</a>.</div>';
@@ -124,9 +125,65 @@ function dnInit(){
   }
   $("dnSave").onclick=save;inp.addEventListener("keydown",function(e){if(e.key==="Enter")save()});
 }
+/* ===== Consola cogitator a profilului: data-slate sus + 5 module pe taburi (unul vizibil odată) ===== */
+var CG_MODS={id:"Identitate",forte:"Forțe",misiuni:"Misiuni",arhive:"Arhive",sistem:"Sistem"};
+function cgT(x){return window.JH_t?JH_t(x):x}
+function cgReduced(){return !!window.JH_ANIM_REDUCED||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function cgShow(mod,anim){
+  var tabs=document.querySelectorAll("#cgTabs [data-mod]"),ok=false;
+  [].forEach.call(tabs,function(b){if(b.getAttribute("data-mod")===mod&&!b.hidden)ok=true});
+  if(!ok)mod=App.isAdmin?"sistem":"forte";
+  [].forEach.call(tabs,function(b){var on=b.getAttribute("data-mod")===mod;b.classList.toggle("on",on);b.setAttribute("aria-selected",on?"true":"false")});
+  [].forEach.call(document.querySelectorAll(".cg-mod"),function(m){m.hidden=m.getAttribute("data-mod")!==mod});
+  try{localStorage.setItem("jh-prof-mod",mod)}catch(e){}
+  var boot=$("cgBoot"),scr=document.querySelector(".cg-screen");if(!boot||!scr)return;
+  clearTimeout(cgShow.t);if(anim&&$("st"))$("st").textContent="";
+  if(!anim||cgReduced()){boot.textContent="";scr.classList.remove("booting");return}
+  var line="> "+cgT("accesare noosferă…")+" "+cgT("modul")+" "+cgT(CG_MODS[mod]).toUpperCase(),i=0,bin=cgBin(4);
+  scr.classList.remove("booting");void scr.offsetWidth;scr.classList.add("booting");boot.innerHTML='<small></small><span></span><i class="cg-bar"><b></b></i>';
+  var bs=boot.querySelector("small"),ls=boot.querySelector("span");bs.textContent=bin;
+  (function tick(){ls.textContent=line.slice(0,i+=2)+"_";if(i%6===0)bs.textContent=cgBin(4);if(i<line.length)cgShow.t=setTimeout(tick,14);else cgShow.t=setTimeout(function(){scr.classList.remove("booting");boot.textContent=""},460)})();
+}
+var CG_PULSE=null;
+function cgBin(n){var o=[];for(var k=0;k<n;k++){var b="";for(var j=0;j<8;j++)b+=Math.random()<.5?"0":"1";o.push(b)}return o.join(" ")}
+/* ritul de trezire: o dată pe sesiune, la prima deschidere a profilului; atingerea îl sare */
+function cgRite(){
+  if(cgReduced())return;try{if(sessionStorage.getItem("jh-cg-rite"))return;sessionStorage.setItem("jh-cg-rite","1")}catch(e){}
+  var cg=$("cg");if(!cg)return;
+  var L=["+++ "+cgT("RITUL DE TREZIRE")+" +++","> "+cgT("invocare spirit-mașină…")+" OK","> "+cgBin(3),"> "+cgT("verificare sigilii de puritate…")+" OK","> "+cgT("autentificare")+": "+(App.me?dn(App.me):"—")+" … "+cgT("ACCEPTAT"),"+++ "+cgT("LAUDĂ OMNISSIAHULUI")+" +++"];
+  var r=document.createElement("div");r.className="cg-rite";r.setAttribute("aria-hidden","true");r.innerHTML='<svg viewBox="0 0 64 64" class="cg-rgear"><use href="#cgGearPath"/><circle cx="32" cy="32" r="11" fill="#050a06" stroke="#7dff9e" stroke-width="2"/><circle cx="32" cy="32" r="4"/></svg><pre></pre>';
+  cg.appendChild(r);cg.classList.add("riting");
+  var pre=r.querySelector("pre"),li=0,ci=0,t;
+  function end(){clearTimeout(t);if(!r.isConnected)return;r.classList.add("out");cg.classList.remove("riting");cg.classList.add("awake");setTimeout(function(){r.remove();cg.classList.remove("awake")},650)}
+  r.addEventListener("click",end);
+  (function tick(){
+    if(li>=L.length){t=setTimeout(end,380);return}
+    ci+=3;var done=L.slice(0,li).join("\n"),curL=L[li].slice(0,ci);
+    pre.textContent=(done?done+"\n":"")+curL+"█";
+    if(ci>=L[li].length){li++;ci=0;t=setTimeout(tick,90)}else t=setTimeout(tick,16);
+  })();
+}
+var CG_LASTNAME=null;
+function cgSlate(){
+  var p=(App.players||[]).filter(function(x){return x.name===App.me})[0];
+  var nm=App.me?dn(App.me):"…",el=$("cgName");
+  if(CG_LASTNAME!==null&&CG_LASTNAME!==nm&&!cgReduced()){el.classList.remove("cg-glitch");void el.offsetWidth;el.classList.add("cg-glitch");el.setAttribute("data-t",nm)}
+  CG_LASTNAME=nm;el.textContent=nm;
+  $("cgArmy").textContent=App.isAdmin?cgT("Administrator al noosferei"):p&&p.army?[p.army,p.fd].filter(Boolean).join(" · ")+(p.warlordName?" · Warlord: "+p.warlordName:""):cgT("Nicio armată înregistrată");
+}
+function cgInit(){
+  if(App.isAdmin){var t=document.querySelector('#cgTabs [data-mod="id"]');if(t)t.hidden=true}
+  $("cgTabs").addEventListener("click",function(e){var b=e.target.closest("[data-mod]");if(b&&!b.classList.contains("on"))cgShow(b.getAttribute("data-mod"),true)});
+  var m="id";try{m=localStorage.getItem("jh-prof-mod")||"id"}catch(e){}
+  cgShow(m,false);cgSlate();
+  var scr=document.querySelector(".cg-screen");if(scr&&!cgReduced()){var bd=document.createElement("div");bd.className="cg-bin";bd.setAttribute("aria-hidden","true");var tx=[];for(var k=0;k<60;k++)tx.push(cgBin(3));bd.textContent=tx.join(" ");scr.insertBefore(bd,scr.firstChild)}
+  cgRite();
+  document.addEventListener("jh-names",cgSlate);
+}
 App.start(function(){
+  cgInit();
   dnInit();
-  App.onPlayers=function(){draw.apply(this,arguments);if(!App.isAdmin)dnEx()};
+  App.onPlayers=function(){draw.apply(this,arguments);if(!App.isAdmin)dnEx();cgSlate()};
   /* nume afișate schimbate: redesenează statisticile (numele adversarilor) */
   document.addEventListener("jh-names",function(){if(LAST_MS&&!App.isAdmin)drawMyStats(LAST_MS)});
   if(!App.isAdmin)App.watchMatches(function(ms){drawMyStats(ms);drawCPHistory(ms)});else{$("pst").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';}if(App.isAdmin)$("pcp").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';
@@ -137,7 +194,7 @@ App.start(function(){
     if(t.id==="warlordName"){cur.warlordName=t.value;return}
     if(t.id==="warlordExtraCP"){cur.warlordExtraCP=t.checked;return}
     var d=t.getAttribute&&t.getAttribute("data-d");
-    if(d){var i=cur.dets.indexOf(d);if(t.checked&&i<0)cur.dets.push(d);else if(!t.checked&&i>=0)cur.dets.splice(i,1);paint()}
+    if(d){CG_PULSE={n:d,on:t.checked};var i=cur.dets.indexOf(d);if(t.checked&&i<0)cur.dets.push(d);else if(!t.checked&&i>=0)cur.dets.splice(i,1);paint()}
   });
   $("pf").addEventListener("input",function(e){if(e.target.id==="warlordName")cur.warlordName=e.target.value});
   $("pf").addEventListener("click",function(e){

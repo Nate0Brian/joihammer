@@ -348,7 +348,7 @@ if("serviceWorker" in navigator)window.addEventListener("load",function(){naviga
   var last=null;
   document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button,[role=button],input[type=submit]");if(b){var r=b.getBoundingClientRect();last={el:b,x:r.left+r.width/2,y:r.top,t:Date.now()}}},true);
   function T(s){return window.JH_t?JH_t(s):s}
-  function reduced(){return window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches}
+  function reduced(){return !!window.JH_ANIM_REDUCED||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
   var KINDS=["seal","cog","aquila"];
   function next(){var i=0;try{i=(+localStorage.getItem("jh-svfx")||0)%3;localStorage.setItem("jh-svfx",String(i+1))}catch(e){}return KINDS[i]}
   function anchor(){

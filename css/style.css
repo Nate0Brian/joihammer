@@ -714,6 +714,8 @@ p.err:empty{display:none}
 .seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;text-align:center;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-weight:700}
 .seg input:checked+span{background:var(--btn);color:var(--btn-ink);border-color:var(--brass)}
 .seg input:focus-visible+span,.tf-fmt input:focus-visible+span{outline:2px solid var(--brass);outline-offset:2px}
+.dn-box h2{margin-top:6px}.dn-row{display:flex;gap:8px;align-items:center}.dn-row input{flex:1;min-width:0}.dn-row button{flex:none}
+.adm-user{display:block;color:var(--muted);font-size:12px;font-weight:600}
 .tf-fmt{display:grid;gap:6px}.tf-fmt label{position:relative;display:block}
 .tf-fmt label>span{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .tf-fmt b{display:block}.tf-fmt small{display:block;margin-top:2px;color:var(--muted);font-size:13px;line-height:1.35}

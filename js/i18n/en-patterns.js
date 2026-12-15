@@ -85,3 +85,59 @@ JH_EN_RXI([
   [/(?<![\p{L}])controlezi(?![\p{L}])/gu, "you control"],
   [/(?<![\p{L}])Controlezi(?![\p{L}])/gu, "You control"]
 ]);
+/* v43: Sector, Codex, ELO, onoruri, analiza cogitatorului, Meciul lunii, bătălii cu mai mulți jucători, mentor */
+(function(){
+  var LUNI={ianuarie:"January",februarie:"February",martie:"March",aprilie:"April",mai:"May",iunie:"June",iulie:"July",august:"August",septembrie:"September",octombrie:"October",noiembrie:"November",decembrie:"December"};
+  function mo(s){return s.replace(/^(\S+)/,function(w){return LUNI[w]||w})}
+  var ROLE={Atacator:"Attacker",Defender:"Defender"},ORD={primul:"first","al doilea":"second"};
+  JH_EN_RX([
+    [/^Pagina (\d+) \/ (\d+)$/, "Page $1 / $2"],
+    [/^· (\d+)V (\d+)E (\d+)Î · (\d+) (sistem|sisteme)$/, function(_,w,d,l,n){return "· "+w+"W "+d+"D "+l+"L · "+n+(n==="1"?" system":" systems")}],
+    [/^(\d+) (sistem|sisteme)$/, function(_,n){return n+(n==="1"?" system":" systems")}],
+    [/^domină cu (\d+) (sistem|sisteme)$/, function(_,n){return "dominates with "+n+(n==="1"?" system":" systems")}],
+    [/^Sezonul (\d+) · (\d+) din (\d+) sisteme cucerite$/, "Season $1 · $2 of $3 systems conquered"],
+    [/^Sezonul (\d+) · (\d+) \/ (\d+) sisteme cucerite$/, "Season $1 · $2 / $3 systems conquered"],
+    [/^Sezonul (\d+)$/, "Season $1"],
+    [/^👑 (.+) · (\d+) sisteme$/, "👑 $1 · $2 systems"],
+    [/^(.+), stăpânit de (.+)$/, "$1, held by $2"],
+    [/^Heraldica (.+)$/, "$1's heraldry"],
+    [/^din (azi|ieri|acum (\d+) zile)$/, function(_,a,n){return a==="azi"?"since today":a==="ieri"?"since yesterday":"for "+n+" days"}],
+    [/^acum (\d+) zile$/, "$1 days ago"],
+    [/^azi$/, "today"],[/^ieri$/, "yesterday"],
+    [/^Meciuri ignorate: (\d+)$/, "Ignored matches: $1"],
+    [/^Modificări manuale: (\d+)$/, "Manual changes: $1"],
+    [/^🔄 Pornește sezonul (\d+)$/, "🔄 Start season $1"],
+    [/^Toate sistemele devin libere; clasamentul sezonului (\d+) se păstrează în „Sezoanele trecute”\. Meciurile vechi rămân în ELO și statistici\.$/, "All systems become free; the standings of season $1 are kept under “Past seasons”. Old matches stay in ELO and statistics."],
+    [/^Bătălie 2 contra 2: câștigă echipa (\S+) \((.+)\)\.$/, "2 vs 2 battle: team $1 wins ($2)."],
+    [/^Încheiată · câștigă echipa (\S+)$/, "Finished · team $1 wins"],
+    [/^Încheiată · câștigă (.+)$/, "Finished · $1 wins"],
+    [/^Încheiată · remiză$/, "Finished · draw"],
+    [/^Votează meciul lunii (\S+ \d{4})$/, function(_,m){return "Vote for the match of the month: "+mo(m)}],
+    [/^Votul e deschis toată luna (\S+ \d{4})\. Poți să-l schimbi oricând\.$/, function(_,m){return "Voting is open all of "+mo(m)+". You can change it any time."}],
+    [/^⭐ Meciul lunii · (\S+ \d{4})$/, function(_,m){return "⭐ Match of the month · "+mo(m)}],
+    [/^Meciul lunii (\S+ \d{4}):$/, function(_,m){return "Match of the month "+mo(m)+":"}],
+    [/^🏆 Meciul lunii (\S+ \d{4})$/, function(_,m){return "🏆 Match of the month "+mo(m)}],
+    [/^Ratingul pornește de la 1200 și se schimbă după fiecare meci încheiat: câștigi mai mult când bați pe cineva mai bun\. Victoria cu sub 35% șanse e o surpriză \(\+25%\)\. Cine îl învinge pe liderul clasamentului încasează recompensa \(\+(\d+)\)\. Cifra mică: schimbarea din ultimele 5 meciuri\.$/, "Rating starts at 1200 and changes after every finished match: you gain more when you beat someone stronger. A win with under 35% odds is an upset (+25%). Whoever beats the leaderboard leader claims the bounty (+$1). Small number: change over the last 5 matches."],
+    [/^Locul (\d+) din (\d+)$/, "Place $1 of $2"],
+    [/^Locul (\d+) din (\d+) · 🎯 ai recompensă pe cap$/, "Place $1 of $2 · 🎯 you have a bounty on your head"],
+    [/^Cel mai bun: (\d+)$/, "Best: $1"],
+    [/^Ca (Atacator|Defender) ai (\d+)% victorii, ca (Atacator|Defender) doar (\d+)%\.$/, function(_,a,x,b,y){return "As "+ROLE[a]+" you win "+x+"%, as "+ROLE[b]+" only "+y+"%."}],
+    [/^Cu (.+) ai cele mai bune rezultate: (\d+)% victorii din (\d+) meciuri\.$/, "With $1 you get your best results: $2% wins out of $3 matches."],
+    [/^Câștigi (\d+)% din meciuri când joci (primul|al doilea), față de (\d+)% (primul|al doilea)\.$/, function(_,a,p,b,q){return "You win "+a+"% of matches when you go "+ORD[p]+", compared to "+b+"% going "+ORD[q]+"."}],
+    [/^(.+) te-a învins de (\d+) ori din (\d+) meciuri\.$/, "$1 has beaten you $2 times out of $3 matches."],
+    [/^Când pierzi, pierzi la doar ([\d.]+) VP în medie: meciuri strânse\.$/, "When you lose, you lose by only $1 VP on average: close matches."],
+    [/^Victoriile tale sunt categorice: \+([\d.]+) VP în medie\.$/, "Your wins are decisive: +$1 VP on average."],
+    [/^În rundele 4–5 pierzi în medie ([\d.]+) VP față de adversari\.$/, "In rounds 4–5 you lose $1 VP on average against your opponents."],
+    [/^În rundele 4–5 câștigi în medie ([\d.]+) VP în plus față de adversari\.$/, "In rounds 4–5 you gain $1 VP more than your opponents on average."],
+    [/^Cogitatorul are nevoie de cel puțin 3 bătălii încheiate ca să tragă concluzii \(acum: (\d+)\)\.$/, "The cogitator needs at least 3 finished battles to draw conclusions (now: $1)."],
+    [/^Stilul tău e echilibrat: cogitatorul nu găsește încă tipare clare în cele (\d+) bătălii\.$/, "Your style is balanced: the cogitator can't find clear patterns yet in your $1 battles."],
+    [/^Culorile și simbolurile tradiționale ale armatei (.+)\. Apar lângă numele tău în meciuri, în clasament, pe TV și în Codex\.$/, "The traditional colours and symbols of the $1 army. They appear next to your name in matches, in the standings, on the TV and in the Codex."],
+    [/^(.+) · (\d+) (bătălie|bătălii)$/, function(_,n,k){return n+" · "+k+(k==="1"?" battle":" battles")}],
+    [/^(✓ )?(\d+)\/3 bătălii$/, "$1$2/3 battles"],
+    [/^(\d+) (bătălie|bătălii)$/, function(_,k){return k+(k==="1"?" battle":" battles")}],
+    [/^(\d+) (meci|meciuri)$/, function(_,k){return k+(k==="1"?" match":" matches")}],
+    [/^Runda (\d+)\/5$/, "Round $1/5"],
+    [/^ELO (\d+) · șansele tale (\d+)%$/, "ELO $1 · your odds $2%"]
+  ]);
+})();
+JH_EN_RX([[/^✠ (.+) ✠$/, function(m,n){return n==="Sectorul JoiHammer"?"✠ The JoiHammer Sector ✠":m}]]);

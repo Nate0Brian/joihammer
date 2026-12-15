@@ -549,7 +549,7 @@ function cpViewSide(){var o=cpOwnSide();return cpView||o||"a"}
 function cpCanSwitch(){var o=cpOwnSide();return App.isAdmin||!o}
 function cpRoundVP(ps,r){return (ps.log||[]).reduce(function(a,e){return a+(e.k==="cpvp"&&e.r===r?e.v:0)},0)}
 function cpRoundsHtml(ps){var cur=M.turn>=10?6:rd();return '<div class="cpx-rounds">'+[1,2,3,4,5].map(function(r){return '<span class="'+(r===cur?'cur':'')+'"><small>R'+r+'</small><b>'+cpRoundVP(ps,r)+'</b></span>'}).join("")+'</div>'}
-function cpBoardSide(s){var ps=PS(s),act=M.status==="active"&&actS()===s,cp=isCPMatch(M);return '<div class="cpx-p cpx-'+s+(act?' act':'')+'"><span class="cpx-name">'+(act?'▶ ':'')+esc(dn(P(s).name))+(App.me===M[s]?' <small>(tu)</small>':'')+'</span><span class="cpx-vp">'+matchScore(ps)+'<small> VP</small></span><span class="cpx-cp">'+cpOf(ps,s)+' CP'+(cp?'':' · <small>P '+sums(ps,"pri")+' · S '+sums(ps,"sec")+(ps.br?' · +10':'')+'</small>')+'</span>'+(!cp&&M.atk?'<span class="cpx-role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</div>'}
+function cpBoardSide(s){var ps=PS(s),act=M.status==="active"&&actS()===s,cp=isCPMatch(M);return '<div class="cpx-p cpx-'+s+(act?' act':'')+'"><span class="cpx-name">'+(act?'▶ ':'')+(window.JHH?JHH.of(M[s],22,"cpx-her",P(s).army):"")+esc(dn(P(s).name))+(App.me===M[s]?' <small>(tu)</small>':'')+'</span><span class="cpx-vp">'+matchScore(ps)+'<small> VP</small></span><span class="cpx-cp">'+cpOf(ps,s)+' CP'+(cp?'':' · <small>P '+sums(ps,"pri")+' · S '+sums(ps,"sec")+(ps.br?' · +10':'')+'</small>')+'</span>'+(!cp&&M.atk?'<span class="cpx-role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</div>'}
 /* turneu: numărul mesei + runda, și timer-ul rundei pornit de admin (din documentul turneului) */
 var TOUR=null,TOUR_SUB=null;
 function tourExtra(m){var tb=tableOf(m);return (tb?' · <b>Masa '+tb+'</b>':'')+(m.ri!=null?' · Runda '+(m.ri+1):'')}
@@ -812,6 +812,7 @@ function render(){
   }
   if(m.status==="declined"||m.status==="cancelled"){$("box").innerHTML=h+'<div class="banner">'+(m.status==="cancelled"?"Meciul a fost anulat.":"Invitația a fost refuzată sau anulată.")+'</div>';return}
 
+  if(window.JHE&&m.type!=="campaign"&&((m.status==="active"&&!started)||m.status==="done"))h+=JHE.matchHtml(m,render);
   var head=h;
   if(cpPlay){cpRender(head);return}
   h='<div class="banner">'+(started||m.status!=="active"?'<div class="bigsc">'+matchScore(m.sa)+' – '+matchScore(m.sb)+'</div>':'');
@@ -913,7 +914,7 @@ function go(a,el){
     if(!confirm("Închei meciul cu scorul "+va+" – "+vb+"?"))return;
     var kk=isCPMatch(M)?"cpvp":"pri",pa=JSON.parse(JSON.stringify(PS("a"))),pb=JSON.parse(JSON.stringify(PS("b")));
     [[pa,va],[pb,vb]].forEach(function(x){var d=x[1]-matchScore(x[0]);if(d)x[0].log.push({k:kk,v:d,l:"Corecție admin · scor de pe hârtie",r:rd(),f:false,t:M.turn||0})});
-    upd({sa:pa,sb:pb,status:"done",winner:w,fta:va,ftb:vb,paper:true}).then(afterDone);return;
+    upd({sa:pa,sb:pb,status:"done",doneAt:Date.now(),winner:w,fta:va,ftb:vb,paper:true}).then(afterDone);return;
   }
   if(a==="campaign-upgrades-save"){try{saveCampaignUpgrades(s)}catch(e){alert(e.message||e)}return}
   if(a==="campaign-orders-save"){try{saveCampaignOrders()}catch(e){alert(e.message||e)}return}
@@ -935,9 +936,9 @@ function go(a,el){
   if(a==="back"){undoTurn();return}
   if(a==="reopen"){upd({status:"active",winner:null,pw:null,pBy:null});return}
   if(a==="del"){if(confirm("Ștergi meciul definitiv?"))App.db.collection("matches").doc(mid).delete().then(function(){location.href="index.html"}).catch(fail);return}
-  if(a==="finish"){var f=verdict();upd({status:"done",winner:f.w,fta:f.ta,ftb:f.tb}).then(afterDone);return}
+  if(a==="finish"){var f=verdict();upd({status:"done",doneAt:Date.now(),winner:f.w,fta:f.ta,ftb:f.tb}).then(afterDone);return}
   if(a==="propose"){var q=verdict();upd({status:"confirm",pw:q.w,pBy:App.me===M.b?"b":"a",pta:q.ta,ptb:q.tb});return}
-  if(a==="confirm"){upd({status:"done",winner:M.pw,fta:M.pta,ftb:M.ptb}).then(afterDone);return}
+  if(a==="confirm"){upd({status:"done",doneAt:Date.now(),winner:M.pw,fta:M.pta,ftb:M.ptb}).then(afterDone);return}
   if(a==="contest"||a==="withdraw"){upd({status:"active",pw:null,pBy:null,early:false});return}
   if(a==="cancel"){if(confirm(isCPMatch(M)?"Anulezi complet partida Combat Patrol? Nu va fi înregistrată ca rezultat.":"Anulezi meciul? Nu se va număra în statistici și dispare din Live."))upd({status:"cancelled",pw:null,pBy:null,early:false});return}
   if(a==="early"){var e=verdict();if(confirm("Oprești jocul cu scorul curent ("+e.ta+" – "+e.tb+")? Adversarul trebuie să confirme scorul."))upd({status:"confirm",pw:e.w,pBy:App.me===M.b?"b":"a",pta:e.ta,ptb:e.tb,early:true});return}

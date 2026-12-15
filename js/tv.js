@@ -32,7 +32,7 @@ function tvRender(){
     var picks=TT.cpPicks||{};
     h+='<h2>Înscriere</h2><div class="tv-pairs">'+TT.players.map(function(n){return '<div class="tv-pair reg"><span class="tv-n">'+esc(dn(n))+'</span><span class="tv-s">'+(picks[n]?'✓ '+esc(picks[n].patrolName||""):'încă nu a ales')+'</span></div>'}).join("")+'</div>';
   }else{
-    if(TT.status==="done"){var aw=Tourney.awards(TT,TMS);h+='<div class="tv-win">🏆 Câștigător: <b>'+esc(dn(TT.winner))+'</b>'+(aw.fair.who.length?'<span>🤝 Fair Play: '+esc(dnList(aw.fair.who))+'</span>':'')+(aw.paint.who.length?'<span>🎨 Best Painted: '+esc(dnList(aw.paint.who))+'</span>':'')+'</div>'}
+    if(TT.status==="done"){var aw=Tourney.awards(TT,TMS);h+='<div class="tv-win">🏆 Câștigător: '+(window.JHH?JHH.of(TT.winner,30):'')+'<b>'+esc(dn(TT.winner))+'</b>'+(window.JHCrown?'<button type="button" class="sm tv-crown-btn" id="tvCrown">👑 Ceremonia de încoronare</button>':'')+(aw.fair.who.length?'<span>🤝 Fair Play: '+esc(dnList(aw.fair.who))+'</span>':'')+(aw.paint.who.length?'<span>🎨 Best Painted: '+esc(dnList(aw.paint.who))+'</span>':'')+'</div>'}
     h+='<div class="tv-grid"><section>'+(TT.status==="done"?'':tvRound())+'</section><section>'+tvStandings()+'</section></div>';
   }
   var before={};[].forEach.call(document.querySelectorAll(".tv-st tr[data-n]"),function(r){before[r.getAttribute("data-n")]=r.getBoundingClientRect().top});
@@ -44,6 +44,7 @@ function tvRender(){
   });
   tvFxCheck();
   tvTicker();
+  if($("tvCrown"))$("tvCrown").onclick=tvCrown;
   $("tvFs").onclick=function(){var d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen()};
 }
 /* știri: comparăm meciurile cu starea anterioară și scriem ce s-a întâmplat */
@@ -81,10 +82,22 @@ function tvList(){
 }
 setInterval(function(){if(TT&&document.querySelector(".tv-flash,.tv-row-flash,.tv-just-done"))tvRender()},2700);
 /* perechile rundei noi și podiumul de final, pe tot ecranul (doar ce se întâmplă cât TV-ul e deschis) */
+/* încoronarea: campionul (+ podium) cu heraldica fiecăruia; pornește singură la final și se poate relua din banner */
+function tvCrown(){
+  if(!TT||TT.status!=="done"||!window.JHCrown)return;
+  var places;
+  if((TT.fmt||"elim")==="elim"){places=[{u:TT.winner,sub:"Câștigător"}];var fin=TT.rounds[TT.rounds.length-1],m=fin&&fin.ents[0]&&TMS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==TT.winner)places.push({u:lo,sub:"Finalist"})}}
+  else{places=Tourney.standings(TT,TMS).slice(0,3).map(function(s){return {u:s.n,sub:s.pts+" puncte"}});if(TT.winner&&places.length&&places[0].u!==TT.winner)places.unshift({u:TT.winner,sub:"Câștigător"})}
+  var aw=Tourney.awards(TT,TMS),extra=[];
+  if(aw.paint.who.length)extra.push('🎨 Best Painted: <b>'+esc(dnList(aw.paint.who))+'</b>');
+  if(aw.fair.who.length)extra.push('🤝 Fair Play: <b>'+esc(dnList(aw.fair.who))+'</b>');
+  JHCrown.play({title:TT.name,places:places,extra:extra});
+}
 function tvFxCheck(){
   if(!TT||!window.JHFX)return;
   var cur={r:TT.rounds.length,done:TT.status==="done"},p=TV_LAST;
-  if(p&&cur.done&&!p.done){
+  if(p&&cur.done&&!p.done&&window.JHCrown){tvCrown()}
+  else if(p&&cur.done&&!p.done){
     var top;
     if((TT.fmt||"elim")==="elim"){top=[{n:dn(TT.winner),sub:"Câștigător"}];var fin=TT.rounds[TT.rounds.length-1],m=fin&&fin.ents[0]&&TMS[fin.ents[0].m];if(m&&m.status==="done"){var lo=m.winner==="a"?m.b:m.a;if(lo&&lo!==TT.winner)top.push({n:dn(lo),sub:"Finalist"})}}
     else top=Tourney.standings(TT,TMS).slice(0,3).map(function(s){return {n:dn(s.n),sub:s.pts+" p"}});

@@ -87,6 +87,14 @@ App.start(function(){
   $("login").classList.add("hidden");$("dash").classList.remove("hidden");
   if(window.JHServo)JHServo.init();
   App.watchMatches(draw);
+  if(window.JHL)JHL.motmMount($("motm"),$("motmSec"));
+  /* bătăliile cu 3–4 jucători în care sunt invitat sau care sunt în desfășurare */
+  if(!App.isAdmin)App.db.collection("multi").where("players","array-contains",App.me).onSnapshot(function(s){
+    var L=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(m){return m.status==="invited"||m.status==="active"}).sort(function(x,y){return y.n-x.n});
+    $("mxSec").hidden=!L.length;
+    $("mxl").innerHTML=L.map(function(m){var need=m.status==="invited"&&(m.accepted||[]).indexOf(App.me)<0;return '<a class="card rowlink mx-row'+(need?' need':'')+'" href="multi.html?id='+encodeURIComponent(m.id)+'"><b>'+(m.mode==="teams"?"2 contra 2":"Free-for-all")+' · '+(m.game==="cp"?"Combat Patrol":"Warhammer 40K")+'</b><span class="mx-hs">'+m.players.map(function(u){return (window.JHH?JHH.of(u,20):"")+'<span>'+esc(dn(u))+'</span>'}).join('<i>·</i>')+'</span><span>'+(need?'<b class="mx-need">Invitație: te așteaptă răspunsul tău</b>':m.status==="invited"?"Se așteaptă ceilalți jucători":m.round>=1&&m.round<=5?"Runda "+m.round+"/5":m.round>5?"Se încheie":"Pregătire")+'</span></a>'}).join("");
+  },function(){});
+  if(window.JHS)JHS.homeMount($("sect"),$("sectSec"));
   /* nume afișate schimbate: redesenează Home */
   document.addEventListener("jh-names",function(){if(MS.length)draw(MS)});
   App.db.collection("tournaments").where("players","array-contains",App.me).onSnapshot(function(s){

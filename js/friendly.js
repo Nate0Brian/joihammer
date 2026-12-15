@@ -3,6 +3,14 @@ function drawForm(){
   var cur=$("opp").value;
   $("opp").innerHTML='<option value="">Alege adversarul…</option>'+App.players.filter(function(p){return p.name!==App.me}).sort(function(x,y){return dn(x.name).localeCompare(dn(y.name),"ro",{sensitivity:"base"})}).map(function(p){return '<option value="'+esc(p.name)+'">'+esc(dn(p.name))+'</option>'}).join("");
   if(cur)$("opp").value=cur;
+  drawSug();
+}
+/* adversari propuși (ELO apropiat, de mult nejucați); atingerea alege adversarul */
+function drawSug(){
+  if(!window.JHE||App.isAdmin||!$("sug"))return;
+  if(!JHE.state().ready){JHE.whenReady(drawSug);return}
+  var h=JHE.suggestHtml(App.me);$("sugW").hidden=!h;$("sug").innerHTML=h;
+  var cur=$("opp").value;[].forEach.call(document.querySelectorAll(".elo-sg"),function(b){b.classList.toggle("on",b.getAttribute("data-opp")===cur)});
 }
 function drawList(ms){
   MS=ms;
@@ -30,6 +38,9 @@ App.start(function(){
   /* nume afișate schimbate: redesenează lista de adversari și invitațiile */
   document.addEventListener("jh-names",function(){drawForm();if(MS.length)drawList(MS)});
   $("send").onclick=send;
+  $("sug").addEventListener("click",function(e){var b=e.target.closest(".elo-sg");if(!b)return;$("opp").value=b.getAttribute("data-opp");drawSug();$("opp").classList.remove("pick-flash");void $("opp").offsetWidth;$("opp").classList.add("pick-flash")});
+  $("opp").addEventListener("change",drawSug);
+  if(App.isAdmin&&$("multiCta"))$("multiCta").hidden=true;
   [].forEach.call(document.querySelectorAll('input[name="fg"]'),function(r){r.onchange=function(){$("twl").hidden=this.value==="cp";$("send").textContent=this.value==="cp"?"Trimite invitația Combat Patrol":"Trimite invitația"}});
   $("list").addEventListener("click",function(e){
     var el=e.target.closest("button[data-act]");if(!el)return;

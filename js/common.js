@@ -64,7 +64,7 @@ App.start=function(cb,onOut){
       var nm={};s.docs.forEach(function(d){var v=String((d.data()||{}).displayName||"").replace(/\s+/g," ").trim();if(v)nm[d.id]=v});
       var namesChanged=JSON.stringify(nm)!==JSON.stringify(App.DN);App.DN=nm;try{localStorage.setItem("jh-dn",JSON.stringify(nm))}catch(x){}
       /* adminii nu joacă: un eventual profil „admin” rămas din versiunile vechi nu apare în liste */
-      App.players=s.docs.filter(function(d){return d.id!=="admin"}).map(function(d){var x=d.data();return {name:d.id,army:x.army||"",det:x.det||"",dets:x.dets||[],fd:x.fd||FDS[0],warlordName:x.warlordName||"",warlordExtraCP:!!x.warlordExtraCP}}).sort(function(a,b){return a.name<b.name?-1:1});
+      App.players=s.docs.filter(function(d){return d.id!=="admin"}).map(function(d){var x=d.data();return {name:d.id,army:x.army||"",det:x.det||"",dets:x.dets||[],fd:x.fd||FDS[0],warlordName:x.warlordName||"",warlordExtraCP:!!x.warlordExtraCP,her:x.her||null,mentor:x.mentor||""}}).sort(function(a,b){return a.name<b.name?-1:1});
       App.onPlayers();
       if(namesChanged)document.dispatchEvent(new Event("jh-names"));
     },function(e){failAt("players — ascultare listă jucători",e)});
@@ -110,6 +110,7 @@ App.nav=function(){
     ["rules.html","Rules","▤","primary"],
     ["stratagems.html","Strats","✦","primary"],
     ["friendly.html","Friendly","⚔","more"],
+    ["multi.html","Multi Battle","⁂","more"],
     ["tournaments.html","Tournaments","♜","more"],
     ["watch.html","Live","◉","more"],
     ["missions.html","Missions","◇","more"],
@@ -117,7 +118,10 @@ App.nav=function(){
     ["stats.html","Leaderboard","▥","more"],
     ["army-stats.html","Army Stats","♙","more"],
     ["dominatus.html","Dominatus","✠","more"],
-    ["profile.html","Profile","◉","more"]
+    ["sector.html","Sector","✧","more"],
+    ["codex.html","Codex","❦","more"],
+    ["profile.html","Profile","◉","more"],
+    ["ghid.html","Guide","?","more"]
   ];
   if(App.isAdmin)items.push(["admin.html","Admin","⚙","more"]);
   var primary=items.filter(function(x){return x[3]==="primary"});

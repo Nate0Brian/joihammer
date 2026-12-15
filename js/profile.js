@@ -168,7 +168,7 @@ function cgSlate(){
   var p=(App.players||[]).filter(function(x){return x.name===App.me})[0];
   var nm=App.me?dn(App.me):"…",el=$("cgName");
   if(CG_LASTNAME!==null&&CG_LASTNAME!==nm&&!cgReduced()){el.classList.remove("cg-glitch");void el.offsetWidth;el.classList.add("cg-glitch");el.setAttribute("data-t",nm)}
-  CG_LASTNAME=nm;el.textContent=nm;
+  CG_LASTNAME=nm;el.textContent=nm;if(window.JHH&&App.me&&!App.isAdmin)$("cgHer").innerHTML=JHH.of(App.me,58);
   $("cgArmy").textContent=App.isAdmin?cgT("Administrator al noosferei"):p&&p.army?[p.army,p.fd].filter(Boolean).join(" · ")+(p.warlordName?" · Warlord: "+p.warlordName:""):cgT("Nicio armată înregistrată");
 }
 function cgInit(){
@@ -183,7 +183,9 @@ function cgInit(){
 App.start(function(){
   cgInit();
   dnInit();
-  App.onPlayers=function(){draw.apply(this,arguments);if(!App.isAdmin)dnEx();cgSlate()};
+  App.onPlayers=function(){draw.apply(this,arguments);if(!App.isAdmin)dnEx();cgSlate();herDraw();legDraw();mentDraw()};
+  ucPrefPaint();if(window.JHE)JHE.whenReady(mentDraw);
+  if(!App.isAdmin&&window.JHL)JHL.ready(legDraw);
   /* nume afișate schimbate: redesenează statisticile (numele adversarilor) */
   document.addEventListener("jh-names",function(){if(LAST_MS&&!App.isAdmin)drawMyStats(LAST_MS)});
   if(!App.isAdmin)App.watchMatches(function(ms){drawMyStats(ms);drawCPHistory(ms)});else{$("pst").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';}if(App.isAdmin)$("pcp").innerHTML='<p class="empty">Contul de admin nu joacă meciuri.</p>';
@@ -224,3 +226,40 @@ App.start(function(){
     b.onclick=function(){if(!on)JH_setAnim(b.getAttribute("data-anim")==="reduced")};
   });
 })();
+
+/* Heraldica: editor în Identitate; se redesenează doar când se schimbă armata sau heraldica salvată (nu pierde selecția în curs) */
+var HER_SIG=null;
+function herDraw(){
+  if(App.isAdmin||!window.JHH)return;
+  var p=(App.players||[]).filter(function(x){return x.name===App.me})[0];if(!p)return;
+  var sig=p.army+"|"+JSON.stringify(p.her||null);if(sig===HER_SIG)return;HER_SIG=sig;
+  $("herBox").hidden=false;
+  $("herArmy").textContent=p.army?"Culorile și simbolurile tradiționale ale armatei "+p.army+". Apar lângă numele tău în meciuri, în clasament, pe TV și în Codex.":"Alege întâi armata în Forțe. Până atunci porți heraldica Imperiului.";
+  JHH.picker($("her"),p.army,p.her,function(h){App.db.collection("players").doc(App.me).update({her:h}).then(function(){if(App.saved)App.saved()}).catch(function(e){if(App.saveFailed)App.saveFailed();fail(e)})});
+}
+
+/* Arhive: rating ELO, onoruri și analiza cogitatorului (calculate din toate meciurile încheiate) */
+function legDraw(){
+  if(App.isAdmin||!window.JHL||!JHE.state().ready)return;
+  $("legBox").hidden=false;
+  $("pelo").innerHTML=JHL.eloCardHtml(App.me);
+  $("phon").innerHTML=JHL.honoursHtml(App.me);
+  $("pana").innerHTML=JHL.analysisHtml(App.me);
+}
+
+/* Mentor: jucătorul își alege singur mentorul (câmp în propriul document players/{u}); vede și cine l-a ales pe el */
+function mentDraw(){
+  if(App.isAdmin||!$("mentBox"))return;
+  var me=(App.players||[]).filter(function(p){return p.name===App.me})[0];if(!me)return;
+  $("mentBox").hidden=false;
+  var apps=(App.players||[]).filter(function(p){return p.mentor===App.me}),g=function(u){return window.JHE&&JHE.state().ready?JHE.games(u):null};
+  var cur=me.mentor||"";
+  $("ment").innerHTML='<div class="ment-row">'+(cur?'<span class="ment-cur">'+(window.JHH?JHH.of(cur,34):"")+'<span><small>Mentorul tău</small><b>'+esc(dn(cur))+'</b></span></span>':'<span class="sub">Nu ai ales încă un mentor.</span>')
+    +'<select id="mentSel" aria-label="Alege mentorul"><option value="">— fără mentor —</option>'+(App.players||[]).filter(function(p){return p.name!==App.me&&p.mentor!==App.me}).map(function(p){var n=g(p.name);return '<option value="'+esc(p.name)+'"'+(p.name===cur?" selected":"")+'>'+esc(dn(p.name))+(n!=null?" · "+n+(n===1?" bătălie":" bătălii"):"")+'</option>'}).join("")+'</select><button type="button" id="mentGo" class="sm">Salvează</button></div>'
+    +(apps.length?'<div class="ment-apps"><small>Ucenicii tăi</small>'+apps.map(function(p){var n=g(p.name);return '<span>'+(window.JHH?JHH.of(p.name,26):"")+esc(dn(p.name))+(n!=null?' <small>'+(n>=3?'✓ ':'')+Math.min(n,3)+'/3 bătălii</small>':'')+'</span>'}).join("")+'</div>':'');
+}
+function ucPrefPaint(){var p=window.JHUcenic?JHUcenic.pref():null;try{p=localStorage.getItem("jh-ucenic")}catch(e){}p=p||"auto";[].forEach.call(document.querySelectorAll("#ucPref [data-uc]"),function(b){b.classList.toggle("on",b.getAttribute("data-uc")===p);b.classList.toggle("ghost",b.getAttribute("data-uc")!==p)})}
+document.addEventListener("click",function(e){
+  if(e.target.closest("#mentGo")){var v=$("mentSel").value;App.db.collection("players").doc(App.me).update({mentor:v}).then(function(){if(App.saved)App.saved()}).catch(function(x){if(App.saveFailed)App.saveFailed();fail(x)});return}
+  var u=e.target.closest("#ucPref [data-uc]");if(u){var v2=u.getAttribute("data-uc");try{if(v2==="auto")localStorage.removeItem("jh-ucenic");else localStorage.setItem("jh-ucenic",v2)}catch(x){}ucPrefPaint();if(App.saved)App.saved()}
+});

@@ -47,7 +47,9 @@ function render(){
   }).join("")+'</table></div>':'<p class="empty">Nu ai încă meciuri încheiate.</p>';
   [].forEach.call(document.querySelectorAll("#flt button"),function(b){b.classList.toggle("on",b.getAttribute("data-f")===flt)});
 }
+function paintElo(){if(window.JHE&&$("elo"))$("elo").innerHTML=JHE.boardHtml()}
 App.start(function(){
+  if(window.JHE){JHE.whenReady(paintElo);App.onPlayers=paintElo;document.addEventListener("jh-names",paintElo)}
   $("flt").addEventListener("click",function(e){var b=e.target.closest("button[data-f]");if(b){flt=b.getAttribute("data-f");render()}});
   App.db.collection("matches").where("status","==","done").onSnapshot(function(s){D=s.docs.map(function(d){return Object.assign({id:d.id},d.data())});render()},fail);
   App.db.collection("tournaments").onSnapshot(function(s){TS=s.docs.map(function(d){return d.data()});render()},fail);

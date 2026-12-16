@@ -141,3 +141,30 @@ JH_EN_RXI([
   ]);
 })();
 JH_EN_RX([[/^✠ (.+) ✠$/, function(m,n){return n==="Sectorul JoiHammer"?"✠ The JoiHammer Sector ✠":m}]]);
+
+/* v44: dashboard admin */
+JH_EN_RX([
+  [/^(\d+) admini$/, "$1 admins"],
+  [/^(\d+) (jucători|admini)$/, function(_,n,w){return n+(w==="admini"?" admins":" players")}],
+  [/^În desfășurare de (\d+) zile$/, "In progress for $1 days"],
+  [/^Invitație fără răspuns de (\d+) zile$/, "Invitation unanswered for $1 days"],
+  [/^(\d+) din (\d+) meciuri$/, "$1 of $2 matches"],
+  [/^🗑 Șterge selecția \((\d+)\)$/, "🗑 Delete selection ($1)"],
+  [/^Arată mai multe \((\d+)\)$/, "Show more ($1)"],
+  [/^acum (\d+) min$/, "$1 min ago"],[/^acum (\d+) h$/, "$1 h ago"],
+  [/^Ștergi definitiv (\d+) meciuri\?$/, "Permanently delete $1 matches?"],
+  [/^Meciul e încheiat: dispare și din ELO, onoruri, Sector și Codex\.$/, "The match is finished: it also disappears from ELO, honours, the Sector and the Codex."],
+  [/^(\d+) dintre ele sunt încheiate: dispar și din ELO, onoruri, Sector și Codex\.$/, "$1 of them are finished: they also disappear from ELO, honours, the Sector and the Codex."],
+  [/^(\d+) meciuri șterse\.$/, "$1 matches deleted."],
+  [/^Ștergi turneul „(.+)” și toate cele (\d+) meciuri ale lui\?$/, "Delete the tournament “$1” and all its $2 matches?"],
+  [/^Resetezi toate voturile pentru Meciul lunii (.+)\?$/, "Reset all votes for the Match of the month $1?"],
+  [/^Face parte din turneul „(.+)”\. Șterge turneul din tab-ul Competiții\.$/, "It belongs to the tournament “$1”. Delete the tournament from the Competitions tab."],
+  [/^Parola nouă pentru (.+) \(minim 6 caractere\):$/, "New password for $1 (at least 6 characters):"],
+  [/^(\d+) (vot|voturi)$/, function(_,n){return n+(n==="1"?" vote":" votes")}],
+  [/^Versiunea aplicației: (.+)$/, "App version: $1"]
+]);
+JH_EN_RX([
+  [/^(\d+) deschis$/, "$1 open"],[/^(\d+) deschise$/, "$1 open"],
+  [/^ultimul: acum (\d+) zile$/, "last: $1 days ago"],[/^ultimul: acum (\d+) h$/, "last: $1 h ago"],[/^ultimul: acum (\d+) min$/, "last: $1 min ago"],[/^ultimul: ieri$/, "last: yesterday"],
+  [/^mentor: (.+)$/, "mentor: $1"],[/^ELO (\d+)$/, "ELO $1"],[/^faza: (.+)$/, "phase: $1"],[/^conduce: (.+)$/, "leading: $1"]
+]);

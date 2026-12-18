@@ -47,205 +47,205 @@
   "primaries": {
     "Battlefield Dominance": {
       "r": [
-        "T R1–2 · 2VP: controlezi mai multe objectives decât adversarul",
-        "C · 3VP / objective controlat",
-        "C · +2VP / objective (fără home) dacă controlezi și home-ul tău"
+        "T R1–2 · 2 VP dacă controlezi mai multe obiective decât adversarul.",
+        "C · 3 VP pentru fiecare obiectiv pe care îl controlezi.",
+        "C · Bonus: +2 VP pentru fiecare obiectiv controlat în afară de cel de acasă, dacă îl controlezi și pe obiectivul tău de acasă."
       ]
     },
     "Immovable Object": {
       "r": [
-        "T · 3VP: controlezi un central objective",
-        "C R2–4 · 5VP / objective (fără home)",
-        "T R5 · 5VP / objective (fără home)"
+        "T · 3 VP dacă controlezi cel puțin un obiectiv central.",
+        "C R2–4 · 5 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă.",
+        "T R5 · 5 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă."
       ]
     },
     "Determined Acquisition": {
       "r": [
-        "T · 2VP / objective nou controlat (fără home)",
-        "C · 3VP / objective controlat",
-        "C · +3VP / objective din teritoriul adversarului"
+        "T · 2 VP pentru fiecare obiectiv pe care ai început să-l controlezi în tura asta, fără obiectivul tău de acasă.",
+        "C · 3 VP pentru fiecare obiectiv pe care îl controlezi.",
+        "C · Bonus: +3 VP pentru fiecare obiectiv controlat care se află în teritoriul adversarului."
       ]
     },
     "Purge and Secure": {
       "r": [
-        "T · 3VP: inamic distrus de o unitate a ta aflată lângă un objective, SAU inamic care a început tura lângă un objective distrus",
-        "C · 4VP / objective (fără home)",
-        "T · 3VP: controlezi un objective nou (fără home)"
+        "T · 3 VP dacă în tura asta o unitate de-a ta aflată în raza unui obiectiv a distrus o unitate inamică, SAU ai distrus o unitate inamică ce începuse tura în raza unui obiectiv.",
+        "C · 4 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă.",
+        "T · 3 VP dacă în tura asta ai preluat controlul unui obiectiv nou, fără obiectivul tău de acasă."
       ]
     },
     "Inescapable Dominion": {
       "r": [
-        "T · 4VP: controlezi 3+ objectives",
-        "C R2+ · 5VP: 2+ objectives",
-        "C R2+ · 4VP: mai multe objectives decât adversarul",
-        "F · 5VP: controlezi home-ul adversarului"
+        "T · 4 VP dacă controlezi cel puțin 3 obiective.",
+        "C R2+ · 5 VP dacă controlezi cel puțin 2 obiective.",
+        "C R2+ · 4 VP dacă controlezi mai multe obiective decât adversarul.",
+        "F · 5 VP dacă controlezi obiectivul de acasă al adversarului."
       ]
     },
     "Unstoppable Force": {
       "r": [
-        "T · 3VP: o unitate inamică distrusă",
-        "C · 4VP / objective (fără home)",
-        "T · 3VP: controlezi un objective nou (fără home)",
-        "F · 5VP: controlezi un central objective"
+        "T · 3 VP dacă în tura asta ai distrus cel puțin o unitate inamică.",
+        "C · 4 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă.",
+        "T · 3 VP dacă în tura asta ai preluat controlul unui obiectiv nou, fără obiectivul tău de acasă.",
+        "F · 5 VP dacă controlezi un obiectiv central."
       ]
     },
     "Meatgrinder": {
       "r": [
-        "T · 3VP: o unitate inamică distrusă",
-        "C · 4VP: 1+ objective (fără home)",
-        "T R2+ · 5VP: ai distrus mai multe unități decât ți-au distrus ei în tura lor",
-        "T R2+ · 5VP: controlezi home-ul adversarului"
+        "T · 3 VP dacă în tura asta ai distrus cel puțin o unitate inamică.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "T R2+ · 5 VP dacă în tura asta ai distrus mai multe unități decât ți-a distrus adversarul în tura lui.",
+        "T R2+ · 5 VP dacă controlezi obiectivul de acasă al adversarului."
       ]
     },
     "Punishment": {
-      "a": "Start tură: alegi 1–3 unități inamice (lângă objectives și/sau care ți-au distrus unități) = condemned, până la următoarea ta tură.",
+      "a": "La începutul turei tale: alegi 1–3 unități inamice aflate în raza unor obiective și/sau care ți-au distrus unități. Ele devin „condemned” până la următoarea ta tură.",
       "r": [
-        "T (orice tură) · 5VP: o unitate condemned a părăsit câmpul",
-        "C · 4VP: 1+ objective (fără home)",
-        "C · 5VP: mai multe objectives decât adversarul",
-        "F · 8VP: controlezi home-ul adversarului"
+        "T (orice tură) · 5 VP la finalul oricărei ture (a ta sau a adversarului) în care o unitate condemned a părăsit câmpul de luptă.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "C · 5 VP dacă controlezi mai multe obiective decât adversarul.",
+        "F · 8 VP dacă controlezi obiectivul de acasă al adversarului."
       ]
     },
     "Consecrate": {
-      "a": "Unitatea care distruge o unitate devine consecration unit; la final de tură marchezi un objective din raza ei (fără home) cu un operation marker = consecrated.",
+      "a": "Unitatea ta care distruge o unitate inamică devine „consecration unit”. La finalul turei, pui un operation marker pe un obiectiv aflat în raza ei (nu unul de acasă): obiectivul devine consecrated.",
       "r": [
-        "T · 3VP: 1–2 objectives consecrated; 6VP: 3+",
-        "C · 4VP: 1+ objective (fără home)",
-        "C · 4VP: mai multe objectives decât adversarul",
-        "F · 5VP: home-ul adversarului e consecrated"
+        "T · 3 VP dacă ai 1–2 obiective consecrated; 6 VP dacă ai 3 sau mai multe.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "C · 4 VP dacă controlezi mai multe obiective decât adversarul.",
+        "F · 5 VP dacă obiectivul de acasă al adversarului este consecrated."
       ]
     },
     "Destroyer’s Wrath": {
       "r": [
-        "T · 3VP: o unitate inamică distrusă",
-        "C · 4VP: 1+ objective (fără home)",
-        "C · 6VP: mai multe objectives decât adversarul",
-        "T · 4VP: ai distrus mai multe unități decât ți-au distrus ei în tura anterioară"
+        "T · 3 VP dacă în tura asta ai distrus cel puțin o unitate inamică.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "C · 6 VP dacă controlezi mai multe obiective decât adversarul.",
+        "T · 4 VP dacă în tura asta ai distrus mai multe unități decât ți-a distrus adversarul în tura lui anterioară."
       ]
     },
     "Death Trap": {
-      "a": "Acțiune Booby Trap (Shooting, nelimitat): unitate lângă un objective (fără home) sau într-un terrain area din afara deployment zone-ului tău → terrain area trapped (marker).",
+      "a": "Acțiunea Booby Trap (în faza Shooting, de câte ori vrei): o unitate aflată în raza unui obiectiv (nu unul de acasă) sau într-un terrain area din afara deployment zone-ului tău pune un marker; acel terrain area devine trapped.",
       "r": [
-        "T · 2VP / terrain area trapped în tură; +3VP dacă e și objective",
-        "T · 3VP: inamic distrus care a început tura într-un terrain area trapped",
-        "C · 4VP: 1+ objective (fără home)"
+        "T · 2 VP pentru fiecare terrain area făcut trapped în tura asta; +3 VP în plus dacă acel terrain area conține și un obiectiv.",
+        "T · 3 VP dacă ai distrus o unitate inamică ce începuse tura într-un terrain area trapped.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă."
       ]
     },
     "Delaying Action": {
       "r": [
-        "T · 2VP / unitate inamică distrusă",
-        "C · 4VP: 1+ objective (fără home-uri)",
-        "T · 3VP: controlezi un central ȘI un expansion objective"
+        "T · 2 VP pentru fiecare unitate inamică distrusă în tura asta.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivele de acasă (nici al tău, nici al adversarului).",
+        "T · 3 VP dacă controlezi în același timp un obiectiv central ȘI un obiectiv de expansion."
       ]
     },
     "Outmanoeuvre": {
       "r": [
-        "T · 10VP: controlezi home-ul adversarului",
-        "T R1 · 4VP / objective (fără home)",
-        "C R2–3 · 5VP / objective (fără home)",
-        "T R4+ · 6VP / objective (fără home)"
+        "T · 10 VP dacă controlezi obiectivul de acasă al adversarului.",
+        "T R1 · 4 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă.",
+        "C R2–3 · 5 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă.",
+        "T R4+ · 6 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă."
       ]
     },
     "Smoke and Mirrors": {
-      "a": "Acțiune Decoy (Shooting, nelimitat): unitate lângă un objective (fără home), se termină dacă o controlează → objective decoyed (marker).",
+      "a": "Acțiunea Decoy (în faza Shooting, de câte ori vrei): o unitate în raza unui obiectiv (nu unul de acasă); reușește dacă la final controlezi obiectivul, care devine decoyed (pui un marker).",
       "r": [
-        "T · 2VP / objective decoyed; +2VP dacă e în teritoriul adversarului",
-        "C · 4VP: 1+ objective (fără home)",
-        "F · 10VP: 4+ objectives decoyed"
+        "T · 2 VP pentru fiecare obiectiv decoyed; +2 VP în plus dacă obiectivul e în teritoriul adversarului.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "F · 10 VP dacă ai cel puțin 4 obiective decoyed."
       ]
     },
     "Locate and Deny": {
-      "a": "Start: 5 terrain areas din afara deployment zone-ului tău → câte un marker. Sensor Sweep (Shooting, o dată/tură, lângă central objective): scoți un marker (nu dacă a rămas unul).",
+      "a": "La începutul bătăliei: alegi 5 terrain areas din afara deployment zone-ului tău și pui câte un marker în fiecare. Sensor Sweep (faza Shooting, o dată pe tură, o unitate în raza unui obiectiv central): scoți un marker, dar niciodată pe ultimul rămas.",
       "r": [
-        "T · 4VP: inamic distrus care a început tura lângă un objective",
-        "T · 4VP: a rămas un singur marker al tău, cu unitate a ta în acel terrain area și fără inamici",
-        "C · 4VP: 1+ objective (fără home)",
-        "F · 5VP: la fel ca al doilea punct"
+        "T · 4 VP dacă ai distrus o unitate inamică ce începuse tura în raza unui obiectiv.",
+        "T · 4 VP dacă a rămas un singur marker de-al tău, iar în acel terrain area ai o unitate și nu e niciun inamic.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "F · 5 VP dacă la finalul bătăliei e îndeplinită aceeași condiție: un singur marker de-al tău rămas, cu unitatea ta în acel terrain area și fără inamici."
       ]
     },
     "Reconnaissance Sweep": {
       "r": [
-        "T · 3VP: 3+ unități în 3 sferturi diferite (nu la 6\" de centru); 6VP: 4 sferturi",
-        "T · 1VP / unitate inamică distrusă",
-        "C · 3VP: 1+ objective (fără home)"
+        "T · 3 VP dacă ai unități în cel puțin 3 sferturi diferite ale câmpului (nu la 6\" de centru); 6 VP dacă ai unități în toate cele 4 sferturi.",
+        "T · 1 VP pentru fiecare unitate inamică distrusă în tura asta.",
+        "C · 3 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă."
       ]
     },
     "Triangulation": {
-      "a": "Acțiune Triangulate (Shooting, R2+, o dată/tură): unitate lângă un objective (fără home), se termină dacă o controlează → triangulated (marker).",
+      "a": "Acțiunea Triangulate (faza Shooting, din Runda 2, o dată pe tură): o unitate în raza unui obiectiv (nu unul de acasă); reușește dacă la final controlezi obiectivul, care devine triangulated (pui un marker).",
       "r": [
-        "C R2+ · 4VP: 1+ objective (fără home)",
-        "T R2+ · 3VP: 1 objective triangulated; 6VP: 2; 10VP: 3+",
-        "F · 10VP: controlezi 4+ objectives"
+        "C R2+ · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "T R2+ · 3 VP dacă ai 1 obiectiv triangulated; 6 VP dacă ai 2; 10 VP dacă ai 3 sau mai multe.",
+        "F · 10 VP dacă controlezi cel puțin 4 obiective."
       ]
     },
     "Surveil the Foe": {
-      "a": "Acțiune Surveil (Shooting, nelimitat, orice unitate): inamic la 18\" și vizibil → surveilled. Mutarea unei unități lângă un objective cu markere ale adversarului le elimină.",
+      "a": "Acțiunea Surveil (faza Shooting, de câte ori vrei, orice unitate): o unitate inamică vizibilă, aflată la cel mult 18\", devine surveilled. Dacă muți o unitate în raza unui obiectiv care are markere ale adversarului, acele markere se elimină.",
       "r": [
-        "T · 4VP: unități inamice surveilled (în afară de cele lângă objectives cu markerele lor)",
-        "C · 4VP: 1+ objective (fără home)",
-        "C · 4VP: mai multe objectives decât adversarul",
-        "T · 5VP: niciun marker al adversarului pe câmp"
+        "T · 4 VP dacă ai unități inamice surveilled (nu se numără cele aflate în raza obiectivelor care au markere ale adversarului).",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "C · 4 VP dacă controlezi mai multe obiective decât adversarul.",
+        "T · 5 VP dacă adversarul nu mai are niciun marker pe câmp."
       ]
     },
     "Gather Intel": {
-      "a": "Acțiune Extract Intelligence (Shooting, R2+, nelimitat): unitate lângă un objective (fără home) fără marker al tău, se termină dacă îl controlează → marker.",
+      "a": "Acțiunea Extract Intelligence (faza Shooting, din Runda 2, de câte ori vrei): o unitate în raza unui obiectiv (nu unul de acasă) pe care nu ai încă marker; reușește dacă la final controlezi obiectivul, și pui un marker de-al tău.",
       "r": [
-        "T R1 · 6VP: controlezi un central objective",
-        "C R2+ · 4VP: 1+ objective (fără home)",
-        "T R2+ · 7VP / unitate care a terminat Extract Intelligence",
-        "F · 5VP: 3+ markere ale tale pe câmp",
-        "F · 5VP: un marker al tău lângă home-ul adversarului"
+        "T R1 · 6 VP dacă controlezi un obiectiv central.",
+        "C R2+ · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "T R2+ · 7 VP pentru fiecare unitate care a terminat acțiunea Extract Intelligence în tura asta.",
+        "F · 5 VP dacă ai cel puțin 3 markere pe câmp.",
+        "F · 5 VP dacă ai un marker în raza obiectivului de acasă al adversarului."
       ]
     },
     "Search and Scour": {
       "r": [
-        "T · 3VP: controlezi un central objective",
-        "T · 2VP: inamic care a început tura într-un terrain area distrus",
-        "C · 4VP / objective (fără home)",
-        "F · 5VP: niciun inamic complet în teritoriul tău"
+        "T · 3 VP dacă controlezi un obiectiv central.",
+        "T · 2 VP dacă ai distrus o unitate inamică ce începuse tura într-un terrain area.",
+        "C · 4 VP pentru fiecare obiectiv pe care îl controlezi, fără obiectivul tău de acasă.",
+        "F · 5 VP dacă nicio unitate inamică nu e complet în teritoriul tău."
       ]
     },
     "Secure Asset": {
-      "a": "Acțiune Secure Asset (Shooting, o dată/tură): unitate lângă un objective (fără home), se termină dacă îl controlează.",
+      "a": "Acțiunea Secure Asset (faza Shooting, o dată pe tură): o unitate în raza unui obiectiv (nu unul de acasă); reușește dacă la final controlezi obiectivul.",
       "r": [
-        "T · 4VP: o unitate a securizat asset-ul",
-        "T · 2VP: inamic care a început tura lângă un central objective distrus",
-        "C · 4VP: 1+ objective (fără home)",
-        "C · 4VP: 3+ objectives"
+        "T · 4 VP dacă o unitate de-a ta a terminat acțiunea Secure Asset în tura asta.",
+        "T · 2 VP dacă ai distrus o unitate inamică ce începuse tura în raza unui obiectiv central.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "C · 4 VP dacă controlezi cel puțin 3 obiective."
       ]
     },
     "Vital Link": {
-      "a": "Acțiune Maintain Control (Shooting, o dată/tură, lângă central objective): se termină dacă îl controlează → marker lângă el.",
+      "a": "Acțiunea Maintain Control (faza Shooting, o dată pe tură, o unitate în raza unui obiectiv central): reușește dacă la final controlezi obiectivul; pui un marker lângă el.",
       "r": [
-        "T · 2VP: controlezi un central objective; +1VP / marker al tău lângă el",
-        "C · 4VP: 1+ objective (fără home); +4VP dacă unul e central",
-        "F · 10VP: controlezi home-ul adversarului"
+        "T · 2 VP dacă controlezi un obiectiv central; +1 VP în plus pentru fiecare marker de-al tău de lângă el.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă; +4 VP în plus dacă unul dintre ele e central.",
+        "F · 10 VP dacă controlezi obiectivul de acasă al adversarului."
       ]
     },
     "Extract Relic": {
-      "a": "Sensor Sweep (Shooting, o dată/tură, lângă central objective): scoți un marker (nu dacă a rămas unul).",
+      "a": "Sensor Sweep (faza Shooting, o dată pe tură, o unitate în raza unui obiectiv central): scoți un marker, dar niciodată pe ultimul rămas.",
       "r": [
-        "T · 4VP: o unitate a făcut sensor sweep",
-        "T · 3VP: inamic care a început tura lângă un objective distrus",
-        "T · 4VP: a rămas un singur marker al adversarului, cu unitate a ta în acel terrain area și fără inamici",
-        "C · 4VP: 1+ objective (fără home)",
-        "F · 5VP: ca al treilea punct"
+        "T · 4 VP dacă o unitate de-a ta a făcut Sensor Sweep în tura asta.",
+        "T · 3 VP dacă ai distrus o unitate inamică ce începuse tura în raza unui obiectiv.",
+        "T · 4 VP dacă a rămas un singur marker al adversarului, iar în acel terrain area ai o unitate și nu e niciun inamic.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "F · 5 VP dacă la finalul bătăliei e îndeplinită aceeași condiție: un singur marker al adversarului rămas, cu unitatea ta în acel terrain area și fără inamici."
       ]
     },
     "Vanguard Operation": {
-      "a": "Acțiune Vanguard Operation (Shooting, o dată/tură): unitate într-un terrain area din teritoriul adversarului, se termină dacă nu sunt inamici acolo.",
+      "a": "Acțiunea Vanguard Operation (faza Shooting, o dată pe tură): o unitate aflată într-un terrain area din teritoriul adversarului; reușește dacă la final nu e niciun inamic în acel terrain area.",
       "r": [
-        "T · 4VP: o unitate a făcut vanguard operation",
-        "T · 2VP: o unitate inamică distrusă",
-        "C · 4VP: 1+ objective (fără home)",
-        "F · 10VP: controlezi home-ul adversarului"
+        "T · 4 VP dacă o unitate de-a ta a terminat Vanguard Operation în tura asta.",
+        "T · 2 VP dacă în tura asta ai distrus cel puțin o unitate inamică.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă.",
+        "F · 10 VP dacă controlezi obiectivul de acasă al adversarului."
       ]
     },
     "Sabotage": {
-      "a": "Acțiune Sabotage (Shooting, nelimitat): unitate lângă un objective (fără home), se termină dacă îl controlează → committed sabotage.",
+      "a": "Acțiunea Sabotage (faza Shooting, de câte ori vrei): o unitate în raza unui obiectiv (nu unul de acasă); reușește dacă la final controlezi obiectivul.",
       "r": [
-        "T · 3VP / unitate care a sabotat; +2VP dacă e lângă un objective din teritoriul adversarului",
-        "C · 4VP: 1+ objective (fără home)"
+        "T · 3 VP pentru fiecare unitate care a terminat Sabotage în tura asta; +2 VP în plus dacă obiectivul e în teritoriul adversarului.",
+        "C · 4 VP dacă controlezi cel puțin un obiectiv, fără obiectivul tău de acasă."
       ]
     }
   },
@@ -253,7 +253,7 @@
     {
       "n": "No Prisoners",
       "r": [
-        "2VP / unitate inamică distrusă (max 5VP)"
+        "2 VP pentru fiecare unitate inamică distrusă (maximum 5 VP de pe această carte)."
       ],
       "t": [
         2,
@@ -265,7 +265,7 @@
     {
       "n": "Overwhelming Force",
       "r": [
-        "3VP / inamic distrus care a început tura lângă un objective (max 5VP)"
+        "3 VP pentru fiecare unitate inamică distrusă care începuse tura în raza unui obiectiv (maximum 5 VP)."
       ],
       "t": [
         3,
@@ -276,8 +276,8 @@
     {
       "n": "Plunder",
       "r": [
-        "Acțiune (Shooting, o dată/tură): unitate într-un terrain area din afara teritoriului tău → plundered",
-        "5VP: un terrain area plundered în tură"
+        "Acțiune (faza Shooting, o dată pe tură): o unitate aflată într-un terrain area din afara teritoriului tău îl jefuiește; terrain area-ul devine plundered.",
+        "5 VP dacă în tura asta ai făcut plundered un terrain area."
       ],
       "t": [
         5
@@ -291,7 +291,9 @@
     {
       "n": "Display of Might",
       "r": [
-        "2VP la finalul turei tale / 5VP la finalul turei adversarului: mai multe unități ale tale decât ale lui în No Man’s Land (fără Aircraft și battle-shocked)"
+        "La finalul turei tale: 2 VP dacă ai mai multe unități în No Man’s Land decât adversarul.",
+        "La finalul turei adversarului: 5 VP, aceeași condiție.",
+        "Nu se numără unitățile Aircraft și cele Battle-shocked."
       ],
       "t": [
         2,
@@ -302,8 +304,8 @@
     {
       "n": "Outflank",
       "r": [
-        "3VP: unitate la 6\" de o margine, în afara teritoriului tău",
-        "5VP: 2 unități la margini opuse, una în afara teritoriului tău"
+        "3 VP dacă ai o unitate la cel mult 6\" de o margine a câmpului, în afara teritoriului tău.",
+        "5 VP dacă ai 2 unități la margini opuse ale câmpului, iar cel puțin una e în afara teritoriului tău."
       ],
       "t": [
         3,
@@ -314,8 +316,9 @@
     {
       "n": "Beacon",
       "r": [
-        "La tragere alegi o unitate beacon",
-        "3VP: beacon pe câmp, în afara deployment zone-ului; 5VP: în afara teritoriului tău (final tura adversarului sau R5)"
+        "Când tragi cartea, alegi una dintre unitățile tale: ea e beacon-ul.",
+        "3 VP dacă beacon-ul e pe câmp, în afara deployment zone-ului tău; 5 VP dacă e în afara teritoriului tău.",
+        "Se punctează la finalul turei adversarului (sau în Runda 5)."
       ],
       "t": [
         3,
@@ -326,8 +329,8 @@
     {
       "n": "Cleanse",
       "r": [
-        "Acțiune (Shooting): unitate lângă un objective (fără home), se termină dacă îl controlează → cleansed",
-        "2VP: un objective cleansed în tură; 5VP: două sau mai multe"
+        "Acțiune (faza Shooting): o unitate în raza unui obiectiv (nu unul de acasă); reușește dacă la final controlezi obiectivul, care devine cleansed.",
+        "2 VP dacă în tura asta ai făcut cleansed un obiectiv; 5 VP dacă ai făcut cleansed două sau mai multe."
       ],
       "t": [
         2,
@@ -343,7 +346,7 @@
       "n": "A Grievous Blow",
       "fx": 1,
       "r": [
-        "Fixed 4VP / Tactical 5VP: unitate inamică cu 13+ modele la start distrusă (max 5VP)"
+        "Când distrugi o unitate inamică ce avea la început 13 sau mai multe modele: Fixed 4 VP · Tactical 5 VP (maximum 5 VP)."
       ],
       "t": [
         5
@@ -358,7 +361,8 @@
     {
       "n": "Defend Stronghold",
       "r": [
-        "R2+, final tura adversarului sau R5: 3VP controlezi home-ul; +2VP niciun inamic în deployment zone-ul tău"
+        "Din Runda 2, la finalul turei adversarului (sau în Runda 5): 3 VP dacă controlezi obiectivul tău de acasă.",
+        "+2 VP în plus dacă nu e nicio unitate inamică în deployment zone-ul tău."
       ],
       "t": [
         3,
@@ -374,8 +378,9 @@
       "n": "Engage on All Fronts",
       "fx": 1,
       "r": [
-        "Prezență în 3 sferturi: Fixed 2VP / Tactical 3VP",
-        "Prezență în 4 sferturi: Fixed 4VP / Tactical 5VP (unități întregi într-un sfert, nu la 6\" de centru)"
+        "Unități în 3 sferturi diferite ale câmpului: Fixed 2 VP · Tactical 3 VP.",
+        "Unități în toate cele 4 sferturi: Fixed 4 VP · Tactical 5 VP.",
+        "Fiecare unitate trebuie să fie complet într-un sfert și la mai mult de 6\" de centrul câmpului."
       ],
       "t": [
         3,
@@ -389,7 +394,7 @@
     {
       "n": "Secure No Man’s Land",
       "r": [
-        "5VP: controlezi 2+ objectives în No Man’s Land (fără home)"
+        "5 VP dacă controlezi cel puțin 2 obiective în No Man’s Land (fără obiectivele de acasă)."
       ],
       "t": [
         5
@@ -399,7 +404,7 @@
     {
       "n": "Forward Position",
       "r": [
-        "5VP: controlezi home-ul adversarului și/sau fiecare expansion objective"
+        "5 VP dacă controlezi obiectivul de acasă al adversarului, toate obiectivele de expansion, sau pe toate acestea."
       ],
       "t": [
         5
@@ -413,8 +418,8 @@
     {
       "n": "Centre Ground",
       "r": [
-        "3VP: unitate la 3\" de centru și niciun inamic la 3\"",
-        "5VP: unitate la 3\" de centru și niciun inamic la 6\""
+        "3 VP dacă ai o unitate la cel mult 3\" de centrul câmpului și nicio unitate inamică nu e la 3\" de centru.",
+        "5 VP dacă ai o unitate la cel mult 3\" de centru și nicio unitate inamică nu e la 6\" de centru."
       ],
       "t": [
         3,
@@ -426,8 +431,8 @@
       "n": "Assassination",
       "fx": 1,
       "r": [
-        "Fixed: 3VP / CHARACTER inamic distrus, +1VP dacă are W 4+",
-        "Tactical: 5VP dacă un CHARACTER inamic a fost distrus în tură (sau toți au fost distruși)"
+        "Fixed: 3 VP pentru fiecare CHARACTER inamic distrus; +1 VP în plus dacă avea W 4 sau mai mult.",
+        "Tactical: 5 VP dacă în tura asta a fost distrus un CHARACTER inamic (sau dacă toți au fost deja distruși)."
       ],
       "t": [
         5
@@ -442,8 +447,8 @@
     {
       "n": "A Tempting Target",
       "r": [
-        "Adversarul alege un objective din No Man’s Land = tempting target",
-        "5VP: îl controlezi"
+        "Când tragi cartea, adversarul alege un obiectiv din No Man’s Land: acela e tempting target.",
+        "5 VP dacă controlezi acel obiectiv."
       ],
       "t": [
         5
@@ -453,7 +458,7 @@
     {
       "n": "Behind Enemy Lines",
       "r": [
-        "3VP / unitate complet în deployment zone-ul adversarului (max 5VP)"
+        "3 VP pentru fiecare unitate de-a ta aflată complet în deployment zone-ul adversarului (maximum 5 VP)."
       ],
       "t": [
         3,
@@ -469,7 +474,7 @@
       "n": "Bring It Down",
       "fx": 1,
       "r": [
-        "Fixed 4VP / Tactical 5VP: model inamic cu W 10+ distrus (max 5VP)"
+        "Când distrugi un model inamic cu W 10 sau mai mult: Fixed 4 VP · Tactical 5 VP (maximum 5 VP)."
       ],
       "t": [
         5
@@ -484,8 +489,8 @@
     {
       "n": "Burden of Trust",
       "r": [
-        "La tragere/start tură alegi o unitate per objective ca să-l păzească",
-        "2VP / objective guarded, final tura adversarului sau R5 (max 5VP)"
+        "Când tragi cartea (sau la începutul turei), alegi pentru fiecare obiectiv o unitate care îl păzește: obiectivul e guarded.",
+        "La finalul turei adversarului (sau în Runda 5): 2 VP pentru fiecare obiectiv guarded (maximum 5 VP)."
       ],
       "t": [
         2,

@@ -69,8 +69,27 @@ function parseLine(s){
   var w=m[1],min=w==="C"?2:1,max=5;
   if(m[3]){min=+m[3];max=m[4]?+m[4]:(m[5]?5:min)}
   var vs=[],seen={};
-  (m[6].match(/\d+(?=VP)/g)||[]).forEach(function(x){if(!seen[x]){seen[x]=1;vs.push(+x)}});
-  return {w:w,min:min,max:max,text:m[6],v:vs};
+  (m[6].match(/\d+(?= ?VP)/g)||[]).forEach(function(x){if(!seen[x]){seen[x]=1;vs.push(+x)}});
+  return {w:w,min:min,max:max,text:m[6],v:vs,any:m[2]==="(orice tură)"};
+}
+/* eticheta „când se punctează” a unui rând de misiune primară: <b>momentul</b><i>rundele</i> */
+function misTag(L){
+  var when=L.w==="F"?"La finalul bătăliei":L.any?"La finalul oricărei ture":L.w==="C"?"La finalul Command phase-ului tău":"La finalul turei tale";
+  var r=L.w==="F"?"":(L.min===1&&L.max===5)?"în fiecare rundă":L.min===L.max?"Runda "+L.min:L.max===5?"din Runda "+L.min:"Rundele "+L.min+"–"+L.max;
+  return '<b>'+when+'</b>'+(r?'<i>'+r+'</i>':'');
+}
+/* glosarul termenilor folosiți în misiuni */
+function misGlossHtml(open){
+  var G=[["Obiectiv de acasă","Obiectivul din deployment zone-ul unui jucător. „Al tău” e cel din zona ta; „al adversarului” e cel din zona lui."],
+    ["Obiectiv central","Obiectivul (sau obiectivele) din mijlocul câmpului."],
+    ["Obiectiv de expansion","Obiectivele din No Man’s Land care nu sunt centrale."],
+    ["No Man’s Land","Partea de câmp care nu aparține niciunui deployment zone."],
+    ["Teritoriul tău","Jumătatea de câmp de partea ta, cea care conține deployment zone-ul tău."],
+    ["În raza unui obiectiv","La cel mult 3\" pe orizontală și 5\" pe verticală de markerul obiectivului."],
+    ["Controlezi un obiectiv","Suma OC a modelelor tale aflate în raza lui e mai mare decât a adversarului. Unitățile Battle-shocked au OC 0."],
+    ["Complet în (wholly within)","Toate modelele unității se află în zona respectivă."],
+    ["Fixed / Tactical","Fixed: alegi 2 secundare la început și le păstrezi tot meciul. Tactical: tragi 2 cărți la începutul fiecărei ture și le schimbi pe parcurs."]];
+  return '<details class="mis-gl"'+(open?' open':'')+'><summary>📘 Ce înseamnă termenii</summary><dl>'+G.map(function(g){return '<dt>'+g[0]+'</dt><dd>'+g[1]+'</dd>'}).join("")+'</dl></details>';
 }
 
 

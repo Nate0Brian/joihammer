@@ -136,7 +136,7 @@ function adRow(it,o){
   return '<div class="ad-row'+(o.lvl?" "+o.lvl:"")+(AD.sel[key]?" sel":"")+'" style="--i:'+(o.i||0)+'">'
     +(o.check?'<label class="ad-ck"><input type="checkbox" data-sel="'+esc(key)+'"'+(AD.sel[key]?" checked":"")+(canDel.ok?"":" disabled")+' aria-label="Selectează meciul"></label>':'')
     +'<a class="ad-rm" href="'+adHref(it)+'"><span class="ad-ty t-'+it.ty+'">'+AD_TY[it.ty]+'</span><b>'+adNames(it.ps)+'</b>'
-    +'<small><span class="ad-st s-'+it.st+'">'+(AD_ST[it.st]||esc(it.st||""))+'</span>'+(it.sc?' · '+it.sc:'')+(it.win?' · '+(it.win==="draw"?"remiză":"🏆 "+esc(dn(it.win))):'')+(it.wo?' · neprezentare':'')+' · '+adAgo(it.t)+(it.tid&&AD.T[it.tid]?' · '+esc(AD.T[it.tid].name||""):'')+'</small>'
+    +'<small><span class="ad-st s-'+it.st+'">'+(AD_ST[it.st]||esc(it.st||""))+'</span>'+(it.sc?' · '+it.sc:'')+(it.win?' · '+(it.win==="draw"?"remiză":"🏆 "+esc(dn(it.win))):'')+(it.wo?' · neprezentare':'')+' · <span>'+adAgo(it.t)+'</span>'+(it.tid&&AD.T[it.tid]?' · '+esc(AD.T[it.tid].name||""):'')+'</small>'
     +(o.why?'<em>'+esc(o.why)+'</em>':'')+'</a>'
     +(o.mini?'':'<div class="ad-act">'+(open?'<button type="button" class="sm ghost" data-cancel="'+esc(key)+'">Anulează</button>':'')+(canDel.ok?'<button type="button" class="sm ghost danger" data-del="'+esc(key)+'">🗑 Șterge</button>':'<span class="ad-lock" title="'+esc(canDel.why)+'">🔒 în turneu</span>')+'</div>')+'</div>';
 }

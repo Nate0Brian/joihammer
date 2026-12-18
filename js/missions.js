@@ -1,13 +1,10 @@
 var tab="det",sel={army:"",det:""};
 var TABS=[["det","Pe detașament"],["prim","Primare"],["sec","Secundare"],["tw","Twist"],["dep","Deployment"]];
 
-function ltag(L){
-  var r=L.min===L.max?"R"+L.min:(L.max===5?"R"+L.min+"+":"R"+L.min+"–"+L.max);
-  return (L.w==="F"?"Final bătălie":L.w==="C"?"Command":"Final tură")+(L.w==="F"?"":" · "+r);
-}
+function ltag(L){return misTag(L)}
 function priCard(name){
   var p=PRI[name];if(!p)return '';
-  return '<details class="mis"><summary><b class="t">'+esc(name)+'</b></summary>'+(p.a?'<div class="act">'+esc(p.a)+'</div>':'')+'<ul>'+p.r.map(function(l){var L=parseLine(l);return '<li><span class="tag">'+ltag(L)+'</span> '+esc(L.text)+'</li>'}).join("")+'</ul></details>';
+  return '<details class="mis"><summary><b class="t">'+esc(name)+'</b></summary>'+(p.a?'<div class="act"><b>Cum funcționează</b><span>'+esc(p.a)+'</span></div>':'')+'<ul class="mlist">'+p.r.map(function(l){var L=parseLine(l);return '<li><span class="tag mtag">'+ltag(L)+'</span><span class="mln-t">'+esc(L.text)+'</span></li>'}).join("")+'</ul></details>';
 }
 function wdText(w){
   if(w.o)return 'Când e trasă: dacă «'+w.o+'» e activă, poți trage o carte nouă și amesteca aceasta înapoi în pachet.';
@@ -34,10 +31,10 @@ var fdSel="";
 function viewPrim(){
   if(!fdSel){var me=App.players.filter(function(x){return x.name===App.me})[0];fdSel=(me&&FDM[me.fd]&&me.fd)||FDS[0]}
   return '<div class="legend">Alege un Force Disposition. Misiunea ta primară depinde de Force Disposition-ul tău și de al adversarului.</div><div class="chips">'
-    +FDS.map(function(f){return '<button data-pf="'+esc(f)+'"'+(f===fdSel?' class="on"':'')+'>'+esc(f)+'</button>'}).join("")+'</div>'+fdTable(fdSel);
+    +FDS.map(function(f){return '<button data-pf="'+esc(f)+'"'+(f===fdSel?' class="on"':'')+'>'+esc(f)+'</button>'}).join("")+'</div>'+misGlossHtml()+fdTable(fdSel);
 }
 function viewSec(){
-  return '<div class="legend">Tactical: tragi 2 cărți la începutul fazei Command. Fixed: alegi 2 cărți care nu se aruncă. Marcajul „Fixed” arată cărțile permise ca Fixed.</div>'+SEC.map(function(c){
+  return '<div class="legend">Tactical: tragi 2 cărți la începutul fazei Command. Fixed: alegi 2 cărți care nu se aruncă. Marcajul „Fixed” arată cărțile permise ca Fixed.</div>'+misGlossHtml()+SEC.map(function(c){
     var v=SECV[c.n];
     return '<div class="mis"><b class="t">'+esc(c.n)+'</b>'+(c.fx?' <span class="role">Fixed</span>':'')+'<ul>'+c.r.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul>'
       +'<div class="legend">Tactical: '+v.t.join(" / ")+' VP'+(v.f.length?' · Fixed: '+v.f.join(" / ")+' VP':'')+'</div>'+(WD[c.n]?'<div class="legend">'+esc(wdText(WD[c.n]))+'</div>':'')+'</div>';

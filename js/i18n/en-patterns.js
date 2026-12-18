@@ -168,3 +168,50 @@ JH_EN_RX([
   [/^ultimul: acum (\d+) zile$/, "last: $1 days ago"],[/^ultimul: acum (\d+) h$/, "last: $1 h ago"],[/^ultimul: acum (\d+) min$/, "last: $1 min ago"],[/^ultimul: ieri$/, "last: yesterday"],
   [/^mentor: (.+)$/, "mentor: $1"],[/^ELO (\d+)$/, "ELO $1"],[/^faza: (.+)$/, "phase: $1"],[/^conduce: (.+)$/, "leading: $1"]
 ]);
+/* v44: undo în meci */
+JH_EN_RX([
+  [/^⏭ Tura lui (.+) s-a încheiat$/, "⏭ $1’s turn ended"],[/^făcută de (.+)$/, "by $1"],
+  [/^([+−-]?\d+) VP primar$/, "$1 Primary VP"],[/^([+−-]?\d+) VP secundar$/, "$1 Secondary VP"],
+  [/^Scoți doar această acțiune a lui (.+)\?$/, "Remove only this action of $1?"],
+  [/^Întorci (.+) la momentul dinainte de:$/, "Rewind $1 to just before:"],
+  [/^Se anulează și cele (\d+) acțiuni ale lui de după:$/, "This also undoes their $1 later actions:"],
+  [/^Întorci meciul la momentul dinainte de sfârșitul turei din Runda (\d+)\?$/, "Rewind the match to just before the end of turn in Round $1?"],
+  [/^Se anulează toate acțiunile ambilor jucători făcute după acel moment, iar meciul revine la tura respectivă\.$/, "All actions of both players after that moment are undone and the match goes back to that turn."]
+]);
+
+/* v44: sweep de traduceri */
+JH_EN_RX([
+  [/^(.+) · deschide ca să accepți$/, function(_,k){return (window.JH_t?JH_t(k):k)+" · open it to accept"}],
+  [/^⏳ (\d+) minute rămase în rundă$/, "⏳ $1 minutes left in the round"],
+  [/^Niciun meci în faza (.+?)(?:, runda (.+))?\.$/, function(_,f,r){return "No matches in phase "+f+(r?", round "+r:"")+"."}],
+  [/^Raport trimis \((.+)\) · așteaptă validarea Warmaster-ului\.$/, "Report sent ($1) · awaiting the Warmaster's validation."],
+  [/^Se așteaptă alegerile lui (.+)\.$/, "Waiting for $1's choices."],
+  [/^(\S+) victorii în (\d+) meciuri$/, "$1 wins in $2 matches"],
+  [/^Turneul „(.+)” a fost creat – înscrierea e deschisă\.$/, "Tournament “$1” created – registration is open."],
+  [/^Turneul „(.+)” a fost creat\.$/, "Tournament “$1” created."],
+  [/^Turneul (.+) a început$/, "Tournament $1 has started"],[/^Turneul (.+) s-a încheiat$/, "Tournament $1 has ended"],[/^Câștigă (.+)$/, "$1 wins"],
+  [/^acum (\d+) minute$/, "$1 minutes ago"],[/^acum (\d+) ore$/, "$1 hours ago"],[/^acum 1 oră$/, "1 hour ago"],[/^acum (\d+) zi$/, "$1 day ago"],[/^acum (\d+) zile$/, "$1 days ago"],
+  [/^Egalitate (.+)\. (.+) trece mai departe\? OK = (.+), Anulează = (.+)$/, "Tie $1. Does $2 go through? OK = $3, Cancel = $4"],
+  [/^Ștergi definitiv campania „(.+)”\?$/, "Permanently delete the campaign “$1”?"],
+  [/^Se șterg și: (\d+) meciuri \((\d+) în desfășurare, (\d+) încheiate\), rapoartele, recompensele, upgrade-urile alese și legăturile participanților\.$/, "This also deletes: $1 matches ($2 in progress, $3 finished), the reports, rewards, chosen upgrades and the participants' links."],
+  [/^Nu am putut șterge meciurile: (.+)$/, "Couldn't delete the matches: $1"],
+  [/^(\d+) patrule · ✓ = verificat cu sursa oficială · ☆ pune patrula ta prima în listă$/, "$1 patrols · ✓ = checked against the official source · ☆ puts your patrol first in the list"],
+  [/^(\d+) meciuri eligibile în filtru · (\d+) patrule\.$/, "$1 eligible matches in the filter · $2 patrols."],
+  [/^(\d+) meciuri eligibile în filtru · (\d+) facțiuni · (\d+) combinații facțiune\/detachment\.$/, "$1 eligible matches in the filter · $2 factions · $3 faction/detachment combinations."],
+  [/^Pagina (\d+) \/ (\d+)$/, "Page $1 / $2"],
+  [/^(.+) a tras (\d+) (carte|cărți)$/, function(_,n,c){return n+" drew "+c+(c==="1"?" card":" cards")}],
+  [/^BINE AI VENIT, (.+)$/, "WELCOME, $1"],
+  [/^Culorile și simbolurile tradiționale ale armatei (.+)\. Apar lângă numele tău în meciuri, în clasament, pe TV și în Codex\.$/, "The traditional colours and symbols of the $1 army. They appear next to your name in matches, the leaderboard, on TV and in the Codex."],
+  [/^Salvat\. Ceilalți te văd acum ca „(.+)”\.$/, "Saved. Others now see you as “$1”."],
+  [/^(\d+) reguli găsite · (\d+) fișe$/, "$1 rules found · $2 entries"],
+  [/^până la (\d+), fiecare pe altă unitate$/, "up to $1, each on a different unit"],
+  [/^Ce fac cărțile din colecția ta \((\d+)\)$/, "What the cards in your collection do ($1)"],
+  [/^· Primar (\d+) · Secundar (\d+) · CP câștigat (\d+), folosit (\d+)(?: · timp jucat (.+))?$/, function(_,p,s,g,u,t){return "· Primary "+p+" · Secondary "+s+" · CP gained "+g+", spent "+u+(t?" · time played "+t:"")}],
+  [/^Sursă: Warhammer 40,000 Core Rules · (.+)\. Rezumat explicativ; textul oficial are prioritate\.$/, "Source: Warhammer 40,000 Core Rules · $1. Explanatory summary; the official text takes precedence."]
+]);
+JH_EN_RX([[/^acum (\d{3,4})$/, "now $1"],[/^acum$/, "just now"],[/^Activitate recentă$/, "Recent activity"]]);
+JH_EN_RX([[/^Casa ([A-Z][\w']+)$/, "House $1"],[/^(.+) · (Plin|Despicat|Sfertuit|Diagonal|Chevron|Carouri)$/, function(_,a,b){var T={Plin:"Plain",Despicat:"Per pale",Sfertuit:"Quartered",Diagonal:"Per bend",Chevron:"Chevron",Carouri:"Checky"};return (window.JH_t?JH_t(a):a)+" · "+T[b]}]]);
+JH_EN_RX([[/^din Runda (\d)$/, "from Round $1"],[/^Rundele (\d)–(\d)$/, "Rounds $1–$2"]]);
+JH_EN_RX([[/^Când e trasă: dacă «(.+)» e activă, poți trage o carte nouă și amesteca aceasta înapoi în pachet\.$/, "When drawn: if «$1» is active, you can draw a new card and shuffle this one back into the deck."],
+[/^Când e trasă: în runda 1 poți trage o carte nouă și amesteca aceasta înapoi în pachet\.$/, "When drawn: in round 1 you can draw a new card and shuffle this one back into the deck."],
+[/^Când e trasă: o poți arunca și trage alta dacă – (.+)$/, function(_,q){return "When drawn: you can discard it and draw another if – "+(window.JH_t?JH_t(q):q)}]]);

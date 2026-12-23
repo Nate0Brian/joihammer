@@ -1,5 +1,5 @@
 // Network-first: mereu versiunea nouă când ești online, copie salvată când nu ești.
-var V="joihammer-2026-12-23-v52";
+var V="joihammer-2026-12-23-v53";
 /* Precache: ce trebuie ca un meci să meargă fără semnal (pagini, scripturi, reguli, fișele Combat Patrol, dicționarele EN).
    Se descarcă o dată, la instalarea fiecărei versiuni; un fișier care eșuează nu blochează restul. */
 var PRE=["./","index.html","match.html","rules.html","combat-patrol.html","stratagems.html","missions.html","profile.html","tournaments.html","friendly.html","watch.html","stats.html","players.html","seara.html","arcade.html","js/arcade.js","js/arcade-reduta.js","js/arcade-exped.js","js/arcade-warp.js","js/relics.js","js/sector-brief.js","js/seara.js","army-stats.html","multi.html","sector.html","codex.html","ghid.html",

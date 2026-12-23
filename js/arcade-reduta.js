@@ -142,8 +142,9 @@ var RD=(function(){
       }else if(phase==="hold"){
         h+='<div class="ag-act two"><button class="primary big" data-rd="hold">'+L("Ține poziția","Hold the line")+'<small>'+L("Valul","Wave")+" "+(st.wave+1)+" · +"+(20*(st.wave+1))+" "+L("la respingere","for repelling it")+'</small></button><button class="ghost big" data-rd="retreat">'+L("Retragere","Fall back")+'<small>'+L("Păstrezi","You keep")+" "+st.score+'</small></button></div>';
       }
-      el.classList.toggle("ag-still",!fresh);fresh=false;
+      var still=!fresh;fresh=false;el.classList.toggle("ag-still",still);
       el.innerHTML=h+trayH;
+      if(still)el.querySelectorAll(".ag-step,.ad,.ag-note,.ag-wp,.ag-sum,.xp-door").forEach(function(x){x.style.animation="none"});
       if(busy)el.querySelectorAll("button:not([data-rd=quit])").forEach(function(b){b.disabled=true});
     }
     function wait(n,fn){busy=true;fresh=true;scene();setTimeout(function(){busy=false;fn()},red?0:Math.min(5200,420*n+500))}

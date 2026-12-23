@@ -17,16 +17,19 @@ var WP=(function(){
       +'<div class="ag-bar four"><span><small>'+L("Câmp Geller","Geller field")+'</small><span class="xp-pips" id="wpGf"></span></span><span><small>'+L("Ani-lumină","Light-years")+'</small><b id="wpLy">0</b></span><span><small>'+L("Lumină","Light")+'</small><b id="wpMu">×1</b></span><span class="cp"><small>'+L("Scor","Score")+'</small><b id="wpSc">0</b></span></div>'
       +'<div class="wp-wrap" style="width:'+cssW+'px;height:'+cssH+'px"><canvas id="wpCv" width="'+Math.round(W*dpr)+'" height="'+Math.round(H*dpr)+'" style="width:'+cssW+'px;height:'+cssH+'px"></canvas></div>';
     var cv=el.querySelector("#wpCv"),c=cv.getContext("2d"),q=function(id){return el.querySelector(id)};
-    var S={t:0,off:0,dist:0,score:0,mult:1,charge:0,lit:false,outB:0,warp:1,pops:[],gf:3,inv:0,x:W/2,tx:W/2,y:H-78,objs:[],spawn:1.4,cellT:12,leg:0,legAt:300,banner:null,dead:0,over:false,kdir:0,hud:0,shake:0};
+    var S={t:0,off:0,dist:0,score:0,mult:1,charge:0,lit:false,outB:0,warp:1,wnow:1,psp:0,dir:0,pops:[],gf:3,inv:0,x:W/2,tx:W/2,y:H-78,objs:[],spawn:1.4,cellT:12,leg:0,legAt:300,banner:null,dead:0,over:false,kdir:0,hud:0,shake:0};
     var stars=[],neb=[];for(var i=0;i<46;i++)stars.push({x:Math.random()*W,y:Math.random()*H,l:6+Math.random()*22,v:0.7+Math.random()*0.9});
     for(i=0;i<6;i++)neb.push({x:Math.random()*W,y:Math.random()*H,r:80+Math.random()*110,h:Math.random()<0.5?"176,70,220":"230,60,130",v:0.12+Math.random()*0.2});
     function legTxt(){q("#wpLeg").textContent=sys[S.leg%sys.length]+" → "+sys[(S.leg+1)%sys.length]+" · "+ship}
     function hud(){var g="";for(var i=0;i<3;i++)g+='<i class="'+(i<S.gf?"on":"")+'">●</i>';q("#wpGf").innerHTML=g;q("#wpLy").textContent=Math.floor(S.dist);q("#wpMu").textContent="×"+S.mult;q("#wpMu").parentNode.classList.toggle("lit",S.lit);q("#wpSc").textContent=Math.floor(S.score)}
-    var V0=180,VC=0.021,VMAX=620,LANE=185,UC=(VMAX-V0)/VC;
-    function ph(u){return u<UC?(LANE/VC)*Math.log(1+VC*u/V0):(LANE/VC)*Math.log(VMAX/V0)+(u-UC)*LANE/VMAX}
+    /* viteza: crește repede până la VMAX, apoi mai lent, fără plafon — un zbor lung se termină sigur */
+    var V0=180,VC=0.03,VMAX=820,VC2=0.004,LANE=185,UC=(VMAX-V0)/VC,P1=Math.random()*6.283,P2=Math.random()*6.283;
+    function ph(u){return u<UC?(LANE/VC)*Math.log(1+VC*u/V0):(LANE/VC)*Math.log(VMAX/V0)+(LANE/VC2)*Math.log(1+VC2*(u-UC)/VMAX)}
     function beamX(y){var p=ph(S.off-y);return W/2+92*Math.sin(p/215)+42*Math.sin(p/97+1.3)}
     function beamHW(){return Math.max(46,68-S.t*0.2)}
-    function speed(){return Math.min(VMAX,V0+VC*S.off)}
+    /* curenții warp: viteza de bază e împinsă și frânată lin, altfel la fiecare zbor (două unde cu faze aleatoare); primele secunde rămân liniștite */
+    function flow(){var a=Math.min(1,S.t/8);return 1+a*(0.2*Math.sin(S.t*0.571+P1)+0.13*Math.sin(S.t*1.337+P2))}
+    function speed(){return (S.off<UC?V0+VC*S.off:VMAX+VC2*(S.off-UC))*flow()}
     function spawn(){
       var r=Math.random(),o;
       if(S.t>12&&r<(S.outB>2?0.5:0.24))o={k:"daemon",r:13,x:20+Math.random()*(W-40),vx:0,vy:1.15};
@@ -47,16 +50,16 @@ var WP=(function(){
       var inb=Math.abs(S.x-beamX(S.y))<=beamHW();S.lit=inb;
       if(inb){S.outB=0;if(S.mult<5){S.charge+=dt/1.6;if(S.charge>=1){S.mult++;S.charge=0;S.pops.push({t:1.1,s:"×"+S.mult,x:S.x,y:S.y-34})}}else S.charge=1}
       else{S.outB+=dt;if(S.outB>0.5){S.charge-=dt/1.3;if(S.charge<0){if(S.mult>1){S.mult--;S.charge=0.99}else S.charge=0}}}
-      var wl=1+Math.floor((sp-V0)/55);if(wl>S.warp){S.warp=wl;S.pops.push({t:1.6,s:L("VITEZĂ WARP ","WARP SPEED ")+wl,x:W/2,y:H*0.2,big:1})}
+      var wl=Math.max(1,1+Math.floor((sp-V0)/60));S.dir=sp>S.psp+0.4?1:sp<S.psp-0.4?-1:0;S.psp=sp;S.wnow=wl;if(wl>S.warp){S.warp=wl;S.pops.push({t:1.6,s:L("VITEZĂ WARP ","WARP SPEED ")+wl,x:W/2,y:H*0.2,big:1})}
       for(var pi=S.pops.length-1;pi>=0;pi--){S.pops[pi].t-=dt;S.pops[pi].y-=18*dt;if(S.pops[pi].t<=0)S.pops.splice(pi,1)}
       var ly=sp*dt/20;S.dist+=ly;S.score+=ly*S.mult;
       /* popasuri: fiecare sistem depășit dă un bonus */
       if(S.dist>=S.legAt){S.leg++;var bonus=100*S.leg;S.score+=bonus;S.legAt+=300+40*S.leg;S.banner={t:2.6,a:sys[S.leg%sys.length],b:"+"+bonus};legTxt()}
       if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
-      S.spawn-=dt;if(S.spawn<=0){spawn();S.spawn=Math.max(0.26,1.05-S.t*0.009)*(0.8+Math.random()*0.4)}
+      S.spawn-=dt;if(S.spawn<=0){spawn();S.spawn=Math.max(115,175-S.t*0.7)/sp*(0.8+Math.random()*0.4)}
       S.cellT-=dt;if(S.cellT<=0){S.cellT=13+Math.random()*6;if(S.gf<3)S.objs.push({k:"cell",r:11,x:Math.max(20,Math.min(W-20,beamX(-20))),y:-20,vx:0,vy:1,rot:0})}
       for(var i=S.objs.length-1;i>=0;i--){var o=S.objs[i];
-        if(o.k==="daemon"){o.vx+=Math.sign(S.x-o.x)*70*dt;o.vx=Math.max(-95,Math.min(95,o.vx))}
+        if(o.k==="daemon"){var dv=95+0.1*sp;o.vx+=Math.sign(S.x-o.x)*(70+0.12*sp)*dt;o.vx=Math.max(-dv,Math.min(dv,o.vx))}
         if(o.k==="cell")o.x+=(beamX(o.y)-o.x)*Math.min(1,dt*3);
         o.x+=o.vx*dt;o.y+=o.vy*sp*dt;o.rot+=dt*(o.k==="storm"?1.6:0.7);
         if(o.y>H+60){S.objs.splice(i,1);continue}
@@ -85,7 +88,7 @@ var WP=(function(){
       var sp=speed(),i,o;
       for(i=0;i<neb.length;i++){o=neb[i];var ny=((o.y+S.off*o.v)%(H+2*o.r))-o.r;g=c.createRadialGradient(o.x,ny,0,o.x,ny,o.r);g.addColorStop(0,"rgba("+o.h+",.2)");g.addColorStop(1,"rgba("+o.h+",0)");c.fillStyle=g;c.fillRect(o.x-o.r,ny-o.r,2*o.r,2*o.r)}
       c.strokeStyle="rgba(200,170,255,"+Math.min(0.7,0.3+sp/1500)+")";c.lineWidth=1;c.beginPath();
-      for(i=0;i<stars.length;i++){o=stars[i];var sy=(o.y+S.off*o.v)%H;c.moveTo(o.x,sy);c.lineTo(o.x,sy+o.l*(sp/230)*(sp/230))}c.stroke();
+      for(i=0;i<stars.length;i++){o=stars[i];var sy=(o.y+S.off*o.v)%H;c.moveTo(o.x,sy);c.lineTo(o.x,sy+Math.min(150,o.l*(sp/230)*(sp/230)))}c.stroke();
       /* Astronomicanul */
       var hw=beamHW(),y;c.beginPath();for(y=-20;y<=H+20;y+=18)c.lineTo(beamX(y)-hw,y);for(y=H+20;y>=-20;y-=18)c.lineTo(beamX(y)+hw,y);c.closePath();
       g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,215,120,"+(S.lit?".4":".24")+")");g.addColorStop(1,"rgba(255,200,90,"+(S.lit?".2":".09")+")");c.fillStyle=g;c.fill();
@@ -110,7 +113,7 @@ var WP=(function(){
       if(S.over){var p=Math.min(1,S.dead/0.9);g=c.createRadialGradient(S.x,S.y,0,S.x,S.y,30+p*240);g.addColorStop(0,"rgba(255,255,255,"+(1-p)+")");g.addColorStop(0.4,"rgba(255,120,220,"+(0.8*(1-p))+")");g.addColorStop(1,"rgba(120,30,200,0)");c.fillStyle=g;c.fillRect(0,0,W,H)}
       c.textAlign="center";
       for(i=0;i<S.pops.length;i++){o=S.pops[i];c.fillStyle="rgba(255,226,140,"+Math.min(1,o.t*1.6)+")";c.font=o.big?"800 17px Cinzel,Georgia,serif":"800 18px ui-monospace,Consolas,monospace";c.fillText(o.s,o.x,o.y)}
-      c.textAlign="left";c.font="700 11px ui-monospace,Consolas,monospace";c.fillStyle="rgba(220,200,255,.75)";c.fillText("WARP "+S.warp,10,18);c.textAlign="center";
+      c.textAlign="left";c.font="700 11px ui-monospace,Consolas,monospace";c.fillStyle="rgba(220,200,255,.75)";c.fillText("WARP "+S.wnow+(S.dir>0?" ▲":S.dir<0?" ▼":""),10,18);c.textAlign="center";
       if(S.banner){var al=Math.min(1,S.banner.t*2);c.fillStyle="rgba(255,226,166,"+al+")";c.font="800 20px Cinzel,Georgia,serif";c.fillText(S.banner.a,W/2,H*0.3);if(S.banner.b){c.font="700 15px ui-monospace,Consolas,monospace";c.fillStyle="rgba(164,242,138,"+al+")";c.fillText(S.banner.b,W/2,H*0.3+24)}}
       if(S.t<3.6&&!S.over){c.fillStyle="rgba(255,255,255,"+Math.min(1,(3.6-S.t))+")";c.font="600 14px 'Source Sans 3',system-ui,sans-serif";c.fillText(L("Trage cu degetul ca să cârmești.","Drag to steer."),W/2,H*0.5);c.fillText(L("Rămâi în lumina Astronomicanului.","Stay in the light of the Astronomican."),W/2,H*0.5+20)}
     }
@@ -148,7 +151,7 @@ var WP=(function(){
       L("Treci nava armatei tale prin warp, de la un sistem al Sectorului la altul. Cârmești trăgând cu degetul pe ecran sau cu săgețile.","Take your army's ship through the warp, from one Sector system to the next. Steer by dragging on the screen or with the arrow keys."),
       L("Culoarul auriu e lumina Astronomicanului. Cât stai în el, inelul din jurul navei se umple și multiplicatorul de scor urcă până la ×5. În afara lui scade treptat.","The golden lane is the light of the Astronomican. While you stay in it, the ring around your ship fills and the score multiplier climbs up to ×5. Outside it, it slowly drops."),
       L("Ferește furtunile warp, epavele și demonii. Demonii te urmăresc și apar mai des când ești în afara luminii.","Avoid warp storms, wrecks and daemons. Daemons chase you and appear more often when you're outside the light."),
-      L("Nava accelerează pe măsură ce avansezi. Câmpul Geller ține trei lovituri, iar o lovitură te costă și două trepte de multiplicator. Cristalele albastre refac o încărcătură.","The ship speeds up the further you go. The Geller field takes three hits, and a hit also costs two multiplier steps. Blue crystals restore one charge."),
+      L("Nava accelerează pe măsură ce avansezi, iar curenții warp o împing sau o frânează din când în când. Câmpul Geller ține trei lovituri, iar o lovitură te costă și două trepte de multiplicator. Cristalele albastre refac o încărcătură.","The ship speeds up the further you go, and warp currents push or slow it now and then. The Geller field takes three hits, and a hit also costs two multiplier steps. Blue crystals restore one charge."),
       L("Fiecare sistem depășit dă un bonus. Aici scorul strâns până la final se păstrează.","Every system you pass gives a bonus. Here the score you built up by the end is kept.")],
     start:start});
   return {start:start};

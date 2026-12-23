@@ -127,8 +127,9 @@ var XP=(function(){
       }else{
         h+='<div class="ag-act"><button class="primary big" data-xp="next">'+L("Mai departe","Onward")+'</button></div>';
       }
-      el.classList.toggle("ag-still",!fresh);fresh=false;
+      var still=!fresh;fresh=false;el.classList.toggle("ag-still",still);
       el.innerHTML=h+(tray?'<div class="ag-tray" id="xpTray">'+tray+'</div>':"");
+      if(still)el.querySelectorAll(".ag-step,.ad,.ag-note,.ag-wp,.ag-sum,.xp-door").forEach(function(x){x.style.animation="none"});
       if(busy)el.querySelectorAll("button:not([data-xp=quit])").forEach(function(b){b.disabled=true});
     }
     function roomName(k){return ({cache:L("Ladă de arheotech","Archeotech cache"),vault:L("Seif cu relicve","Relic vault"),supply:L("Provizii","Supplies"),empty:L("Coridor gol","Empty corridor"),trap:L("Capcană","Trap"),terminal:L("Terminal de cogitator","Cogitator terminal"),surge:L("Val de warp","Warp surge"),enemy:L("Inamici","Hostiles"),ambush:L("Ambuscadă","Ambush"),daemon:L("Demoni","Daemons")})[k]}

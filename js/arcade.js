@@ -70,24 +70,46 @@ var JHA=(function(){
   var G={},ORDER=[],S={docs:{},loaded:false,cloud:true};
   function reg(g){G[g.id]=g;ORDER.push(g.id)}
   function lsKey(g){return "jh-arc-"+g+"-"+App.me}
-  function localRuns(g){try{return JSON.parse(localStorage.getItem(lsKey(g))||"[]")}catch(e){return []}}
-  function myRuns(g){var d=S.docs[g+"__"+App.me],a=(d&&d.runs||[]).slice(),seen={};a.forEach(function(r){seen[r.t]=1});localRuns(g).forEach(function(r){if(!seen[r.t])a.push(r)});return a.sort(byScore).slice(0,5)}
+  /* Tabela din cloud e sursa de adevăr. Copia de pe telefon ține doar: (1) scorurile făcute fără legătură, marcate p:1 până ajung în cloud,
+     (2) tot ce ai, cât timp cloudul nu răspunde. Un scor de pe telefon care nu e marcat și nu mai e în cloud a fost șters de admin, deci dispare. */
+  function localRuns(g){try{var v=JSON.parse(localStorage.getItem(lsKey(g))||"[]");return Array.isArray(v)?v:(v&&v.runs)||[]}catch(e){return []}}
+  function saveLocal(g,runs){try{localStorage.setItem(lsKey(g),JSON.stringify({v:2,runs:runs}))}catch(e){}}
+  function clean(r){return {s:r.s,t:r.t,d:r.d||{}}}
+  function myRuns(g){
+    var d=S.docs[g+"__"+App.me],a=(d&&d.runs||[]).map(clean),seen={};a.forEach(function(r){seen[r.t]=1});
+    localRuns(g).forEach(function(r){if(!seen[r.t]&&(r.p||!S.cloud))a.push(r)});
+    return a.sort(byScore).slice(0,5);
+  }
+  /* după o citire reușită din cloud: aliniază copia de pe telefon și urcă scorurile rămase neurcate */
+  function reconcile(){
+    if(!S.cloud||App.isAdmin||!App.me)return;
+    ORDER.forEach(function(g){
+      var runs=myRuns(g),pend=runs.some(function(r){return r.p});
+      saveLocal(g,runs);if(!pend)return;
+      var id=g+"__"+App.me,doc={g:g,u:App.me,runs:runs.map(clean)};S.docs[id]=doc;
+      App.db.collection("arcade").doc(id).set(doc).then(function(){saveLocal(g,doc.runs)},function(){});
+    });
+  }
   function byScore(a,b){return (b.s-a.s)||(a.t-b.t)}
   function board(g){
     var all=[];Object.keys(S.docs).forEach(function(id){var d=S.docs[id];if(d.g!==g||d.u===App.me)return;(d.runs||[]).forEach(function(r){all.push({u:d.u,s:r.s,t:r.t,d:r.d||{}})})});
     if(!App.isAdmin)myRuns(g).forEach(function(r){all.push({u:App.me,s:r.s,t:r.t,d:r.d||{}})});
     return all.sort(byScore).slice(0,10);
   }
-  function load(){return App.db.collection("arcade").get().then(function(s){S.docs={};s.docs.forEach(function(d){S.docs[d.id]=d.data()});S.loaded=true;S.cloud=true}).catch(function(){S.loaded=true;S.cloud=false})}
+  function load(){return App.db.collection("arcade").get().then(function(s){S.docs={};s.docs.forEach(function(d){S.docs[d.id]=d.data()});S.loaded=true;S.cloud=true;reconcile()}).catch(function(){S.loaded=true;S.cloud=false})}
   /* salvează o încercare; întoarce locul ei în tabela grupului (sau 0 dacă n-a intrat) */
   function submit(g,score,detail){
     var run={s:Math.round(score),t:Date.now(),d:detail||{}};
     if(App.isAdmin||run.s<=0)return Promise.resolve({run:run,rank:0});
-    var runs=myRuns(g).concat([run]).sort(byScore).slice(0,5);
-    try{localStorage.setItem(lsKey(g),JSON.stringify(runs))}catch(e){}
-    var id=g+"__"+App.me,doc={g:g,u:App.me,runs:runs};S.docs[id]=doc;
     function rank(){var b=board(g);for(var i=0;i<b.length;i++)if(b[i].u===App.me&&b[i].t===run.t)return i+1;return 0}
-    return App.db.collection("arcade").doc(id).set(doc).then(function(){S.cloud=true;return {run:run,rank:rank()}},function(){S.cloud=false;return {run:run,rank:rank()}});
+    /* recitește întâi tabela: între timp adminul poate să fi resetat scorurile, iar alții să fi jucat */
+    return load().then(function(){
+      var runs=myRuns(g).concat([{s:run.s,t:run.t,d:run.d,p:1}]).sort(byScore).slice(0,5);
+      saveLocal(g,runs);
+      var id=g+"__"+App.me,doc={g:g,u:App.me,runs:runs.map(clean)},had=S.docs[id];S.docs[id]=doc;
+      if(!S.cloud)return {run:run,rank:rank()};
+      return App.db.collection("arcade").doc(id).set(doc).then(function(){saveLocal(g,doc.runs);return {run:run,rank:rank()}},function(){S.cloud=false;if(had)S.docs[id]=had;else delete S.docs[id];return {run:run,rank:rank()}});
+    });
   }
   function boardHtml(g,hl){
     var b=board(g),gm=G[g],h="";
@@ -140,8 +162,11 @@ var JHA=(function(){
   }
   function resetGame(id){
     if(!confirm(L("Ștergi toate scorurile grupului la acest joc?","Delete all the group's scores for this game?")))return;
-    var ids=Object.keys(S.docs).filter(function(k){return S.docs[k].g===id});
-    Promise.all(ids.map(function(k){return App.db.collection("arcade").doc(k).delete().then(function(){delete S.docs[k]})})).then(function(){attract(id)},function(e){alert(nice(e))});
+    /* recitește întâi: șterge și scorurile apărute de când e deschisă pagina */
+    load().then(function(){
+      var ids=Object.keys(S.docs).filter(function(k){return S.docs[k].g===id});
+      return Promise.all(ids.map(function(k){return App.db.collection("arcade").doc(k).delete().then(function(){delete S.docs[k]})}));
+    }).then(function(){attract(id)},function(e){alert(nice(e))});
   }
   function boot(){
     host=document.getElementById("arcHost");

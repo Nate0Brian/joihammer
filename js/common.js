@@ -103,61 +103,116 @@ App.navAuto=function(){
   $("nav").addEventListener("pointerdown",function(){if(!H.classList.contains("jh-nav-col"))arm()});
   if(!H.classList.contains("jh-nav-col"))arm();
 };
+/* ===== Meniul: 5 grupe, după ce vrei să faci. Pe telefon sunt 5 butoane jos; un buton de grupă deschide o foaie cu paginile ei.
+   Pe desktop, aceleași grupe sunt listate în bara din stânga. „Joacă” devine „Meciul meu” (legătură directă) cât timp ai un meci în curs. ===== */
+App.NAV=[
+  {k:"home",l:"Home",g:"⌂",href:"index.html"},
+  {k:"play",l:"Joacă",g:"⚔",s:"Pornește sau continuă un joc",also:["multi.html","match.html"],items:[
+    ["friendly.html","Joc nou","⚔","Amical, Combat Patrol, 3–4 jucători"],
+    ["tournaments.html","Turnee","♜","În curs și viitoare"],
+    ["dominatus.html","Dominatus","✠","Campania pe facțiuni"]]},
+  {k:"rules",l:"Reguli",g:"▤",s:"Tot ce cauți în timpul jocului",items:[
+    ["rules.html","Reguli","▤","Core Rules, cu căutare"],
+    ["stratagems.html","Stratageme","✦","Core Stratagems, pe faze"],
+    ["missions.html","Misiuni","◇","Primare, secundare, glosar"],
+    ["combat-patrol.html","Combat Patrol","⬡","Patrule: unități și reguli"],
+    ["ghid.html","Ghidul aplicației","?","Ce poate JoiHammer"]]},
+  {k:"group",l:"Grup",g:"✧",s:"Ce se întâmplă în grup",also:["army-stats.html"],items:[
+    ["stats.html","Clasament","▥","Jucători și armate"],
+    ["players.html","Jucători","♙","Profilele celorlalți"],
+    ["sector.html","Sector","✧","Harta galactică"],
+    ["codex.html","Codex","❦","Cronica grupului"],
+    ["watch.html","Live","◉","Meciuri în desfășurare"]]},
+  {k:"me",l:"Profil",g:"◉",s:"Contul tău",items:[
+    ["profile.html","Profilul meu","◉","Armată, heraldică, statistici"]]}
+];
 App.nav=function(){
   var cur=location.pathname.split("/").pop()||"index.html";
-  var items=[
-    ["index.html","Home","⌂","primary"],
-    ["rules.html","Rules","▤","primary"],
-    ["stratagems.html","Strats","✦","primary"],
-    ["friendly.html","Friendly","⚔","more"],
-    ["multi.html","Multi Battle","⁂","more"],
-    ["tournaments.html","Tournaments","♜","more"],
-    ["watch.html","Live","◉","more"],
-    ["missions.html","Missions","◇","more"],
-    ["combat-patrol.html","Combat Patrol","⬡","more"],
-    ["stats.html","Leaderboard","▥","more"],
-    ["army-stats.html","Army Stats","♙","more"],
-    ["dominatus.html","Dominatus","✠","more"],
-    ["sector.html","Sector","✧","more"],
-    ["codex.html","Codex","❦","more"],
-    ["profile.html","Profile","◉","more"],
-    ["ghid.html","Guide","?","more"]
-  ];
-  if(App.isAdmin)items.push(["admin.html","Admin","⚙","more"]);
-  var primary=items.filter(function(x){return x[3]==="primary"});
-  var secondary=items.filter(function(x){return x[3]==="more"});
-  function isActive(x){
-    if(x[0].indexOf("#")>=0)return cur===x[0].split("#")[0]&&location.hash===x[0].substring(x[0].indexOf("#"));
-    return cur===x[0];
-  }
-  function link(x,cls){return '<a class="'+(isActive(x)?'on ':'')+(cls||'')+'" href="'+x[0]+'"><span class="nav-glyph" aria-hidden="true">'+x[2]+'</span><span class="nav-label">'+x[1]+'</span></a>'}
+  var G=App.NAV.map(function(g){return Object.assign({},g,{items:(g.items||[]).slice()})});
+  if(App.isAdmin)G[4].items.unshift(["admin.html","Admin","⚙","Dashboardul de administrare"]);
+  /* paginile fără intrare proprie în meniu țin aprinsă intrarea de care aparțin */
+  var ALIAS={"army-stats.html":"stats.html","multi.html":"friendly.html"};
+  function isOn(h){return cur===h||ALIAS[cur]===h}
+  function gOn(g){return g.href?cur===g.href:g.items.some(function(x){return isOn(x[0])})||(g.also||[]).indexOf(cur)>=0||(g.k==="me"&&cur==="admin.html")}
+  function nb(){return '<b class="nav-n" hidden></b>'}
+  function dlink(x){return '<a class="nav-secondary'+(isOn(x[0])?' on':'')+'" href="'+x[0]+'"><span class="nav-glyph" aria-hidden="true">'+x[2]+'</span><span class="nav-label">'+x[1]+'</span>'+(x[0]==="friendly.html"?nb():'')+'</a>'}
   var nav=$("nav");
   nav.innerHTML=
-    '<div class="nav-brand"><span class="brand-seal">✠</span><span class="brand-copy"><b>JOIHAMMER</b><small>IMPERIAL COMMAND SYSTEM</small></span><button type="button" class="jh-bell" id="jhBell" aria-label="Notificări" aria-expanded="false"><span aria-hidden="true">🔔</span><b id="jhBellN" hidden></b></button></div>'+
-    '<div class="nav-desktop-links">'+primary.map(function(x){return link(x,'nav-primary')}).join('')+
-      '<div class="nav-group-label">COMMAND ARCHIVE</div>'+secondary.map(function(x){return link(x,'nav-secondary')}).join('')+
+    '<div class="nav-brand"><span class="brand-seal">✠</span><span class="brand-copy"><b>JOIHAMMER</b><small>IMPERIAL COMMAND SYSTEM</small></span><button type="button" class="jh-bell" id="jhBell" aria-label="Notificări" aria-expanded="false"><span aria-hidden="true">🔔</span><b id="jhBellN" hidden></b></button>'+
+      (App.isAdmin?'<a class="jh-adm'+(cur==="admin.html"?' on':'')+'" href="admin.html" aria-label="Admin" title="Admin"><span aria-hidden="true">⚙</span></a>':'')+'</div>'+
+    '<div class="nav-desktop-links">'+
+      '<a class="nav-primary'+(cur==="index.html"?' on':'')+'" href="index.html"><span class="nav-glyph" aria-hidden="true">⌂</span><span class="nav-label">Home</span></a>'+
+      '<a class="nav-primary nav-live-d" id="navLiveD" href="index.html" hidden><span class="nav-glyph" aria-hidden="true">▶</span><span class="nav-label">Meciul meu</span></a>'+
+      /* adminul are dashboardul sus, imediat sub Home (pe telefon: rotița de lângă clopoțel + foaia Profil) */
+      (App.isAdmin?'<a class="nav-primary'+(cur==="admin.html"?' on':'')+'" href="admin.html"><span class="nav-glyph" aria-hidden="true">⚙</span><span class="nav-label">Admin</span></a>':'')+
+      G.slice(1).map(function(g){return '<div class="nav-group-label">'+g.l+'</div>'+g.items.filter(function(x){return x[0]!=="admin.html"}).map(dlink).join('')}).join('')+
       (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
-      '<button class="nav-logout" id="out" type="button"><span class="nav-glyph">⇥</span><span>Sign out<span class="jh-out-dot"> · </span><span class="jh-me-dn">'+esc(dn(App.me))+'</span></span></button></div>'+
-    '<div class="nav-mobile-links">'+primary.map(function(x){return link(x,'nav-mobile-primary')}).join('')+
-      '<button type="button" id="moreNav" class="nav-more" aria-expanded="false" aria-controls="moreNavPanel"><span class="nav-glyph">☷</span><span class="nav-label">More</span></button></div>'+
-    '<div class="nav-more-panel" id="moreNavPanel" hidden>'+secondary.map(function(x){return link(x,'nav-more-link')}).join('')+
-      (window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+
-      '<button class="nav-logout" id="outMobile" type="button"><span>⇥ Sign out</span><span class="jh-me-dn">'+esc(dn(App.me))+'</span></button></div>';
-  function signOut(e){if(e)e.preventDefault();App.sessSet(null);App.auth.signOut().then(function(){location.href="index.html"})}
-  $("out").onclick=signOut;
-  $("outMobile").onclick=signOut;
-  var more=$("moreNav"),panel=$("moreNavPanel");
-  if(secondary.some(isActive))more.classList.add("on");
-  function closeMore(){panel.hidden=true;more.setAttribute("aria-expanded","false");more.classList.remove("on")}
-  more.onclick=function(e){e.preventDefault();e.stopPropagation();var opening=panel.hidden;panel.hidden=!opening;more.setAttribute("aria-expanded",String(opening));more.classList.toggle("on",opening)};
-  panel.addEventListener("click",function(e){e.stopPropagation()});
+      '<button class="nav-logout" data-out type="button"><span class="nav-glyph">⇥</span><span>Sign out<span class="jh-out-dot"> · </span><span class="jh-me-dn">'+esc(dn(App.me))+'</span></span></button></div>'+
+    '<div class="nav-mobile-links">'+G.map(function(g){
+        if(g.href)return '<a class="nav-mobile-primary'+(gOn(g)?' on':'')+'" href="'+g.href+'"><span class="nav-glyph" aria-hidden="true">'+g.g+'</span><span class="nav-label">'+g.l+'</span></a>';
+        return '<button type="button" class="nav-more nav-g'+(gOn(g)?' on':'')+'" data-g="'+g.k+'" aria-expanded="false" aria-controls="moreNavPanel"><span class="nav-glyph" aria-hidden="true">'+g.g+'</span><span class="nav-label">'+g.l+'</span>'+(g.k==="play"?nb():'')+'</button>';
+      }).join('')+'</div>'+
+    '<div class="nav-sheet" id="moreNavPanel" role="dialog" aria-label="Meniu" hidden></div>';
+  var panel=$("moreNavPanel"),openK=null;
+  var shade=$("navShade");if(!shade){shade=document.createElement("div");shade.id="navShade";shade.className="nav-shade";shade.hidden=true;document.body.appendChild(shade)}
+  function btn(k){return nav.querySelector('.nav-g[data-g="'+k+'"]')}
+  function close(){if(openK){var b=btn(openK);if(b){b.setAttribute("aria-expanded","false");b.classList.toggle("on",gOn(G.filter(function(g){return g.k===openK})[0]))}}openK=null;panel.hidden=true;shade.hidden=true}
+  function sheetHtml(g){
+    var h='<div class="ns-h"><b>'+g.l+'</b><span>'+g.s+'</span></div>';
+    g.items.forEach(function(x,i){h+='<a class="ns-c'+(isOn(x[0])?' on':'')+'" href="'+x[0]+'" style="--i:'+i+'"><span class="nav-glyph" aria-hidden="true">'+x[2]+'</span><span class="ns-t"><b>'+x[1]+(x[0]==="friendly.html"?nb():'')+'</b><small>'+x[3]+'</small></span><i class="ns-go" aria-hidden="true">›</i></a>'});
+    if(g.k==="me")h+='<div class="ns-foot">'+(window.JH_langToggleHtml?JH_langToggleHtml('nav-lang'):'')+'<button class="ns-out ghost" data-out type="button">⇥ Sign out<span class="jh-out-dot"> · </span><span class="jh-me-dn">'+esc(dn(App.me))+'</span></button></div>';
+    return h;
+  }
+  function open(k){
+    var g=G.filter(function(x){return x.k===k})[0];if(!g)return;close();openK=k;
+    panel.innerHTML=sheetHtml(g);panel.hidden=false;shade.hidden=false;panel.scrollTop=0;
+    var b=btn(k);b.setAttribute("aria-expanded","true");b.classList.add("on");App.badge(App._inv||0);
+  }
+  nav.onclick=function(e){
+    if(e.target.closest("[data-out]")){e.preventDefault();App.sessSet(null);App.auth.signOut().then(function(){location.href="index.html"});return}
+    var b=e.target.closest(".nav-g");if(!b)return;e.preventDefault();
+    var k=b.getAttribute("data-g");
+    /* meci în curs: „Meciul meu” duce direct în el; din pagina meciului, butonul deschide foaia „Joacă” */
+    if(k==="play"&&App._live&&!App._liveHere&&openK!=="play"){location.href=App._live;return}
+    if(openK===k)close();else open(k);
+  };
+  shade.onclick=close;
+  App._navClose=close;
   if(!App._navEventsBound){
-    document.addEventListener("click",function(e){var p=$("moreNavPanel"),m=$("moreNav");if(p&&!p.hidden&&!p.contains(e.target)&&e.target!==m&&!m.contains(e.target)){p.hidden=true;m.setAttribute("aria-expanded","false");m.classList.remove("on")}});
-    document.addEventListener("keydown",function(e){if(e.key==="Escape"){var p=$("moreNavPanel"),m=$("moreNav");if(p&&m){p.hidden=true;m.setAttribute("aria-expanded","false");m.classList.remove("on")}}});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&App._navClose)App._navClose()});
     /* numele afișat al utilizatorului se actualizează în meniu când se schimbă */
     document.addEventListener("jh-names",function(){document.querySelectorAll("#nav .jh-me-dn").forEach(function(e){e.textContent=dn(App.me)})});
     App._navEventsBound=true;
   }
+  App.badge(App._inv||0);App.navLivePaint();
+  /* pe desktop, pagina curentă e adusă în vedere dacă lista e mai lungă decât ecranul */
+  var onD=nav.querySelector(".nav-desktop-links a.on"),boxD=nav.querySelector(".nav-desktop-links");
+  if(onD&&boxD&&onD.offsetTop+onD.offsetHeight>boxD.clientHeight)boxD.scrollTop=onD.offsetTop-boxD.clientHeight/2;
+};
+/* „Meciul meu”: meciul în care ai ceva de făcut are prioritate (întâi cel de turneu), apoi orice meci în curs, apoi o bătălie cu 3–4 jucători */
+App.navLiveSet=function(kind,list){App["_live"+kind]=list||[];App.navLivePaint()};
+App.navLivePaint=function(){
+  var me=App.me,href=null,CK="jh-live-"+me,cached=null;try{cached=sessionStorage.getItem(CK)}catch(e){}
+  /* până vin meciurile de la server se folosește ultima stare văzută, ca butonul să nu clipească la fiecare pagină */
+  if(me&&!App.isAdmin&&App._liveM===undefined)href=cached||null;
+  else if(me&&!App.isAdmin){
+    var L=(App._liveM||[]).filter(function(m){return (m.status==="active"||m.status==="confirm")&&(m.a===me||m.b===me)&&!((m.type==="campaign"||!!m.campaignId)&&m.campaignWarmasterConfirmed===true)}).sort(function(x,y){return (y.n||0)-(x.n||0)});
+    var mine=function(m){var s=m.a===me?"a":"b";if(m.status==="confirm")return m.pBy!==s;if(m.first==null||(m.turn||0)>=10)return true;return ((m.turn||0)%2===0?m.first:(m.first==="a"?"b":"a"))===s};
+    var tour=function(x){return x.type==="tournament"},U=L.filter(mine),m=U.filter(tour)[0]||L.filter(tour)[0]||U[0]||L[0];
+    /* ești deja într-unul dintre meciurile tale în curs: acela e „meciul tău” cât stai pe pagina lui */
+    if(/match\.html$/.test(location.pathname)){var hid=new URLSearchParams(location.search).get("id"),hm=L.filter(function(x){return x.id===hid})[0];if(hm)m=hm}
+    if(m)href="match.html?id="+m.id;
+    else if(App._liveX===undefined){if(cached&&cached.indexOf("multi.html")===0)href=cached}
+    else{var x=App._liveX[0];if(x)href="multi.html?id="+encodeURIComponent(x.id)}
+    try{if(href)sessionStorage.setItem(CK,href);else sessionStorage.removeItem(CK)}catch(e){}
+  }
+  App._live=href;App._liveHere=!!href&&location.pathname.split("/").pop()===href.split("?")[0]&&new URLSearchParams(location.search).get("id")===new URLSearchParams(href.split("?")[1]).get("id");
+  var nav=document.getElementById("nav");if(!nav)return;
+  var d=document.getElementById("navLiveD");if(d){d.hidden=!href;if(href)d.href=href;d.classList.toggle("on",App._liveHere)}
+  var b=nav.querySelector('.nav-g[data-g="play"]');if(!b)return;
+  var live=!!href&&!App._liveHere,lab=b.querySelector(".nav-label"),gl=b.querySelector(".nav-glyph"),t=live?"Meciul meu":"Joacă";
+  b.classList.toggle("live",live);
+  if(lab&&lab.getAttribute("data-t")!==t){lab.setAttribute("data-t",t);lab.textContent=t;gl.textContent=live?"▶":"⚔"}
 };
 /* Nume afișat: username-ul rămâne identitatea jucătorului (login, meciuri, turnee, voturi); oriunde apare un jucător
    pe ecran se afișează dn(username). Numele vin din players/{username}.displayName, cache în localStorage („jh-dn”)
@@ -195,13 +250,8 @@ App.matchRow=function(m){
 
 /* notificare: număr de invitații pe meniu + notificare de browser (cât timp aplicația e deschisă) */
 App.badge=function(n){
-  var links=document.querySelectorAll('#nav a[href="friendly.html"]');
-  links.forEach(function(a){
-    var label=a.querySelector('.nav-label');
-    if(label)label.textContent="Friendly"+(n?" ("+n+")":"");
-    a.setAttribute('aria-label',"Friendly"+(n?", "+n+" invitații":""));
-    a.dataset.invites=String(n||0);
-  });
+  App._inv=n||0;
+  document.querySelectorAll("#nav .nav-n").forEach(function(e){e.hidden=!App._inv;e.textContent=App._inv?String(App._inv):"";if(App._inv)e.setAttribute("aria-label",App._inv+" invitații");else e.removeAttribute("aria-label")});
 };
 App.notify=function(t,b,url){
   var o={body:b,icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:url||t,data:{url:url||"index.html"}};
@@ -282,7 +332,8 @@ App.watchNotifs=function(){
     ST.m[m.id]=cur;
   }
   var A=[],B=[],q=App.db.collection("matches");
-  function flush(){A.concat(B).forEach(seen);fresh=false;App.nSave("nstate",ST)}
+  function flush(){A.concat(B).forEach(seen);fresh=false;App.nSave("nstate",ST);App.navLiveSet("M",A.concat(B))}
+  if(!App.isAdmin)App.db.collection("multi").where("players","array-contains",App.me).onSnapshot(function(s){App.navLiveSet("X",s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).filter(function(m){return m.status==="active"}).sort(function(x,y){return (y.n||0)-(x.n||0)}))},function(){});
   var got=0;
   function map(s){return s.docs.map(function(d){return Object.assign({id:d.id},d.data())})}
   q.where("a","==",App.me).onSnapshot(function(s){A=map(s);if(++got>=2||!fresh)flush()},function(){});
@@ -381,3 +432,8 @@ if("serviceWorker" in navigator)window.addEventListener("load",function(){naviga
   window.App=window.App||{};App.saved=saved;App.saveFailed=failed;
 })();
 
+
+/* Profilul unui jucător: orice element cu data-prof="<username>" îl deschide (foaie peste pagină unde e încărcat players.js, altfel pagina players.html) */
+App.profOpen=function(u){if(!u)return;if(window.JHP&&window.JHE)JHP.open(u);else location.href="players.html?u="+encodeURIComponent(u)};
+document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("[data-prof]");if(!el)return;e.preventDefault();App.profOpen(el.getAttribute("data-prof"))});
+document.addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var el=e.target&&e.target.matches&&e.target.matches("[data-prof]")?e.target:null;if(!el)return;e.preventDefault();App.profOpen(el.getAttribute("data-prof"))});

@@ -35,7 +35,7 @@ function h2h(){
 function render(){
   var rs=rows();var cpMode=flt==="cp";var title=$("statsModeTitle");if(title)title.textContent=cpMode?"Clasament Combat Patrol":flt==="40k"?"Clasament Warhammer 40K":flt==="all"?"Clasament – toate formatele":flt==="t"?"Clasament turnee Warhammer 40K":"Clasament amicale";
   $("lb").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th>#</th><th>Jucător</th><th>J</th><th>V</th><th>E</th><th>Î</th><th>V%</th><th>VP med.</th><th>Titluri</th></tr>'+rs.map(function(r,i){
-    return '<tr><td>'+(i+1)+'</td><td>'+esc(dn(r.n))+'<br><small class="sub">'+esc(fav(r))+'</small></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vp/r.g).toFixed(1)+'</td><td>'+(r.ti||"")+'</td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td><span class="pp-lnk" role="button" tabindex="0" data-prof="'+esc(r.n)+'">'+esc(dn(r.n))+'</span><br><small class="sub">'+esc(fav(r))+'</small></td><td>'+r.g+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+pct(r.w,r.g)+'</td><td>'+(r.vp/r.g).toFixed(1)+'</td><td>'+(r.ti||"")+'</td></tr>';
   }).join("")+'</table></div>':'<p class="empty">Nu există încă meciuri încheiate.</p>';
   if($("rolesH"))$("rolesH").hidden=!rs.length;
   $("roles").innerHTML=rs.length?'<div class="tblw"><table class="tbl"><tr><th></th><th>Jucător</th><th>Atacator</th><th>Defender</th></tr>'+rs.map(function(r){

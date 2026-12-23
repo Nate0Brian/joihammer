@@ -1,8 +1,10 @@
-var MS=[];
+var MS=[],QS=new URLSearchParams(location.search),WANT_OPP=QS.get("opp")||"";
 function drawForm(){
   var cur=$("opp").value;
   $("opp").innerHTML='<option value="">Alege adversarul…</option>'+App.players.filter(function(p){return p.name!==App.me}).sort(function(x,y){return dn(x.name).localeCompare(dn(y.name),"ro",{sensitivity:"base"})}).map(function(p){return '<option value="'+esc(p.name)+'">'+esc(dn(p.name))+'</option>'}).join("");
   if(cur)$("opp").value=cur;
+  /* venit din profilul unui jucător („Provoacă la un meci”): adversarul e deja ales */
+  else if(WANT_OPP){$("opp").value=WANT_OPP;if($("opp").value===WANT_OPP)WANT_OPP=""}
   drawSug();
 }
 /* adversari propuși (ELO apropiat, de mult nejucați); atingerea alege adversarul */
@@ -40,7 +42,10 @@ App.start(function(){
   $("send").onclick=send;
   $("sug").addEventListener("click",function(e){var b=e.target.closest(".elo-sg");if(!b)return;$("opp").value=b.getAttribute("data-opp");drawSug();$("opp").classList.remove("pick-flash");void $("opp").offsetWidth;$("opp").classList.add("pick-flash")});
   $("opp").addEventListener("change",drawSug);
-  if(App.isAdmin&&$("multiCta"))$("multiCta").hidden=true;
+  /* pasul 1: la 3–4 jucători formularul continuă în pagina bătăliilor cu mai mulți jucători, cu jocul deja ales */
+  [].forEach.call(document.querySelectorAll('input[name="fn"]'),function(r){r.onchange=function(){if(this.value!=="m")return;var g=document.querySelector('input[name="fg"]:checked');location.href="multi.html?game="+(g&&g.value==="cp"?"cp":"40k")}});
+  window.addEventListener("pageshow",function(){var r=document.querySelector('input[name="fn"][value="2"]');if(r)r.checked=true});
+  if(QS.get("game")==="cp"){var rc=document.querySelector('input[name="fg"][value="cp"]');if(rc){rc.checked=true;$("twl").hidden=true;$("send").textContent="Trimite invitația Combat Patrol"}}
   [].forEach.call(document.querySelectorAll('input[name="fg"]'),function(r){r.onchange=function(){$("twl").hidden=this.value==="cp";$("send").textContent=this.value==="cp"?"Trimite invitația Combat Patrol":"Trimite invitația"}});
   $("list").addEventListener("click",function(e){
     var el=e.target.closest("button[data-act]");if(!el)return;

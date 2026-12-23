@@ -1,7 +1,7 @@
 /* ghid.html: broșura „Ce poate JoiHammer”. Capitole cu toate funcțiile aplicației și link direct spre fiecare. */
 var GHID=[
   {i:"⚔️",t:"La masa de joc",d:"Tot ce îți trebuie în timpul unei bătălii.",L:[
-    ["🤝","Meci amical","Alegi adversarul, armata și misiunea. Aplicația ține VP, CP și runda pentru amândoi, cu undo pentru orice greșeală. Îți sugerează și adversari pe măsura ta.","friendly.html"],
+    ["🤝","Joc nou","Un singur loc pentru orice joc: 2 jucători sau 3–4, Warhammer 40K sau Combat Patrol. Aplicația ține VP, CP și runda pentru fiecare, cu undo pentru orice greșeală, și îți sugerează adversari pe măsura ta.","friendly.html"],
     ["🔥","Bătălii cu 3–4 jucători","Free-for-all sau 2 contra 2. Fiecare își trece punctele în cardul lui, ordinea se trage la zar, CP-ul vine singur la fiecare tură.","multi.html"],
     ["🛡️","Combat Patrol","Potrivire automată a patrulelor și meciuri cu fișele patrulei la îndemână.","combat-patrol.html"],
     ["🎓","Modul ucenic","Un ghid care te ia fază cu fază prin tura ta, cu regula completă la un tap. Pornește singur în primele 3 bătălii; îl controlezi din Profil › Sistem.","profile.html"],
@@ -25,6 +25,7 @@ var GHID=[
     ["🧠","Analiza cogitatorului","Punctele tale tari și slabe, adversarii incomozi și armata cu care joci cel mai bine.","profile.html"]
   ]},
   {i:"🛡️",t:"Identitatea ta",d:"Cum te vede restul grupului.",L:[
+    ["👥","Profilele jucătorilor","Atinge numele unui jucător, în meci sau în clasament, ca să-i vezi armata, ratingul, onorurile și cum stați față în față.","players.html"],
     ["⚜️","Heraldică","Un blazon în spiritul armatei tale, cu simbol, culori și diviziune la alegere. Apare peste tot lângă numele tău.","profile.html"],
     ["🪖","Forțe și misiuni","Armata, warlord-ul și misiunile preferate, gata completate când pornești un meci.","profile.html"],
     ["🤝","Mentor","Alegi un jucător cu experiență care să te ajute. El primește onoare când tu joci.","profile.html"],

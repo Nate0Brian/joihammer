@@ -2,7 +2,7 @@
    Fluxul: gazda invită (status invited) → toți acceptă (active, runda 0) → ordinea turelor (zaruri sau manual) → 5 runde
    cu VP (Primar/Secundar la 40K, VP la Combat Patrol) și CP pentru fiecare → final → status done (intră în ELO, onoruri, Sector).
    Fiecare jucător își modifică propriul card; gazda (și adminul) le poate modifica pe toate, ca să meargă și cu un singur telefon. */
-var MID=new URLSearchParams(location.search).get("id"),MX=null,MINE=[],PREV={},LAST_ACT=null,FORM={game:"40k",mode:"ffa",pick:[],teams:{}};
+var MID=new URLSearchParams(location.search).get("id"),MX=null,MINE=[],PREV={},LAST_ACT=null,FORM={game:new URLSearchParams(location.search).get("game")==="cp"?"cp":"40k",mode:"ffa",pick:[],teams:{}};
 var FV=function(){return firebase.firestore.FieldValue};
 function mref(){return App.db.collection("multi").doc(MID)}
 function her(u,sz){return window.JHH?JHH.of(u,sz,"",(MX&&MX.armies&&MX.armies[u])||""):""}
@@ -21,11 +21,12 @@ function logE(l){return FV().arrayUnion({u:App.me,t:Date.now(),l:l})}
 function drawHome(){
   var others=(App.players||[]).filter(function(p){return p.name!==App.me});
   var mx=FORM.mode==="teams"?3:3,teamsOk=FORM.mode!=="teams"||FORM.pick.length===3;
+  $("mh").textContent="Joc nou";
   var h='<p class="sub">O bătălie cu 3 sau 4 jucători la aceeași masă: fiecare luptă pentru el (free-for-all) sau în echipe de câte doi. Fiecare are VP, CP și tura lui.</p>';
   if(!App.isAdmin){
-    h+='<div class="mx-form"><div class="tf-l">Joc</div><div class="seg"><label><input type="radio" name="mg" value="40k"'+(FORM.game==="40k"?" checked":"")+'><span>Warhammer 40K</span></label><label><input type="radio" name="mg" value="cp"'+(FORM.game==="cp"?" checked":"")+'><span>Combat Patrol</span></label></div>'
-      +'<div class="tf-l">Mod</div><div class="seg"><label><input type="radio" name="mm" value="ffa"'+(FORM.mode==="ffa"?" checked":"")+'><span>Free-for-all</span></label><label><input type="radio" name="mm" value="teams"'+(FORM.mode==="teams"?" checked":"")+'><span>2 contra 2</span></label></div>'
-      +'<div class="tf-l">Adversari <small class="sub">('+(FORM.mode==="teams"?"alege exact 3":"alege 2 sau 3")+')</small></div><div class="mx-pick">'+others.map(function(p){var on=FORM.pick.indexOf(p.name)>=0,dis=!on&&FORM.pick.length>=mx;return '<button type="button" class="mx-pp'+(on?" on":"")+'" data-pick="'+esc(p.name)+'"'+(dis?" disabled":"")+'>'+(window.JHH?JHH.of(p.name,30):"")+'<span>'+nm(p.name)+'</span></button>'}).join("")+'</div>';
+    h+='<div class="mx-form ng-form"><div class="tf-l"><span class="stp">1</span>Câți jucători</div><div class="seg"><label><input type="radio" name="mn" value="2"><span>2 jucători</span></label><label><input type="radio" name="mn" value="m" checked><span>3–4 jucători</span></label></div><div class="tf-l"><span class="stp">2</span>Joc</div><div class="seg"><label><input type="radio" name="mg" value="40k"'+(FORM.game==="40k"?" checked":"")+'><span>Warhammer 40K</span></label><label><input type="radio" name="mg" value="cp"'+(FORM.game==="cp"?" checked":"")+'><span>Combat Patrol</span></label></div>'
+      +'<div class="tf-l"><span class="stp">3</span>Mod</div><div class="seg"><label><input type="radio" name="mm" value="ffa"'+(FORM.mode==="ffa"?" checked":"")+'><span>Free-for-all</span></label><label><input type="radio" name="mm" value="teams"'+(FORM.mode==="teams"?" checked":"")+'><span>2 contra 2</span></label></div>'
+      +'<div class="tf-l"><span class="stp">4</span>Adversari <small class="sub">('+(FORM.mode==="teams"?"alege exact 3":"alege 2 sau 3")+')</small></div><div class="mx-pick">'+others.map(function(p){var on=FORM.pick.indexOf(p.name)>=0,dis=!on&&FORM.pick.length>=mx;return '<button type="button" class="mx-pp'+(on?" on":"")+'" data-pick="'+esc(p.name)+'"'+(dis?" disabled":"")+'>'+(window.JHH?JHH.of(p.name,30):"")+'<span>'+nm(p.name)+'</span></button>'}).join("")+'</div>';
     if(FORM.mode==="teams"&&FORM.pick.length===3){var all=[App.me].concat(FORM.pick);all.forEach(function(u,i){if(!FORM.teams[u])FORM.teams[u]=i<2?"A":"B"});
       h+='<div class="tf-l">Echipele <small class="sub">(atinge un jucător ca să-l muți)</small></div><div class="mx-teams">'+["A","B"].map(function(t){return '<div class="mx-team t'+t+'"><b>Echipa '+t+'</b>'+all.filter(function(u){return FORM.teams[u]===t}).map(function(u){return '<button type="button" class="mx-tm" data-tm="'+esc(u)+'">'+(window.JHH?JHH.of(u,24):"")+nm(u)+'</button>'}).join("")+'</div>'}).join("")+'</div>';}
     var cnt=function(t){return [App.me].concat(FORM.pick).filter(function(u){return FORM.teams[u]===t}).length};
@@ -137,7 +138,7 @@ App.start(function(){
       if(e.target.closest("#mxSend")){send();return}return}
     act(e);
   });
-  document.addEventListener("change",function(e){if(MID)return;if(e.target.name==="mg"){FORM.game=e.target.value;drawHome()}if(e.target.name==="mm"){FORM.mode=e.target.value;FORM.teams={};if(FORM.mode==="teams"&&FORM.pick.length>3)FORM.pick=FORM.pick.slice(0,3);drawHome()}});
+  document.addEventListener("change",function(e){if(MID)return;if(e.target.name==="mn"&&e.target.value==="2"){location.href="friendly.html?game="+FORM.game;return}if(e.target.name==="mg"){FORM.game=e.target.value;drawHome()}if(e.target.name==="mm"){FORM.mode=e.target.value;FORM.teams={};if(FORM.mode==="teams"&&FORM.pick.length>3)FORM.pick=FORM.pick.slice(0,3);drawHome()}});
   document.addEventListener("jh-names",function(){if(MID){if(MX)render()}else drawHome()});
   if(!MID){App.onPlayers=drawHome;App.db.collection("multi").where("players","array-contains",App.me).onSnapshot(function(s){MINE=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return y.n-x.n});drawHome()},function(e){failAt("multi — bătăliile mele",e)});if(App.isAdmin)App.db.collection("multi").onSnapshot(function(s){MINE=s.docs.map(function(d){return Object.assign({id:d.id},d.data())}).sort(function(x,y){return y.n-x.n});drawHome()},function(){});return}
   App.onPlayers=function(){if(MX)render()};

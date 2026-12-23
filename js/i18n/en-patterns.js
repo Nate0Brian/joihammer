@@ -215,3 +215,17 @@ JH_EN_RX([[/^din Runda (\d)$/, "from Round $1"],[/^Rundele (\d)–(\d)$/, "Round
 JH_EN_RX([[/^Când e trasă: dacă «(.+)» e activă, poți trage o carte nouă și amesteca aceasta înapoi în pachet\.$/, "When drawn: if «$1» is active, you can draw a new card and shuffle this one back into the deck."],
 [/^Când e trasă: în runda 1 poți trage o carte nouă și amesteca aceasta înapoi în pachet\.$/, "When drawn: in round 1 you can draw a new card and shuffle this one back into the deck."],
 [/^Când e trasă: o poți arunca și trage alta dacă – (.+)$/, function(_,q){return "When drawn: you can discard it and draw another if – "+(window.JH_t?JH_t(q):q)}]]);
+
+/* v46 */
+JH_EN_RX([
+  [/^(\d+) victorie$/, "$1 win"],[/^(\d+) victorii$/, "$1 wins"],
+  [/^(\d+) remiză$/, "$1 draw"],[/^(\d+) remize$/, "$1 draws"],
+  [/^(\d+) înfrângere$/, "$1 loss"],[/^(\d+) înfrângeri$/, "$1 losses"],
+  [/^(\d+) onoare$/, "$1 honour"],[/^(\d+) onoruri$/, "$1 honours"],
+  [/^(\d+)V · (\d+)E · (\d+)Î$/, "$1W · $2D · $3L"],
+  [/^(.+ · )?3–4 jucători · (\d\d\.\d\d\.\d{4})$/, function(m,a,d){return (a||"")+"3–4 players · "+d}],
+  [/^(\d+) invitații$/, "$1 invitations"],
+  [/^vs (.+) · Masa (\d+)$/, "vs $1 · Table $2"],
+  [/^Mai ai (\d+) meci în desfășurare, mai jos\.$/, "You have $1 more match in progress, below."],
+  [/^Mai ai (\d+) meciuri în desfășurare, mai jos\.$/, "You have $1 more matches in progress, below."]
+]);

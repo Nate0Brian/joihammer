@@ -648,7 +648,7 @@ function cpViewSide(){var o=cpOwnSide();return cpView||o||"a"}
 function cpCanSwitch(){var o=cpOwnSide();return App.isAdmin||!o}
 function cpRoundVP(ps,r){return (ps.log||[]).reduce(function(a,e){return a+(e.k==="cpvp"&&e.r===r?e.v:0)},0)}
 function cpRoundsHtml(ps){var cur=M.turn>=10?6:rd();return '<div class="cpx-rounds">'+[1,2,3,4,5].map(function(r){return '<span class="'+(r===cur?'cur':'')+'"><small>R'+r+'</small><b>'+cpRoundVP(ps,r)+'</b></span>'}).join("")+'</div>'}
-function cpBoardSide(s){var ps=PS(s),act=M.status==="active"&&actS()===s,cp=isCPMatch(M);return '<div class="cpx-p cpx-'+s+(act?' act':'')+'"><span class="cpx-name">'+(act?'▶ ':'')+(window.JHH?JHH.of(M[s],22,"cpx-her",P(s).army):"")+esc(dn(P(s).name))+(App.me===M[s]?' <small>(tu)</small>':'')+'</span><span class="cpx-vp">'+matchScore(ps)+'<small> VP</small></span><span class="cpx-cp">'+cpOf(ps,s)+' CP'+(cp?'':' · <small>P '+sums(ps,"pri")+' · S '+sums(ps,"sec")+(ps.br?' · +10':'')+'</small>')+'</span>'+(!cp&&M.atk?'<span class="cpx-role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</div>'}
+function cpBoardSide(s){var ps=PS(s),act=M.status==="active"&&actS()===s,cp=isCPMatch(M);return '<div class="cpx-p cpx-'+s+(act?' act':'')+'"><span class="cpx-name" role="button" tabindex="0" data-prof="'+esc(M[s])+'">'+(act?'▶ ':'')+(window.JHH?JHH.of(M[s],22,"cpx-her",P(s).army):"")+esc(dn(P(s).name))+(App.me===M[s]?' <small>(tu)</small>':'')+'</span><span class="cpx-vp">'+matchScore(ps)+'<small> VP</small></span><span class="cpx-cp">'+cpOf(ps,s)+' CP'+(cp?'':' · <small>P '+sums(ps,"pri")+' · S '+sums(ps,"sec")+(ps.br?' · +10':'')+'</small>')+'</span>'+(!cp&&M.atk?'<span class="cpx-role">'+(M.atk===s?'Atacator':'Defender')+'</span>':'')+'</div>'}
 /* turneu: numărul mesei + runda, și timer-ul rundei pornit de admin (din documentul turneului) */
 var TOUR=null,TOUR_SUB=null;
 function tourExtra(m){var tb=tableOf(m);return (tb?' · <b>Masa '+tb+'</b>':'')+(m.ri!=null?' · Runda '+(m.ri+1):'')}
@@ -897,10 +897,11 @@ function render(){
   var m=M,started=m.first!=null,ended=m.turn>=10,a=actS(),live=m.status==="active";
   ["sa","sb"].forEach(function(k){m[k]=Object.assign(newPS(),m[k])});
   var rdy=!!(m.sa.ready&&m.sb.ready),roleOk=!!m.atk,na=esc(dn(m.pa.name)),nb=esc(dn(m.pb.name));
-  var h='<h1>'+na+' <span class="vs">vs</span> '+nb+'</h1>';
+  var la='<span class="pp-lnk" role="button" tabindex="0" data-prof="'+esc(m.a)+'">'+na+'</span>',lb='<span class="pp-lnk" role="button" tabindex="0" data-prof="'+esc(m.b)+'">'+nb+'</span>';
+  var h='<h1>'+la+' <span class="vs">vs</span> '+lb+'</h1>';
   var isCP=isCPMatch(m),cpPlay=started&&m.status!=="invited"&&m.status!=="declined"&&m.status!=="cancelled";
-  if(cpPlay&&!isCP)h='<h1 class="cpx-title">'+na+' <span class="vs">vs</span> '+nb+'</h1>';
-  if(isCP)h='<h1 class="'+(cpPlay?'cpx-title':'')+'">'+na+' <span class="vs">vs</span> '+nb+'</h1><div class="info">'+(m.type==="tournament"?"Turneu Combat Patrol"+tourExtra(m):"Combat Patrol · amical")+'</div>';
+  if(cpPlay&&!isCP)h='<h1 class="cpx-title">'+la+' <span class="vs">vs</span> '+lb+'</h1>';
+  if(isCP)h='<h1 class="'+(cpPlay?'cpx-title':'')+'">'+la+' <span class="vs">vs</span> '+lb+'</h1><div class="info">'+(m.type==="tournament"?"Turneu Combat Patrol"+tourExtra(m):"Combat Patrol · amical")+'</div>';
   else if(cpPlay)h+='<div class="info cpx-sub">'+(m.type==="tournament"?"Meci de turneu"+tourExtra(m):m.type==="campaign"?"Dominatus · Phase "+esc(m.campaignPhase||"—")+(m.campaignLocationName?" · "+esc(m.campaignLocationName):""):"Meci amical")+(m.twist?' · Twist: <b>'+esc(m.twist)+'</b>':'')+'</div>'+(m.twist&&TWISTS[m.twist]?'<details class="cpx-twist" data-k="twist"'+(openS.twist?' open':'')+'><summary>Ce face twist-ul</summary><div class="legend">'+esc(TWISTS[m.twist])+'</div></details>':'');
   else h+='<div class="depbar"><div class="info">'+(m.type==="tournament"?"Meci de turneu"+tourExtra(m):m.type==="campaign"?"Dominatus · Phase "+esc(m.campaignPhase||"—")+(m.campaignLocationName?" · "+esc(m.campaignLocationName):""):"Meci amical")+(m.deploy?' · Deployment: <b>'+esc(m.deploy)+'</b>'+(DEPNOTE[m.deploy]?'<br><small>'+esc(DEPNOTE[m.deploy])+'</small>':''):'')+(m.twist?' · Twist: <b>'+esc(m.twist)+'</b> – '+esc(TWISTS[m.twist]):'')+'</div>'+(m.deploy?Data.depImg(m.deploy):'')+'</div>';
   if(m.type==="campaign"&&!cpPlay&&!(m.status==="active"&&!started))h+=campaignMatchHtml(m);

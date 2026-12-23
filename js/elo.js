@@ -93,7 +93,7 @@ var JHE=(function(){
     var us=Object.keys(c.R).filter(function(u){return (App.players||[]).some(function(p){return p.name===u})}).sort(function(x,y){return c.R[y]-c.R[x]});
     if(!us.length)return '<p class="empty">Nu există încă meciuri încheiate.</p>';
     return '<div class="elo-board">'+us.map(function(u,i){var h=c.H[u]||[],last=h.slice(-5),tr=last.reduce(function(a,e){return a+e.d},0),prov=(c.G[u]||0)<PROV;
-      return '<div class="elo-row'+(u===c.leader?' lead':'')+(u===App.me?' me':'')+'" style="--i:'+i+'"><span class="elo-pos">'+(i+1)+'</span>'+her(u,32)+'<span class="elo-nm"><b>'+esc(dn(u))+'</b><small>'+pl(c.G[u]||0,"meci","meciuri")+' · '+pl(c.W[u]||0,"victorie","victorii")+(prov?' · provizoriu':'')+(u===c.leader?' · 🎯 recompensă pe capul lui':'')+'</small></span>'
+      return '<div class="elo-row'+(u===c.leader?' lead':'')+(u===App.me?' me':'')+'" role="button" tabindex="0" data-prof="'+esc(u)+'" style="--i:'+i+'"><span class="elo-pos">'+(i+1)+'</span>'+her(u,32)+'<span class="elo-nm"><b>'+esc(dn(u))+'</b><small>'+pl(c.G[u]||0,"meci","meciuri")+' · '+pl(c.W[u]||0,"victorie","victorii")+(prov?' · provizoriu':'')+(u===c.leader?' · 🎯 recompensă pe capul lui':'')+'</small></span>'
         +'<span class="elo-spark">'+spark(h.map(function(e){return e.r}))+'</span><span class="elo-r"><b>'+Math.round(c.R[u])+'</b><small class="'+(tr>=0?"up":"down")+'">'+sgn(tr)+'</small></span></div>'}).join("")+'</div>'
       +'<p class="legend">Ratingul pornește de la 1200 și se schimbă după fiecare meci încheiat: câștigi mai mult când bați pe cineva mai bun. Victoria cu sub 35% șanse e o surpriză (+25%). Cine îl învinge pe liderul clasamentului încasează recompensa (+'+BOUNTY+'). Cifra mică: schimbarea din ultimele 5 meciuri.</p>';
   }

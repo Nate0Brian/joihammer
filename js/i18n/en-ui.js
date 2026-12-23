@@ -1771,4 +1771,10 @@ JH_EN_ADD({"(2 DP la 1000 puncte, 3 DP la 2000 puncte).":"(2 DP at 1000 points, 
 "Relicve și Relicvar":"Relics and Reliquary",
 "60 de relicve unice de capturat în Sector. Cele luate rămân ale tale pentru totdeauna și apar în Relicvarul din profil.":"60 unique relics to capture in the Sector. The ones you take are yours forever and show in the Reliquary on your profile.",
 "Ecranul serii de joc":"Game night screen",
-"Pentru televizorul din magazin într-o seară obișnuită: scoruri live, harta Sectorului și clasamentul, rotite automat.":"For the shop's TV on an ordinary night: live scores, the Sector map and the standings, rotating on their own."});
+"Pentru televizorul din magazin într-o seară obișnuită: scoruri live, harta Sectorului și clasamentul, rotite automat.":"For the shop's TV on an ordinary night: live scores, the Sector map and the standings, rotating on their own.",
+"Mini-jocuri":"Mini-games",
+"Ultima redută, Expediția · scorurile grupului":"The Last Redoubt, The Expedition · group high scores",
+"Ultima redută și Expediția: jocuri scurte cu armata ta, cu zarurile și regulile din 40k. Înainte de fiecare vezi tabela de scoruri a grupului.":"The Last Redoubt and The Expedition: short games with your army, using 40k dice and rules. Before each one you see the group's high score table.",
+"Mini-jocuri – JoiHammer":"Mini-games – JoiHammer",
+"Trei jocuri scurte · scorurile grupului":"Three short games · group high scores",
+"Ultima redută, Expediția și Zbor prin Warp: jocuri scurte cu armata ta, în lumea 40k. Înainte de fiecare vezi tabela de scoruri a grupului.":"The Last Redoubt, The Expedition and Warp Flight: short games with your army, set in 40k. Before each one you see the group's high score table."});

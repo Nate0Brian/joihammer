@@ -12,6 +12,7 @@ var GHID=[
   {i:"🏆",t:"Competiție",d:"Pentru cei care vor să știe cine e cel mai bun.",L:[
     ["🏟️","Turnee","Turnee elvețiene sau eliminatorii, cu perechi generate automat și clasament live.","tournaments.html"],
     ["📺","Ecranul de turneu","Clasamentul pe televizor, cu încoronarea campionului la final.","tv.html"],
+    ["🕹️","Mini-jocuri","Ultima redută, Expediția și Zbor prin Warp: jocuri scurte cu armata ta, în lumea 40k. Înainte de fiecare vezi tabela de scoruri a grupului.","arcade.html"],
     ["🖥️","Ecranul serii de joc","Pentru televizorul din magazin într-o seară obișnuită: scoruri live, harta Sectorului și clasamentul, rotite automat.","seara.html"],
     ["👁️","Live","Urmărești o bătălie în desfășurare, tură cu tură.","watch.html"],
     ["📈","Clasament și ELO","Fiecare victorie mută ratingul în funcție de cât de greu era adversarul. Șansele apar înainte de meci, iar surprizele și doborârea liderului aduc bonus.","stats.html"],

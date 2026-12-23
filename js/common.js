@@ -110,6 +110,7 @@ App.NAV=[
   {k:"play",l:"Joacă",g:"⚔",s:"Pornește sau continuă un joc",also:["multi.html","match.html"],items:[
     ["friendly.html","Joc nou","⚔","Amical, Combat Patrol, 3–4 jucători"],
     ["tournaments.html","Turnee","♜","În curs și viitoare"],
+    ["arcade.html","Mini-jocuri","☗","Trei jocuri scurte · scorurile grupului"],
     ["dominatus.html","Dominatus","✠","Campania pe facțiuni"]]},
   {k:"rules",l:"Reguli",g:"▤",s:"Tot ce cauți în timpul jocului",items:[
     ["rules.html","Reguli","▤","Core Rules, cu căutare"],

@@ -127,7 +127,7 @@ var RD=(function(){
 
   function start(el,api){
     var rng=Math.random,st=E.newRun(api.arch,rng),sys=(window.JHS&&JHS.SYS||[["","Kethris"]]),place=sys[Math.floor(Math.random()*sys.length)][1];
-    var foeN=FOES[st.fk],o={},busy=false,phase="fight",tray="",last=null,red=!!window.JH_ANIM_REDUCED;
+    var foeN=FOES[st.fk],o={},busy=false,fresh=false,phase="fight",tray="",last=null,red=!!window.JH_ANIM_REDUCED;
     function scene(){
       var y=st.you,f=phase==="hold"?st.next:st.foe,tr=JHA.traitOf(y);
       var h='<div class="ag-top"><div><b>'+L("Ultima redută","The Last Redoubt")+'</b><small>'+esc(place)+" · "+L("atacă","under attack by")+" "+L(foeN.n[0],foeN.n[1])+'</small></div><button class="ghost sm" data-rd="quit" aria-label="'+L("Închide","Close")+'">✕</button></div>'
@@ -142,14 +142,15 @@ var RD=(function(){
       }else if(phase==="hold"){
         h+='<div class="ag-act two"><button class="primary big" data-rd="hold">'+L("Ține poziția","Hold the line")+'<small>'+L("Valul","Wave")+" "+(st.wave+1)+" · +"+(20*(st.wave+1))+" "+L("la respingere","for repelling it")+'</small></button><button class="ghost big" data-rd="retreat">'+L("Retragere","Fall back")+'<small>'+L("Păstrezi","You keep")+" "+st.score+'</small></button></div>';
       }
+      el.classList.toggle("ag-still",!fresh);fresh=false;
       el.innerHTML=h+trayH;
       if(busy)el.querySelectorAll("button:not([data-rd=quit])").forEach(function(b){b.disabled=true});
     }
-    function wait(n,fn){busy=true;scene();setTimeout(function(){busy=false;fn()},red?0:Math.min(5200,420*n+500))}
+    function wait(n,fn){busy=true;fresh=true;scene();setTimeout(function(){busy=false;fn()},red?0:Math.min(5200,420*n+500))}
     function beginWave(){
       var ev=E.startWave(st);phase="fight";o={};
       tray='<p class="ag-note">'+L("Valul","Wave")+" "+st.wave+": <b>"+E.alive(st.foe)+" × "+esc(st.foe.u)+"</b> "+L("se apropie de redută.","close in on the redoubt.")+" +1 CP</p>"+ev.map(function(s,i){return stepHtml(s,st,i)}).join("");
-      scene();
+      fresh=true;scene();
     }
     function fire(){
       var used=Object.assign({},o),r=E.round(st,used);o={};

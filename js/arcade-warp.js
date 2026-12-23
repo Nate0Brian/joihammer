@@ -17,14 +17,16 @@ var WP=(function(){
       +'<div class="ag-bar four"><span><small>'+L("Câmp Geller","Geller field")+'</small><span class="xp-pips" id="wpGf"></span></span><span><small>'+L("Ani-lumină","Light-years")+'</small><b id="wpLy">0</b></span><span><small>'+L("Lumină","Light")+'</small><b id="wpMu">×1</b></span><span class="cp"><small>'+L("Scor","Score")+'</small><b id="wpSc">0</b></span></div>'
       +'<div class="wp-wrap" style="width:'+cssW+'px;height:'+cssH+'px"><canvas id="wpCv" width="'+Math.round(W*dpr)+'" height="'+Math.round(H*dpr)+'" style="width:'+cssW+'px;height:'+cssH+'px"></canvas></div>';
     var cv=el.querySelector("#wpCv"),c=cv.getContext("2d"),q=function(id){return el.querySelector(id)};
-    var S={t:0,off:0,dist:0,score:0,mult:1,inB:0,outB:0,gf:3,inv:0,x:W/2,tx:W/2,y:H-78,objs:[],spawn:1.4,cellT:12,leg:0,legAt:300,banner:null,dead:0,over:false,kdir:0,hud:0,shake:0};
+    var S={t:0,off:0,dist:0,score:0,mult:1,charge:0,lit:false,outB:0,warp:1,pops:[],gf:3,inv:0,x:W/2,tx:W/2,y:H-78,objs:[],spawn:1.4,cellT:12,leg:0,legAt:300,banner:null,dead:0,over:false,kdir:0,hud:0,shake:0};
     var stars=[],neb=[];for(var i=0;i<46;i++)stars.push({x:Math.random()*W,y:Math.random()*H,l:6+Math.random()*22,v:0.7+Math.random()*0.9});
     for(i=0;i<6;i++)neb.push({x:Math.random()*W,y:Math.random()*H,r:80+Math.random()*110,h:Math.random()<0.5?"176,70,220":"230,60,130",v:0.12+Math.random()*0.2});
     function legTxt(){q("#wpLeg").textContent=sys[S.leg%sys.length]+" → "+sys[(S.leg+1)%sys.length]+" · "+ship}
-    function hud(){var g="";for(var i=0;i<3;i++)g+='<i class="'+(i<S.gf?"on":"")+'">●</i>';q("#wpGf").innerHTML=g;q("#wpLy").textContent=Math.floor(S.dist);q("#wpMu").textContent="×"+S.mult;q("#wpSc").textContent=Math.floor(S.score)}
-    function beamX(y){var p=S.off-y;return W/2+92*Math.sin(p/215)+42*Math.sin(p/97+1.3)}
-    function beamHW(){return Math.max(36,62-S.t*0.22)}
-    function speed(){return Math.min(500,170+4.5*S.t)}
+    function hud(){var g="";for(var i=0;i<3;i++)g+='<i class="'+(i<S.gf?"on":"")+'">●</i>';q("#wpGf").innerHTML=g;q("#wpLy").textContent=Math.floor(S.dist);q("#wpMu").textContent="×"+S.mult;q("#wpMu").parentNode.classList.toggle("lit",S.lit);q("#wpSc").textContent=Math.floor(S.score)}
+    var V0=180,VC=0.021,VMAX=620,LANE=185,UC=(VMAX-V0)/VC;
+    function ph(u){return u<UC?(LANE/VC)*Math.log(1+VC*u/V0):(LANE/VC)*Math.log(VMAX/V0)+(u-UC)*LANE/VMAX}
+    function beamX(y){var p=ph(S.off-y);return W/2+92*Math.sin(p/215)+42*Math.sin(p/97+1.3)}
+    function beamHW(){return Math.max(46,68-S.t*0.2)}
+    function speed(){return Math.min(VMAX,V0+VC*S.off)}
     function spawn(){
       var r=Math.random(),o;
       if(S.t>12&&r<(S.outB>2?0.5:0.24))o={k:"daemon",r:13,x:20+Math.random()*(W-40),vx:0,vy:1.15};
@@ -33,7 +35,7 @@ var WP=(function(){
       o.y=-o.r-10;o.rot=Math.random()*6;S.objs.push(o);
     }
     function hit(){
-      if(S.inv>0||S.over)return;S.gf--;S.inv=1.6;S.shake=0.35;S.mult=1;S.inB=0;
+      if(S.inv>0||S.over)return;S.gf--;S.inv=1.6;S.shake=0.35;S.mult=Math.max(1,S.mult-2);S.charge=0;
       if(S.gf<=0){S.over=true;S.dead=0.001}
     }
     function step(dt){
@@ -42,13 +44,16 @@ var WP=(function(){
       if(S.kdir)S.tx=Math.max(14,Math.min(W-14,S.tx+S.kdir*330*dt));
       S.x+=(S.tx-S.x)*Math.min(1,dt*12);if(S.inv>0)S.inv-=dt;if(S.shake>0)S.shake-=dt;
       /* lumina Astronomicanului */
-      var inb=Math.abs(S.x-beamX(S.y))<=beamHW();
-      if(inb){S.inB+=dt;S.outB=0;S.mult=Math.min(5,1+Math.floor(S.inB/4))}else{S.outB+=dt;if(S.outB>0.6){S.mult=1;S.inB=0}}
+      var inb=Math.abs(S.x-beamX(S.y))<=beamHW();S.lit=inb;
+      if(inb){S.outB=0;if(S.mult<5){S.charge+=dt/1.6;if(S.charge>=1){S.mult++;S.charge=0;S.pops.push({t:1.1,s:"×"+S.mult,x:S.x,y:S.y-34})}}else S.charge=1}
+      else{S.outB+=dt;if(S.outB>0.5){S.charge-=dt/1.3;if(S.charge<0){if(S.mult>1){S.mult--;S.charge=0.99}else S.charge=0}}}
+      var wl=1+Math.floor((sp-V0)/55);if(wl>S.warp){S.warp=wl;S.pops.push({t:1.6,s:L("VITEZĂ WARP ","WARP SPEED ")+wl,x:W/2,y:H*0.2,big:1})}
+      for(var pi=S.pops.length-1;pi>=0;pi--){S.pops[pi].t-=dt;S.pops[pi].y-=18*dt;if(S.pops[pi].t<=0)S.pops.splice(pi,1)}
       var ly=sp*dt/20;S.dist+=ly;S.score+=ly*S.mult;
       /* popasuri: fiecare sistem depășit dă un bonus */
       if(S.dist>=S.legAt){S.leg++;var bonus=100*S.leg;S.score+=bonus;S.legAt+=300+40*S.leg;S.banner={t:2.6,a:sys[S.leg%sys.length],b:"+"+bonus};legTxt()}
       if(S.banner){S.banner.t-=dt;if(S.banner.t<=0)S.banner=null}
-      S.spawn-=dt;if(S.spawn<=0){spawn();S.spawn=Math.max(0.4,1.05-S.t*0.01)*(0.8+Math.random()*0.4)}
+      S.spawn-=dt;if(S.spawn<=0){spawn();S.spawn=Math.max(0.26,1.05-S.t*0.009)*(0.8+Math.random()*0.4)}
       S.cellT-=dt;if(S.cellT<=0){S.cellT=13+Math.random()*6;if(S.gf<3)S.objs.push({k:"cell",r:11,x:Math.max(20,Math.min(W-20,beamX(-20))),y:-20,vx:0,vy:1,rot:0})}
       for(var i=S.objs.length-1;i>=0;i--){var o=S.objs[i];
         if(o.k==="daemon"){o.vx+=Math.sign(S.x-o.x)*70*dt;o.vx=Math.max(-95,Math.min(95,o.vx))}
@@ -79,11 +84,11 @@ var WP=(function(){
       if(S.shake>0)c.translate((Math.random()-0.5)*7,(Math.random()-0.5)*7);
       var sp=speed(),i,o;
       for(i=0;i<neb.length;i++){o=neb[i];var ny=((o.y+S.off*o.v)%(H+2*o.r))-o.r;g=c.createRadialGradient(o.x,ny,0,o.x,ny,o.r);g.addColorStop(0,"rgba("+o.h+",.2)");g.addColorStop(1,"rgba("+o.h+",0)");c.fillStyle=g;c.fillRect(o.x-o.r,ny-o.r,2*o.r,2*o.r)}
-      c.strokeStyle="rgba(200,170,255,.35)";c.lineWidth=1;c.beginPath();
-      for(i=0;i<stars.length;i++){o=stars[i];var sy=(o.y+S.off*o.v)%H;c.moveTo(o.x,sy);c.lineTo(o.x,sy+o.l*(sp/300))}c.stroke();
+      c.strokeStyle="rgba(200,170,255,"+Math.min(0.7,0.3+sp/1500)+")";c.lineWidth=1;c.beginPath();
+      for(i=0;i<stars.length;i++){o=stars[i];var sy=(o.y+S.off*o.v)%H;c.moveTo(o.x,sy);c.lineTo(o.x,sy+o.l*(sp/230)*(sp/230))}c.stroke();
       /* Astronomicanul */
       var hw=beamHW(),y;c.beginPath();for(y=-20;y<=H+20;y+=18)c.lineTo(beamX(y)-hw,y);for(y=H+20;y>=-20;y-=18)c.lineTo(beamX(y)+hw,y);c.closePath();
-      g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,215,120,.26)");g.addColorStop(1,"rgba(255,200,90,.1)");c.fillStyle=g;c.fill();
+      g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,215,120,"+(S.lit?".4":".24")+")");g.addColorStop(1,"rgba(255,200,90,"+(S.lit?".2":".09")+")");c.fillStyle=g;c.fill();
       c.strokeStyle="rgba(255,225,150,.5)";c.lineWidth=1.5;c.beginPath();for(y=-20;y<=H+20;y+=18)c.lineTo(beamX(y),y);c.stroke();
       /* obstacole */
       for(i=0;i<S.objs.length;i++){o=S.objs[i];c.save();c.translate(o.x,o.y);
@@ -98,11 +103,14 @@ var WP=(function(){
         c.fillStyle="rgba(255,170,80,.8)";c.beginPath();c.moveTo(-4,18);c.lineTo(0,26+Math.random()*8);c.lineTo(4,18);c.fill();
         c.shadowColor=look[1];c.shadowBlur=12;c.fillStyle=look[1];c.strokeStyle="#17130d";c.lineWidth=1.2;shipPath(look[0]);c.fill();c.shadowBlur=0;c.stroke();
         c.fillStyle="rgba(20,16,10,.65)";c.fillRect(-1.5,-10,3,18);
+        if(S.lit||S.mult>1){c.strokeStyle="rgba(255,214,120,.28)";c.lineWidth=3;c.beginPath();c.arc(0,0,31,0,6.3);c.stroke();c.strokeStyle="#ffd978";c.beginPath();c.arc(0,0,31,-1.571,-1.571+6.283*Math.max(0,Math.min(1,S.charge)));c.stroke()}
         if(S.gf>0&&!(S.inv>0&&Math.floor(S.inv*14)%2)){c.strokeStyle="rgba(120,235,255,"+(0.25+0.22*S.gf)+")";c.lineWidth=1.5+S.gf*0.5;c.beginPath();c.arc(0,0,25,0,6.3);c.stroke()}
         c.restore();
       }
       if(S.over){var p=Math.min(1,S.dead/0.9);g=c.createRadialGradient(S.x,S.y,0,S.x,S.y,30+p*240);g.addColorStop(0,"rgba(255,255,255,"+(1-p)+")");g.addColorStop(0.4,"rgba(255,120,220,"+(0.8*(1-p))+")");g.addColorStop(1,"rgba(120,30,200,0)");c.fillStyle=g;c.fillRect(0,0,W,H)}
       c.textAlign="center";
+      for(i=0;i<S.pops.length;i++){o=S.pops[i];c.fillStyle="rgba(255,226,140,"+Math.min(1,o.t*1.6)+")";c.font=o.big?"800 17px Cinzel,Georgia,serif":"800 18px ui-monospace,Consolas,monospace";c.fillText(o.s,o.x,o.y)}
+      c.textAlign="left";c.font="700 11px ui-monospace,Consolas,monospace";c.fillStyle="rgba(220,200,255,.75)";c.fillText("WARP "+S.warp,10,18);c.textAlign="center";
       if(S.banner){var al=Math.min(1,S.banner.t*2);c.fillStyle="rgba(255,226,166,"+al+")";c.font="800 20px Cinzel,Georgia,serif";c.fillText(S.banner.a,W/2,H*0.3);if(S.banner.b){c.font="700 15px ui-monospace,Consolas,monospace";c.fillStyle="rgba(164,242,138,"+al+")";c.fillText(S.banner.b,W/2,H*0.3+24)}}
       if(S.t<3.6&&!S.over){c.fillStyle="rgba(255,255,255,"+Math.min(1,(3.6-S.t))+")";c.font="600 14px 'Source Sans 3',system-ui,sans-serif";c.fillText(L("Trage cu degetul ca să cârmești.","Drag to steer."),W/2,H*0.5);c.fillText(L("Rămâi în lumina Astronomicanului.","Stay in the light of the Astronomican."),W/2,H*0.5+20)}
     }
@@ -128,7 +136,7 @@ var WP=(function(){
     q("#wpQuit").addEventListener("click",function(){paused=true;if(S.t<8||confirm(L("Abandonezi zborul? Scorul se pierde.","Abandon the flight? The score is lost."))){stop();api.quit()}else{paused=false;last=performance.now()}});
     legTxt();hud();
     /* pentru teste: starea jocului */
-    start._s=S;start._step=step;start._draw=draw;
+    start._s=S;start._step=step;start._draw=draw;start._beamX=beamX;
     raf=requestAnimationFrame(function(ts){last=ts;frame(ts)});
   }
 
@@ -138,9 +146,9 @@ var WP=(function(){
     detail:function(d){return (d.a?d.a+" · ":"")+(d.ly||0)+" "+L("ani-lumină","light-years")},
     how:[
       L("Treci nava armatei tale prin warp, de la un sistem al Sectorului la altul. Cârmești trăgând cu degetul pe ecran sau cu săgețile.","Take your army's ship through the warp, from one Sector system to the next. Steer by dragging on the screen or with the arrow keys."),
-      L("Culoarul auriu e lumina Astronomicanului. Cât stai în el, multiplicatorul de scor crește până la ×5. Dacă ieși, o ia de la ×1.","The golden lane is the light of the Astronomican. While you stay in it, the score multiplier grows up to ×5. Leave it and it restarts at ×1."),
+      L("Culoarul auriu e lumina Astronomicanului. Cât stai în el, inelul din jurul navei se umple și multiplicatorul de scor urcă până la ×5. În afara lui scade treptat.","The golden lane is the light of the Astronomican. While you stay in it, the ring around your ship fills and the score multiplier climbs up to ×5. Outside it, it slowly drops."),
       L("Ferește furtunile warp, epavele și demonii. Demonii te urmăresc și apar mai des când ești în afara luminii.","Avoid warp storms, wrecks and daemons. Daemons chase you and appear more often when you're outside the light."),
-      L("Câmpul Geller ține trei lovituri. Cristalele albastre refac o încărcătură.","The Geller field takes three hits. Blue crystals restore one charge."),
+      L("Nava accelerează pe măsură ce avansezi. Câmpul Geller ține trei lovituri, iar o lovitură te costă și două trepte de multiplicator. Cristalele albastre refac o încărcătură.","The ship speeds up the further you go. The Geller field takes three hits, and a hit also costs two multiplier steps. Blue crystals restore one charge."),
       L("Fiecare sistem depășit dă un bonus. Aici scorul strâns până la final se păstrează.","Every system you pass gives a bonus. Here the score you built up by the end is kept.")],
     start:start});
   return {start:start};

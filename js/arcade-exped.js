@@ -100,7 +100,7 @@ var XP=(function(){
   function start(el,api){
     var st=E.newRun(Math.random),hk=HULKS[Math.floor(Math.random()*HULKS.length)],hulk=L(hk[0],hk[1]);
     var un=UNIT[api.arch.id]||UNIT.militia,unit=typeof un==="string"?un:L(un[0],un[1]);
-    var names={you:{name:unit},foe:{u:""}},view="door",tray="",note="",busy=false,red=!!window.JH_ANIM_REDUCED;
+    var names={you:{name:unit},foe:{u:""}},view="door",tray="",note="",busy=false,fresh=false,red=!!window.JH_ANIM_REDUCED;
     function pips(n,max,ch){var h="";for(var i=0;i<max;i++)h+='<i class="'+(i<n?"on":"")+'">'+ch+'</i>';return '<span class="xp-pips">'+h+'</span>'}
     function steps(a,off){return a.map(function(s,i){return RD.stepHtml(s,names,(off||0)+i)}).join("")}
     function head(){
@@ -127,17 +127,18 @@ var XP=(function(){
       }else{
         h+='<div class="ag-act"><button class="primary big" data-xp="next">'+L("Mai departe","Onward")+'</button></div>';
       }
+      el.classList.toggle("ag-still",!fresh);fresh=false;
       el.innerHTML=h+(tray?'<div class="ag-tray" id="xpTray">'+tray+'</div>':"");
       if(busy)el.querySelectorAll("button:not([data-xp=quit])").forEach(function(b){b.disabled=true});
     }
     function roomName(k){return ({cache:L("Ladă de arheotech","Archeotech cache"),vault:L("Seif cu relicve","Relic vault"),supply:L("Provizii","Supplies"),empty:L("Coridor gol","Empty corridor"),trap:L("Capcană","Trap"),terminal:L("Terminal de cogitator","Cogitator terminal"),surge:L("Val de warp","Warp surge"),enemy:L("Inamici","Hostiles"),ambush:L("Ambuscadă","Ambush"),daemon:L("Demoni","Daemons")})[k]}
     function say(cls,html){return '<p class="ag-note '+(cls||"")+'">'+html+'</p>'}
-    function wait(n,fn){busy=true;draw();setTimeout(function(){busy=false;fn()},red||!n?0:Math.min(4600,420*n+450))}
+    function wait(n,fn){busy=true;fresh=true;draw();setTimeout(function(){busy=false;fn()},red||!n?0:Math.min(4600,420*n+450))}
     function lose(){
       var warp=st.lost==="warp";
       api.end(0,{r:st.depth,a:api.arch.army},warp?L("Înghițiți de warp","Swallowed by the warp"):L("Echipa e pierdută","The team is lost"),[warp?"„"+esc(hulk)+"” "+L("a sărit înapoi în warp cu echipa la bord.","jumped back into the warp with the team aboard."):L("Nimeni nu s-a mai întors de pe","No one came back from")+" „"+esc(hulk)+"”.",L("Prada rămasă la bord se pierde.","The loot left aboard is lost.")]);
     }
-    function junction(){E.junction(st);view="door";draw()}
+    function junction(){E.junction(st);view="door";fresh=true;draw()}
     function enter(i){
       var r=E.enter(st,i),n=0;tray="";note="";
       if(r.jump){note+='<div class="ag-step '+(r.jump.ok?"good":"bad")+' shock" style="--i:0"><span class="ag-sl">'+L("Salt în warp pe","Warp jump on")+" 1–"+r.jump.risk+'</span>'+JHA.diceHtml([r.jump.die],r.jump.risk+1)+'<b class="ag-sr">'+(r.jump.ok?L("Epava ține.","The hulk holds."):L("Epava sare!","The hulk jumps!"))+'</b></div>';n=2}
@@ -154,7 +155,7 @@ var XP=(function(){
       else if(r.fight){names.foe.u=r.foe.u;note+=say("bad","<b>"+(r.k==="ambush"?L("Ambuscadă!","Ambush!"):r.k==="daemon"?L("Ruptură în văl!","A tear in the veil!"):L("Contact!","Contact!"))+"</b> "+r.foe.n+" × "+esc(r.foe.u)+(r.k==="ambush"?" "+L("lovesc primii.","strike first."):"."));if(r.steps){tray=steps(r.steps,1);n+=r.steps.length}}
       view="room";
       if(st.over){wait(n+1,lose);return}
-      if(n)wait(n,draw);else draw();
+      if(n)wait(n,draw);else{fresh=true;draw()}
     }
     function fight(mode){
       var r=E.fight(st,mode);if(!r)return;note="";tray=steps(r.steps);
@@ -170,7 +171,7 @@ var XP=(function(){
       if(st.room.k==="trap"){if(k==="ammo")note=say("good",L("Turela e făcută bucăți.","The turret is blown apart."));else{note="";tray='<div class="ag-step '+(r.ok?"good":"bad")+' shock" style="--i:0"><span class="ag-sl">'+L("Test pe","Test on")+' 4+</span>'+JHA.diceHtml([r.die],4)+'<b class="ag-sr">'+(r.ok?L("Treceți toți.","Everyone gets past."):L("Pierzi un luptător.","You lose a fighter."))+'</b></div>'}}
       else note=say("good",k==="field"?L("Câmpul Geller se întărește. Instabilitate −2.","The Geller field strengthens. Instability −2."):L("Schemele sunt copiate.","The schematics are copied.")+" +"+r.gain);
       if(st.over){wait(2,lose);return}
-      draw();
+      fresh=true;draw();
     }
     el.addEventListener("click",function(e){
       var b=e.target.closest("[data-xp]");if(!b||b.disabled)return;var k=b.getAttribute("data-xp");

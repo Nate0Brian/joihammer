@@ -12,6 +12,7 @@ var GHID=[
   {i:"🏆",t:"Competiție",d:"Pentru cei care vor să știe cine e cel mai bun.",L:[
     ["🏟️","Turnee","Turnee elvețiene sau eliminatorii, cu perechi generate automat și clasament live.","tournaments.html"],
     ["📺","Ecranul de turneu","Clasamentul pe televizor, cu încoronarea campionului la final.","tv.html"],
+    ["🖥️","Ecranul serii de joc","Pentru televizorul din magazin într-o seară obișnuită: scoruri live, harta Sectorului și clasamentul, rotite automat.","seara.html"],
     ["👁️","Live","Urmărești o bătălie în desfășurare, tură cu tură.","watch.html"],
     ["📈","Clasament și ELO","Fiecare victorie mută ratingul în funcție de cât de greu era adversarul. Șansele apar înainte de meci, iar surprizele și doborârea liderului aduc bonus.","stats.html"],
     ["📊","Performanța armatelor","Ce armate câștigă, contra cui și cât de des sunt jucate.","army-stats.html"],
@@ -19,6 +20,8 @@ var GHID=[
   ]},
   {i:"🌌",t:"Legenda grupului",d:"Lucrurile care rămân după ce se strâng miniaturile.",L:[
     ["🪐","Sectorul JoiHammer","O hartă galactică permanentă. Fiecare victorie cucerește un sistem de la cel învins. Adminul pornește sezoane noi.","sector.html"],
+    ["🌀","Evenimentele Sectorului","Din când în când harta se schimbă singură: furtuni warp, răzvrătiri, invazii xenos, cruciade. Fiecare eveniment vine cu un briefing animat.","sector.html"],
+    ["💠","Relicve și Relicvar","60 de relicve unice de capturat în Sector. Cele luate rămân ale tale pentru totdeauna și apar în Relicvarul din profil.","profile.html#relicvar"],
     ["📜","Codexul grupului","Cartea grupului: cronica marilor momente și câte o pagină pentru fiecare comandant.","codex.html"],
     ["⭐","Meciul lunii","Votați cea mai tare bătălie a lunii trecute. Câștigătoarea intră în Codex.","index.html#motmSec"],
     ["🎖️","Onoruri","14 onoruri câștigate pe câmpul de luptă: de la Primul sânge la Mentor.","profile.html"],

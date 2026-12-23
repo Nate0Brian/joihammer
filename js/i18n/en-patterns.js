@@ -229,3 +229,15 @@ JH_EN_RX([
   [/^Mai ai (\d+) meci în desfășurare, mai jos\.$/, "You have $1 more match in progress, below."],
   [/^Mai ai (\d+) meciuri în desfășurare, mai jos\.$/, "You have $1 more matches in progress, below."]
 ]);
+
+/* v47 */
+JH_EN_RX([
+  [/^din (\d+)$/, "of $1"],
+  [/^din (\d+)\. O relicvă are un singur stăpân, pentru totdeauna\.$/, "of $1. A relic has a single owner, forever."],
+  [/^Evenimente anulate: (\d+)$/, "Cancelled events: $1"],
+  [/^Scrie efectele \((\d+) completate din (\d+)\)$/, "Write the effects ($1 of $2 filled in)"],
+  [/^Runda (\d+) \/ 5$/, "Round $1 / 5"],
+  [/^și încă (\d+)$/, "and $1 more"],
+  [/^(\d+) victorii din (\d+)$/, "$1 wins out of $2"],
+  [/^(.+) · Sezonul (\d+)$/, "$1 · Season $2"]
+]);

@@ -14,6 +14,12 @@ var JHP=(function(){
   function armyLine(p){if(!p||!p.army)return "Armată nealeasă încă";var d=(p.dets&&p.dets.length?p.dets:(p.det?[p.det]:[])).filter(Boolean);return p.army+(d.length?" · "+d.join(", "):"")}
   function pl2(n,a,b){return n+" "+(n===1?a:b)}
   function tile(v,l){return '<div class="pp-tile"><b>'+v+'</b><span>'+l+'</span></div>'}
+  /* Relicvarul jucătorului (doar relicvele lui + câte are din toate); starea Sectorului se încarcă o singură dată */
+  var lv=false;
+  function sect(cb){if(!window.JHS||!window.JHR)return;if(!lv){lv=true;JHS.live(function(){LS.forEach(function(f){f()})})}if(cb&&LS.indexOf(cb)<0)LS.push(cb)}
+  var LS=[];
+  function relHtml(u,compact){return window.JHS&&window.JHR?JHR.invHtml(JHS.cur(),u,{compact:compact,st:JHS.curSt()}):""}
+  function relN(u){var R=window.JHS&&JHS.cur();return R?R.relics.filter(function(o){return o.u===u}).length:0}
   /* meciurile directe dintre mine și jucătorul privit, văzute din partea mea */
   function h2hHtml(u,F){
     if(App.isAdmin||u===App.me)return "";
@@ -44,10 +50,12 @@ var JHP=(function(){
     if(compact){
       var got=window.JHL?JHL.honours(u).filter(function(x){return x.got}):[];
       if(got.length)h+='<div class="pp-hon"><span class="pp-hon-k">'+pl2(got.length,"onoare","onoruri")+'</span>'+got.slice(0,8).map(function(x){return '<span title="'+esc(x.n)+'">'+x.i+'</span>'}).join("")+'</div>';
+      h+=relHtml(u,true);
       h+='<h3>Ultimele bătălii</h3>'+lastHtml(u,F,3);
     }else{
       if(H.length>1)h+='<h2>Evoluția ratingului</h2><div class="pp-spark">'+JHE.spark(H.map(function(e){return e.r}),320,64)+'</div>';
       h+='<h2>Onoruri</h2>'+(window.JHL?(JHL.honours(u).some(function(x){return x.got})?JHL.honoursHtml(u,{onlyGot:true}):'<p class="empty">Încă nicio onoare câștigată.</p>'):'');
+      h+=relHtml(u,false);
       h+='<h2>Ultimele bătălii</h2>'+lastHtml(u,F,8);
     }
     var acts="";
@@ -61,7 +69,7 @@ var JHP=(function(){
     if(!L.length)return '<p class="empty">Încă niciun jucător.</p>';
     return '<div class="pp-list">'+L.map(function(p,i){var u=p.name,rd=ready(),F=rd?facts(u):[],r=rec(F);
       return '<a class="pp-row'+(u===App.me?' me':'')+'" href="players.html?u='+encodeURIComponent(u)+'" style="--i:'+Math.min(i,14)+'">'+her(u,44)+'<span class="pp-rt"><b>'+esc(dn(u))+(u===App.me?' <small>(tu)</small>':'')+'</b><small>'+esc(p.army||"Armată nealeasă încă")+'</small></span>'
-        +(rd?'<span class="pp-rr"><b>'+JHE.rating(u)+'</b><small>'+r.w+'V · '+r.d+'E · '+r.l+'Î</small></span>':'')+'<i class="ns-go" aria-hidden="true">›</i></a>'}).join("")+'</div>';
+        +(rd?'<span class="pp-rr"><b>'+JHE.rating(u)+'</b><small>'+r.w+'V · '+r.d+'E · '+r.l+'Î'+(relN(u)?'<span class="pp-rl" title="Relicve"> · ◈ '+relN(u)+'</span>':'')+'</small></span>':'')+'<i class="ns-go" aria-hidden="true">›</i></a>'}).join("")+'</div>';
   }
   /* ---------- foaia de profil deschisă peste pagină ---------- */
   var box=null,cur=null,lastFocus=null;
@@ -80,8 +88,9 @@ var JHP=(function(){
     lastFocus=document.activeElement;cur=u;box.hidden=false;document.documentElement.classList.add("pp-open");paint();
     box.querySelector(".pp-panel").scrollTop=0;box.querySelector(".pp-x").focus();
     if(!ready())JHE.whenReady(paint);
+    sect(paint);
   }
-  return {open:open,close:close,html:html,listHtml:listHtml};
+  return {open:open,close:close,html:html,listHtml:listHtml,sect:sect};
 })();
 /* pagina players.html */
 (function(){
@@ -98,7 +107,7 @@ var JHP=(function(){
       host.innerHTML=JHP.listHtml();
     }
   }
-  App.start(function(){
+  App.start(function(){JHP.sect(draw);
     App.onPlayers=draw;draw();
     JHE.whenReady(draw);
     document.addEventListener("jh-names",draw);

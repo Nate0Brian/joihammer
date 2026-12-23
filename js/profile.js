@@ -126,7 +126,7 @@ function dnInit(){
   $("dnSave").onclick=save;inp.addEventListener("keydown",function(e){if(e.key==="Enter")save()});
 }
 /* ===== Consola cogitator a profilului: data-slate sus + 5 module pe taburi (unul vizibil odată) ===== */
-var CG_MODS={id:"Identitate",forte:"Forțe",misiuni:"Misiuni",arhive:"Arhive",sistem:"Sistem"};
+var CG_MODS={id:"Identitate",forte:"Forțe",misiuni:"Misiuni",arhive:"Arhive",relicvar:"Relicvar",sistem:"Sistem"};
 function cgT(x){return window.JH_t?JH_t(x):x}
 function cgReduced(){return !!window.JH_ANIM_REDUCED||(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
 function cgShow(mod,anim){
@@ -172,9 +172,12 @@ function cgSlate(){
   $("cgArmy").textContent=App.isAdmin?cgT("Administrator al noosferei"):p&&p.army?[p.army,p.fd].filter(Boolean).join(" · ")+(p.warlordName?" · Warlord: "+p.warlordName:""):cgT("Nicio armată înregistrată");
 }
 function cgInit(){
-  if(App.isAdmin){var t=document.querySelector('#cgTabs [data-mod="id"]');if(t)t.hidden=true}
+  if(App.isAdmin){[].forEach.call(document.querySelectorAll('#cgTabs [data-mod="id"],#cgTabs [data-mod="relicvar"]'),function(t){t.hidden=true})}
+  /* Relicvarul: relicvele capturate în Sector (calculate în js/sector.js, nimic de salvat) */
+  if(!App.isAdmin&&window.JHS&&window.JHR)JHS.live(function(R,st){var b=$("relInv");if(b)b.innerHTML=JHR.invHtml(R,App.me,{st:st,self:true})});
   $("cgTabs").addEventListener("click",function(e){var b=e.target.closest("[data-mod]");if(b&&!b.classList.contains("on"))cgShow(b.getAttribute("data-mod"),true)});
   var m="id";try{m=localStorage.getItem("jh-prof-mod")||"id"}catch(e){}
+  if(location.hash==="#relicvar")m="relicvar";
   cgShow(m,false);cgSlate();
   var scr=document.querySelector(".cg-screen");if(scr&&!cgReduced()){var bd=document.createElement("div");bd.className="cg-bin";bd.setAttribute("aria-hidden","true");var tx=[];for(var k=0;k<60;k++)tx.push(cgBin(3));bd.textContent=tx.join(" ");scr.insertBefore(bd,scr.firstChild)}
   cgRite();

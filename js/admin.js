@@ -123,7 +123,7 @@ function adOverview(L,att){
   h+='<section class="ad-card"><h2>Scurtături</h2><div class="ad-links">'
     +'<a href="tournaments.html"><span aria-hidden="true">🏆</span><b>Turnee</b><small>Creează, pornește, retrage jucători</small></a>'
     +'<a href="dominatus.html"><span aria-hidden="true">🗺️</span><b>Dominatus</b><small>Campanii, faze, recompense</small></a>'
-    +'<a href="sector.html"><span aria-hidden="true">🌌</span><b>Sector</b><small>Sezon nou, corecturi</small></a>'
+    +'<a href="sector.html"><span aria-hidden="true">🌌</span><b>Sector</b><small>Sezon, evenimente, relicve</small></a>'
     +'<a href="tv.html"><span aria-hidden="true">📺</span><b>Ecran TV</b><small>Clasament pe televizor</small></a>'
     +'<button type="button" data-tab="pl"><span aria-hidden="true">👤</span><b>Cont nou</b><small>Jucător sau admin</small></button>'
     +'<a href="ghid.html"><span aria-hidden="true">📖</span><b>Ghidul aplicației</b><small>Ce poate JoiHammer</small></a>'
@@ -192,7 +192,7 @@ function adComp(L){
 }
 function adComm(){
   var s=AD.ST||{},R=null;try{var es=JHE.state();R=JHS.compute(es.matches,es.multi,s)}catch(e){}
-  var h='<section class="ad-card"><h2>🌌 '+esc(s.name||"Sectorul JoiHammer")+'</h2><div class="ad-kv"><span>Sezon<b>'+(s.season||1)+'</b></span><span>Sisteme cucerite<b>'+(R?Object.keys(R.own).length+" / "+R.total:"—")+'</b></span><span>Lider<b>'+(R&&R.rank[0]?esc(dn(R.rank[0])):"—")+'</b></span><span>Meciuri ignorate<b>'+((s.ignore||[]).length)+'</b></span><span>Modificări manuale<b>'+((s.overrides||[]).length)+'</b></span></div><a class="btn ghost sm ad-all" href="sector.html">Administrează sectorul →</a></section>';
+  var h='<section class="ad-card"><h2>🌌 '+esc(s.name||"Sectorul JoiHammer")+'</h2><div class="ad-kv"><span>Sezon<b>'+(s.season||1)+'</b></span><span>Sisteme cucerite<b>'+(R?Object.keys(R.own).length+" / "+R.total:"—")+'</b></span><span>Lider<b>'+(R&&R.rank[0]?esc(dn(R.rank[0])):"—")+'</b></span><span>Meciuri ignorate<b>'+((s.ignore||[]).length)+'</b></span><span>Modificări manuale<b>'+((s.overrides||[]).length)+'</b></span><span>Evenimente<b>'+(R&&JHS.EV_MODES[R.mode]?JHS.EV_MODES[R.mode]:"—")+'</b></span><span>Relicve capturate<b>'+(R&&window.JHR?R.relics.length+" / "+JHR.CAT.length:"—")+'</b></span></div><a class="btn ghost sm ad-all" href="sector.html">Administrează sectorul →</a></section>';
   var ks=Object.keys(AD.MOTM).sort().reverse();
   h+='<section class="ad-card"><h2>⭐ Meciul lunii</h2><p class="legend">Fiecare lună are un vot. Poți reseta voturile unei luni dacă s-a votat greșit sau din conturi de test.</p>'+(ks.length?'<div class="ad-list">'+ks.map(function(k,i){var v=(AD.MOTM[k]||{}).votes||{},n=Object.keys(v).length,cnt={};Object.keys(v).forEach(function(u){cnt[v[u]]=(cnt[v[u]]||0)+1});var top=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0],tm=top&&AD.M[top];
       return '<div class="ad-row" style="--i:'+i+'"><div class="ad-rm"><b>'+esc(window.JHL?JHL.mname(k):k)+'</b><small>'+n+(n===1?' vot':' voturi')+(tm?' · conduce: '+esc(dn(tm.a))+' vs '+esc(dn(tm.b))+' ('+cnt[top]+')':'')+(n?' · '+Object.keys(v).map(function(u){return esc(dn(u))}).join(", "):'')+'</small></div><div class="ad-act"><button type="button" class="sm ghost danger" data-motm="'+esc(k)+'">Resetează voturile</button></div></div>'}).join("")+'</div>':'<p class="empty">Niciun vot încă.</p>')+'</section>';

@@ -105,6 +105,7 @@ App.start(function(){
     $("todoMx").innerHTML=N.map(row).join("");$("mxSec").hidden=!O.length;$("mxl").innerHTML=O.map(row).join("");todoPaint();
   },function(){});
   if(window.JHS)JHS.homeMount($("sect"),$("sectSec"));
+  if(window.JHSB)JHSB.start();
   /* nume afișate schimbate: redesenează Home */
   document.addEventListener("jh-names",function(){if(MS.length)draw(MS)});
   App.db.collection("tournaments").where("players","array-contains",App.me).onSnapshot(function(s){

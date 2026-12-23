@@ -22,14 +22,14 @@ var WP=(function(){
     for(i=0;i<6;i++)neb.push({x:Math.random()*W,y:Math.random()*H,r:80+Math.random()*110,h:Math.random()<0.5?"176,70,220":"230,60,130",v:0.12+Math.random()*0.2});
     function legTxt(){q("#wpLeg").textContent=sys[S.leg%sys.length]+" → "+sys[(S.leg+1)%sys.length]+" · "+ship}
     function hud(){var g="";for(var i=0;i<3;i++)g+='<i class="'+(i<S.gf?"on":"")+'">●</i>';q("#wpGf").innerHTML=g;q("#wpLy").textContent=Math.floor(S.dist);q("#wpMu").textContent="×"+S.mult;q("#wpMu").parentNode.classList.toggle("lit",S.lit);q("#wpSc").textContent=Math.floor(S.score)}
-    /* viteza: crește repede până la VMAX, apoi mai lent, fără plafon — un zbor lung se termină sigur */
-    var V0=180,VC=0.03,VMAX=820,VC2=0.004,LANE=185,UC=(VMAX-V0)/VC,P1=Math.random()*6.283,P2=Math.random()*6.283;
-    function ph(u){return u<UC?(LANE/VC)*Math.log(1+VC*u/V0):(LANE/VC)*Math.log(VMAX/V0)+(LANE/VC2)*Math.log(1+VC2*(u-UC)/VMAX)}
+    /* viteza de bază crește până la VMAX; cu tot cu curenți nu trece de VTOP, adică de treapta WARP 9 */
+    var V0=180,VC=0.03,VMAX=560,VTOP=715,LANE=185,UC=(VMAX-V0)/VC,P1=Math.random()*6.283,P2=Math.random()*6.283;
+    function ph(u){return u<UC?(LANE/VC)*Math.log(1+VC*u/V0):(LANE/VC)*Math.log(VMAX/V0)+(u-UC)*LANE/VMAX}
     function beamX(y){var p=ph(S.off-y);return W/2+92*Math.sin(p/215)+42*Math.sin(p/97+1.3)}
     function beamHW(){return Math.max(46,68-S.t*0.2)}
     /* curenții warp: viteza de bază e împinsă și frânată lin, altfel la fiecare zbor (două unde cu faze aleatoare); primele secunde rămân liniștite */
     function flow(){var a=Math.min(1,S.t/8);return 1+a*(0.2*Math.sin(S.t*0.571+P1)+0.13*Math.sin(S.t*1.337+P2))}
-    function speed(){return (S.off<UC?V0+VC*S.off:VMAX+VC2*(S.off-UC))*flow()}
+    function speed(){return Math.min(VTOP,Math.min(VMAX,V0+VC*S.off)*flow())}
     function spawn(){
       var r=Math.random(),o;
       if(S.t>12&&r<(S.outB>2?0.5:0.24))o={k:"daemon",r:13,x:20+Math.random()*(W-40),vx:0,vy:1.15};

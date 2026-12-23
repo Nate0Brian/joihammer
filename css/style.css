@@ -2164,8 +2164,9 @@ html.pp-open{overflow:hidden}
 .ag-strat.on{border-color:#f0dcae;background:linear-gradient(145deg,rgba(169,135,67,.38),rgba(169,135,67,.12));box-shadow:0 0 0 1px #f0dcae inset}.ag-strat.on small{color:#e8ddc8}
 .ag-act{display:grid;gap:8px;margin-top:10px}.ag-act.two{grid-template-columns:1fr 1fr}.ag-act.three{grid-template-columns:repeat(3,1fr)}
 .ag-act button.big{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:17px;border-radius:10px;padding:8px 6px}.ag-act button.big small{font-size:11.5px;font-weight:400;opacity:.85;line-height:1.25}
+.ag-still .ag-step,.ag-still .ad,.ag-still .ag-note,.ag-still .ag-wp,.ag-still .ag-sum,.ag-still .xp-door{animation:none}
 /* Zbor prin Warp */
-.wp-wrap{margin:8px auto 0;border-radius:12px;overflow:hidden;border:1px solid #6b5631;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#07040f}.wp-wrap canvas{display:block;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none}
+.wp-wrap{margin:8px auto 0;border-radius:12px;overflow:hidden;border:1px solid #6b5631;box-shadow:0 10px 30px rgba(0,0,0,.45);background:#07040f}.ag-bar>span.lit{border-color:#ffd978;box-shadow:0 0 14px rgba(255,210,110,.35)}.ag-bar>span.lit b{color:#ffe29a}.wp-wrap canvas{display:block;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none}
 /* Expediția */
 .xp-pips{display:inline-flex;gap:3px;margin-top:3px}.xp-pips i{font-style:normal;font-size:15px;line-height:1;color:#3a3226}.xp-pips i.on{color:#79c79a;text-shadow:0 0 6px rgba(120,220,160,.6)}
 .xp-warp{margin-top:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.xp-warp small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Meci amical – Warhammer</title>
+<title>Joc nou – JoiHammer</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("jh-auth-pending");</script><script src="js/i18n.js"></script>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/fx.css">
@@ -14,17 +14,18 @@
 <body>
 <nav id="nav"></nav>
 <main class="">
-<h1>Meci amical</h1>
+<h1>Joc nou</h1>
 <p id="st" class="err"></p>
-<p class="sub" id="fsub">Alege adversarul. Primește o invitație, iar după ce acceptă se creează meciul.</p>
-<div class="grid" id="fform"><div class="tf-l full">Joc</div>
+<p class="sub" id="fsub">Alege jocul și adversarul. Primește o invitație, iar după ce acceptă se creează meciul.</p>
+<div class="grid ng-form" id="fform"><div class="tf-l full"><span class="stp">1</span>Câți jucători</div>
+<div class="seg full"><label><input type="radio" name="fn" value="2" checked><span>2 jucători</span></label><label><input type="radio" name="fn" value="m"><span>3–4 jucători</span></label></div>
+<div class="tf-l full"><span class="stp">2</span>Joc</div>
 <div class="seg full"><label><input type="radio" name="fg" value="40k" checked><span>Warhammer 40K</span></label><label><input type="radio" name="fg" value="cp"><span>Combat Patrol</span></label></div>
-<div class="full" id="sugW" hidden><div class="tf-l">Adversari propuși de cogitator</div><div id="sug"></div></div>
-<label class="tf-l full" for="opp">Adversar</label>
+<label class="tf-l full" for="opp"><span class="stp">3</span>Adversar</label>
+<div class="full" id="sugW" hidden><div class="tf-h ng-sugk">Propuși de cogitator</div><div id="sug"></div></div>
 <select id="opp" class="full"></select>
 <label class="opt full" id="twl"><input type="checkbox" id="tw"> <span>Cu twist <small class="tf-h">– o regulă specială a misiunii, trasă la întâmplare</small></span></label>
 <button id="send" class="full">Trimite invitația</button></div>
-<a class="card rowlink multi-cta" href="multi.html" id="multiCta"><b>⚔ Bătălie cu 3–4 jucători</b><span>Free-for-all sau 2 contra 2 · scor, CP și ture pentru fiecare</span></a>
 <h2>Invitații</h2><div id="list"></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>

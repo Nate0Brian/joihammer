@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clasament – Warhammer</title>
+<title>Clasament – JoiHammer</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add("jh-auth-pending");</script><script src="js/i18n.js"></script>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/fx.css">
@@ -14,7 +14,7 @@
 <body>
 <nav id="nav"></nav>
 <main class="">
-<h1>Clasament și statistici</h1><p id="st" class="err"></p><section class="elo-sec"><h2>Clasament ELO <small class="sub">toate formatele</small></h2><div id="elo"><p class="empty">Cogitatorul calculează…</p></div></section><div id="flt" class="chips"><button data-f="40k">Warhammer 40K</button><button data-f="cp">Combat Patrol</button><button data-f="all">Toate formatele</button><button data-f="t">Turnee 40K</button><button data-f="f">Amicale</button></div><h2 id="statsModeTitle">Clasament Warhammer 40K</h2><div id="lb"></div><h2 id="rolesH">Ca Atacator / Defender</h2><div id="roles"></div><h2>Meciurile mele față de adversari</h2><div id="h2h"></div>
+<h1>Clasament</h1><div class="pg-tabs" role="tablist"><a role="tab" class="on" aria-selected="true" href="stats.html">Jucători</a><a role="tab" href="army-stats.html">Armate</a></div><p id="st" class="err"></p><section class="elo-sec"><h2>Clasament ELO <small class="sub">toate formatele</small></h2><div id="elo"><p class="empty">Cogitatorul calculează…</p></div></section><div id="flt" class="chips"><button data-f="40k">Warhammer 40K</button><button data-f="cp">Combat Patrol</button><button data-f="all">Toate formatele</button><button data-f="t">Turnee 40K</button><button data-f="f">Amicale</button></div><h2 id="statsModeTitle">Clasament Warhammer 40K</h2><div id="lb"></div><h2 id="rolesH">Ca Atacator / Defender</h2><div id="roles"></div><h2>Meciurile mele față de adversari</h2><div id="h2h"></div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -23,6 +23,6 @@
 <script src="js/data.js"></script>
 <script src="js/common.js"></script><script src="js/heraldry.js"></script><script src="js/elo.js"></script><script src="js/legacy.js"></script><script src="js/fx.js"></script>
 
-<script src="js/stats.js"></script>
+<script src="js/players.js"></script><script src="js/stats.js"></script>
 </body>
 </html>
